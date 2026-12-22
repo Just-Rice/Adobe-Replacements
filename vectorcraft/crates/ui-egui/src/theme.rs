@@ -1,23 +1,41 @@
-//! Design tokens (Illustrator's four UI brightness levels), fonts and egui style.
+//! Design tokens, fonts and egui style. The default look is the Gallery wall all seven apps share
+//! (`gallery-wall`, `DESIGN.md` at the repository root); Illustrator's four UI brightness levels stay
+//! in Window › UI Brightness.
 
 use std::sync::Arc;
 
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Stroke, TextStyle, Visuals};
+use gallery_wall::{Palette, Wall, fonts::Weight};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Brightness {
-    Dark,
+    /// The shared look: the artwork on a plain bright wall, one red dot (default).
     #[default]
+    Wall,
+    /// The same wall with the lights down.
+    WallDim,
+    Dark,
     MediumDark,
     MediumLight,
     Light,
 }
 
 impl Brightness {
-    pub const ALL: [Brightness; 4] = [Brightness::Dark, Brightness::MediumDark, Brightness::MediumLight, Brightness::Light];
+    pub const ALL: [Brightness; 6] =
+        [Brightness::Wall, Brightness::WallDim, Brightness::Dark, Brightness::MediumDark, Brightness::MediumLight, Brightness::Light];
+    /// The wall this look is painted from, if it is one.
+    fn wall(self) -> Option<Wall> {
+        match self {
+            Brightness::Wall => Some(Wall::Bright),
+            Brightness::WallDim => Some(Wall::Dim),
+            _ => None,
+        }
+    }
     pub fn label(self) -> &'static str {
         match self {
+            Brightness::Wall => "Gallery Wall",
+            Brightness::WallDim => "Gallery Wall (Dim)",
             Brightness::Dark => "Dark",
             Brightness::MediumDark => "Medium Dark",
             Brightness::MediumLight => "Medium Light",
@@ -26,6 +44,8 @@ impl Brightness {
     }
     pub fn id(self) -> &'static str {
         match self {
+            Brightness::Wall => "wall",
+            Brightness::WallDim => "wallDim",
             Brightness::Dark => "dark",
             Brightness::MediumDark => "mediumDark",
             Brightness::MediumLight => "mediumLight",
@@ -40,6 +60,8 @@ impl Brightness {
 /// All colours and metrics the UI uses. Never hard-code a colour in a widget.
 #[derive(Clone, Copy, Debug)]
 pub struct Tokens {
+    /// The wall these colours come from; `None` for the older looks.
+    pub wall: Option<Wall>,
     pub dark: bool,
     pub app_bar: Color32,
     pub panel: Color32,
@@ -56,6 +78,10 @@ pub struct Tokens {
     pub tool_active: Color32,
     pub accent: Color32,
     pub accent_strong: Color32,
+    /// Text and ticks on [`Tokens::accent_strong`].
+    pub on_accent: Color32,
+    /// The red dot: the tool in hand, and what failed. Invisible in the older looks.
+    pub mark: Color32,
     pub row_selected: Color32,
     pub pasteboard: Color32,
     pub ruler: Color32,
@@ -95,6 +121,7 @@ impl Tokens {
     pub fn for_brightness(b: Brightness) -> Self {
         let hex = |s: u32| Color32::from_rgb((s >> 16) as u8, (s >> 8) as u8, s as u8);
         let base = Tokens {
+            wall: None,
             dark: true,
             app_bar: hex(0x262626),
             panel: hex(0x323232),
@@ -111,6 +138,8 @@ impl Tokens {
             tool_active: hex(0x1d1d1d),
             accent: hex(0x378ef0),
             accent_strong: hex(0x1473e6),
+            on_accent: Color32::WHITE,
+            mark: Color32::TRANSPARENT,
             row_selected: hex(0x484b50),
             pasteboard: hex(0x1e1e1e),
             ruler: hex(0x2f2f2f),
@@ -135,6 +164,7 @@ impl Tokens {
             warning: hex(0xf0a330),
         };
         match b {
+            Brightness::Wall | Brightness::WallDim => base.hung_on(b.wall().unwrap_or_default()),
             Brightness::Dark => base,
             // Measured from Illustrator 2026 (plan/illustrator/10-observed-ui.md §1).
             Brightness::MediumDark => Tokens {
@@ -214,11 +244,73 @@ impl Tokens {
         }
     }
 
+    /// VectorCraft's surfaces, painted from the shared wall. What is drawn over the artwork (layer
+    /// colours, guides, bleed) keeps the colours it has in every look.
+    fn hung_on(self, wall: Wall) -> Self {
+        let p = wall.palette();
+        let (fill, text) = p.primary();
+        Tokens {
+            wall: Some(wall),
+            dark: wall == Wall::Dim,
+            app_bar: p.ground,
+            panel: p.ground,
+            panel_darker: p.hang,
+            input: p.paper,
+            input_border: p.edge,
+            border: p.hairline,
+            divider: p.hairline,
+            text: p.ink,
+            text_strong: p.ink,
+            text_dim: p.label,
+            text_disabled: p.faint,
+            icon: p.ink.lerp_to_gamma(p.label, 0.45),
+            hover: p.hover,
+            tool_active: p.selected,
+            accent: p.ink,
+            accent_strong: fill,
+            on_accent: text,
+            mark: p.mark,
+            row_selected: p.selected,
+            pasteboard: p.hang,
+            ruler: p.ground,
+            ruler_tick: p.label,
+            smart_guide: p.mark,
+            button: p.ground,
+            button_border: p.edge,
+            tab_strip: p.ground,
+            flyout_active: p.ink,
+            radius: 0,
+            error: p.mark,
+            warning: p.caution,
+            ..self
+        }
+    }
+
     pub fn get(ctx: &egui::Context) -> Tokens {
-        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::NULL)).unwrap_or_else(|| Tokens::for_brightness(Brightness::MediumDark))
+        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::NULL)).unwrap_or_else(|| Tokens::for_brightness(Brightness::default()))
     }
     pub fn cr(&self) -> CornerRadius {
         CornerRadius::same(self.radius)
+    }
+
+    /// Corners: square on the wall, `r` elsewhere.
+    pub fn round(&self, r: u8) -> CornerRadius {
+        CornerRadius::same(if self.wall.is_some() { 0 } else { r })
+    }
+
+    /// A filled button under the pointer.
+    pub fn accent_hover(&self) -> Color32 {
+        if self.wall.is_some() { self.accent_strong.lerp_to_gamma(self.panel, 0.18) } else { self.accent }
+    }
+
+    /// The palette behind these tokens, for the shared pieces (notes, Step back). The older looks
+    /// borrow the wall of the same brightness, in their own colours.
+    pub fn palette(&self) -> Palette {
+        if let Some(wall) = self.wall {
+            return wall.palette();
+        }
+        let wall = if self.dark { Wall::Dim } else { Wall::Bright };
+        Palette { ground: self.panel, hang: self.pasteboard, paper: self.panel, ink: self.text, label: self.text_dim, edge: self.border, ..wall.palette() }
     }
 }
 
@@ -254,6 +346,13 @@ pub fn install_fonts(ctx: &egui::Context) {
     let mut mono = vec!["JetBrainsMono".to_string()];
     mono.extend(fallback);
     fonts.families.insert(FontFamily::Name(FONT_MONO.into()), mono);
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name(FONT_UI.into()), Weight::Regular),
+        (FontFamily::Name(FONT_UI_SEMIBOLD.into()), Weight::SemiBold),
+        (FontFamily::Name(FONT_MONO.into()), Weight::Figures),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     add_craft_fonts(&mut fonts);
     ctx.set_fonts(fonts);
 }
@@ -311,6 +410,10 @@ pub fn apply(ctx: &egui::Context, b: Brightness) {
     w.inactive.bg_stroke = Stroke::NONE;
     w.hovered.bg_stroke = Stroke::new(1.0, t.input_border);
     w.active.bg_stroke = Stroke::new(1.0, t.accent);
+    if t.wall.is_some() {
+        v = gallery_wall::style::visuals(&t.palette());
+        v.override_text_color = Some(t.text);
+    }
     ctx.set_visuals(v);
     ctx.global_style_mut(|s| {
         s.spacing.item_spacing = egui::vec2(6.0, 5.0);
@@ -341,5 +444,6 @@ mod tests {
             assert_eq!(Brightness::parse(b.label()), Some(b));
         }
         assert!(!Tokens::for_brightness(Brightness::Light).dark);
+        assert!(!Tokens::for_brightness(Brightness::Wall).dark && Tokens::for_brightness(Brightness::WallDim).dark);
     }
 }

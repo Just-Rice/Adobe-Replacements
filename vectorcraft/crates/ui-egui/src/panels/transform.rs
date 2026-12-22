@@ -57,7 +57,7 @@ fn artboard_fields(app: &mut VectorcraftApp, ui: &mut Ui, index: usize, r: Rect)
         let n = artboard_rect(r, refi, x, y, w, h, link);
         let p = json!({"index": index, "x": n.x0, "y": n.y0, "width": n.width(), "height": n.height()});
         if let Err(e) = app.run("artboard.setProps", p) {
-            app.status(e);
+            app.failed(e);
         }
     };
     ui.horizontal(|ui| {
@@ -233,7 +233,7 @@ pub fn constrain_link(app: &mut VectorcraftApp, ui: &mut Ui) {
 /// Toggle a boolean preference (through `prefs.set`, as agents do).
 pub fn set_pref(app: &mut VectorcraftApp, key: &str, on: bool) {
     if let Err(e) = app.run("prefs.set", json!({ "key": key, "value": on })) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

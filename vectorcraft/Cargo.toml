@@ -72,6 +72,8 @@ tiff = "0.11"
 zune-jpeg = "0.5"
 
 # ui
+# The look all seven apps share (see DESIGN.md at the repository root).
+gallery-wall = { path = "../gallery-wall" }
 egui = "0.36"
 egui_extras = { version = "0.36", default-features = false, features = ["svg"] }
 eframe = { version = "0.36", default-features = false }

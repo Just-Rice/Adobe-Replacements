@@ -132,7 +132,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
     if let Some((si, ai)) = play_req
         && let Err(e) = play(app, si, ai)
     {
-        app.status(e);
+        app.failed(e);
     }
     let _ = icons::exists;
     if app.ui.action_sets.is_empty() {

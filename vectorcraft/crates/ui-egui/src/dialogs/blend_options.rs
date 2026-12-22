@@ -111,7 +111,7 @@ fn orientation_button(ui: &mut egui::Ui, along: bool, selected: bool, tip: &str)
     } else {
         egui::Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(rect, CornerRadius::same(3), bg);
+    ui.painter().rect_filled(rect, t.round(3), bg);
     let color = if selected { t.text } else { t.icon };
     // An arch through the button: y = c + a·x² with x in -1..1.
     let c = rect.center() + vec2(0.0, -2.0);

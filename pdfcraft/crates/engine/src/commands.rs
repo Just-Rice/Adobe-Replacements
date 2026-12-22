@@ -195,6 +195,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("view.read_mode", "Read mode", VIEW, Some(Shortcut { command: true, shift: false, mac_ctrl: true, key: "H" }), Document, "book-open"),
     c("view.focus_page_input", "Go to page…", VIEW, Some(Shortcut::cmd_shift("N")), Document, "text-cursor-input"),
     c("view.theme", "Switch light / dark theme", None, None, Nothing, "moon"),
+    c("view.theme.wall", "Gallery wall", None, None, Nothing, "sun"),
+    c("view.theme.wall_dim", "Gallery wall (dim)", None, None, Nothing, "moon"),
     c("view.theme.system", "Use system setting", None, None, Nothing, "settings"),
     c("view.theme.light", "Light gray", None, None, Nothing, "sun"),
     c("view.theme.dark", "Dark gray", None, None, Nothing, "moon"),

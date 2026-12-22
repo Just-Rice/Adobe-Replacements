@@ -76,7 +76,7 @@ fn tool_row(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!(g.label)));
     if resp.hovered() {
-        ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+        ui.painter().rect_filled(rect, t.round(6), t.hover);
     }
     icons::paint(ui, Rect::from_min_size(rect.min + vec2(6.0, 7.0), vec2(20.0, 20.0)), g.icon, 19.0, hue(g));
     ui.painter().text(rect.left_center() + vec2(36.0, 0.0), Align2::LEFT_CENTER, tl!(g.label), theme::regular(13.5), t.text);
@@ -86,7 +86,7 @@ fn tool_row(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup) -> egui::Response {
             let badge = tl!(b);
             let w = ui.fonts_mut(|f| f.layout_no_wrap(badge.to_string(), font.clone(), Color32::WHITE).size().x);
             let r = Rect::from_center_size(rect.right_center() - vec2(w / 2.0 + 10.0, 0.0), vec2(w + 10.0, 16.0));
-            ui.painter().rect_filled(r, CornerRadius::same(4), t.badge_new);
+            ui.painter().rect_filled(r, t.round(4), t.badge_new);
             ui.painter().text(r.center(), Align2::CENTER_CENTER, badge, font, Color32::WHITE);
         }
         // Planned tools: a quiet milestone hint instead of a chip, so the list stays calm.
@@ -119,7 +119,7 @@ fn tool_detail(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens, g: &'static
         app.left_open = false;
     }
     if let Availability::Planned(m) = g.availability {
-        egui::Frame::NONE.fill(t.accent_soft).corner_radius(CornerRadius::same(8)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+        egui::Frame::NONE.fill(t.accent_soft).corner_radius(t.round(8)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(
                 egui::RichText::new(format!("{} {m}. {}", tl!("Coming in milestone"), tl!("Items marked Ready work today.")))
@@ -171,7 +171,7 @@ fn tool_detail(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens, g: &'static
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!(item.label)));
                 let ready = item.availability == Availability::Ready;
                 if resp.hovered() {
-                    ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+                    ui.painter().rect_filled(rect, t.round(6), t.hover);
                 }
                 let fg = if ready { t.text } else { t.text_muted };
                 icons::paint(
@@ -190,7 +190,7 @@ fn tool_detail(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens, g: &'static
                 let font = theme::semibold(9.5);
                 let w = ui.fonts_mut(|f| f.layout_no_wrap(tl!(chip).to_string(), font.clone(), cfg).size().x);
                 let r = Rect::from_center_size(rect.right_center() - vec2(w / 2.0 + 10.0, 0.0), vec2(w + 10.0, 16.0));
-                ui.painter().rect_filled(r, CornerRadius::same(4), fill);
+                ui.painter().rect_filled(r, t.round(4), fill);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, tl!(chip), font, cfg);
                 if resp.on_hover_text(item.command).clicked() {
                     run = Some(item.command);
@@ -249,9 +249,9 @@ fn stamp_palette(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens) {
                 let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
                 resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, active, kind.label()));
                 if active {
-                    ui.painter().rect_filled(rect, CornerRadius::same(6), t.accent_soft);
+                    ui.painter().rect_filled(rect, t.round(6), t.accent_soft);
                 } else if resp.hovered() {
-                    ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+                    ui.painter().rect_filled(rect, t.round(6), t.hover);
                 }
                 let [r, g, b] = kind.color().map(|v| (v * 255.0) as u8);
                 let col = Color32::from_rgb(r, g, b);
@@ -274,7 +274,7 @@ fn stamp_palette(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens) {
                         Color32::WHITE,
                     );
                 } else {
-                    ui.painter().rect(chip, CornerRadius::same(5), col.gamma_multiply(0.1), Stroke::new(1.5, col), egui::StrokeKind::Inside);
+                    ui.painter().rect(chip, t.round(5), col.gamma_multiply(0.1), Stroke::new(1.5, col), egui::StrokeKind::Inside);
                     let y = if group == StampGroup::Dynamic { chip.center().y - 4.0 } else { chip.center().y };
                     ui.painter().text(egui::pos2(chip.center().x, y), Align2::CENTER_CENTER, kind.label(), theme::semibold(11.0), col);
                     if group == StampGroup::Dynamic {
@@ -518,7 +518,7 @@ pub fn right_panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
                             resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, l.visible, &l.name));
                             if resp.hovered() {
-                                ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+                                ui.painter().rect_filled(rect, t.round(6), t.hover);
                             }
                             icons::paint(
                                 ui,
@@ -764,7 +764,7 @@ fn outline_item(ui: &mut egui::Ui, t: &Tokens, info: &DocInfo, item: &OutlineIte
         let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &item.title));
         if resp.hovered() {
-            ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+            ui.painter().rect_filled(rect, t.round(6), t.hover);
         }
         let x0 = rect.left() + indent;
         if !item.children.is_empty() {
@@ -846,12 +846,12 @@ fn pages(ui: &mut egui::Ui, t: &Tokens, info: &DocInfo, view: &mut crate::DocVie
             // The current page keeps its heavier border; picked pages share its fill.
             let selected = i == view.current;
             if selected || picked {
-                ui.painter().rect_filled(rect, CornerRadius::same(8), t.accent_soft);
+                ui.painter().rect_filled(rect, t.round(8), t.accent_soft);
             } else if resp.hovered() {
-                ui.painter().rect_filled(rect, CornerRadius::same(8), t.hover);
+                ui.painter().rect_filled(rect, t.round(8), t.hover);
             }
             if picked {
-                ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(rect, t.round(8), Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
             }
             let pr = rect.shrink(8.0);
             ui.painter().rect_filled(pr, CornerRadius::ZERO, Color32::WHITE);
@@ -922,7 +922,7 @@ fn fields(
             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::click());
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &f.name));
             if resp.hovered() {
-                ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+                ui.painter().rect_filled(rect, t.round(6), t.hover);
             }
             icons::paint(ui, Rect::from_min_size(rect.min + vec2(8.0, 7.0), vec2(16.0, 16.0)), icon, 15.0, Color32::from_rgb(0x8E, 0x4E, 0xE6));
             ui.painter().text(rect.left_center() + vec2(32.0, 0.0), Align2::LEFT_CENTER, &f.name, theme::regular(13.0), t.text);
@@ -947,7 +947,7 @@ fn fields(
                     let b = ui.interact(r, ui.id().with((&f.name, earlier)), Sense::click());
                     b.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, format!("{tip}: {}", f.name)));
                     if b.hovered() {
-                        ui.painter().rect_filled(r, CornerRadius::same(4), t.pressed);
+                        ui.painter().rect_filled(r, t.round(4), t.pressed);
                     }
                     icons::paint(ui, r.shrink(3.0), icon, 15.0, t.icon);
                     if b.on_hover_text(tip).clicked() {

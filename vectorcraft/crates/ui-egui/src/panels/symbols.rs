@@ -135,7 +135,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     if let Some(ids) = widgets::art_drop(ui, &zone)
         && let Err(e) = app.run("symbol.new", json!({ "ids": ids }))
     {
-        app.status(e);
+        app.failed(e);
     }
     if let Some((n, place)) = clicked {
         app.run("symbol.setCurrent", json!({"name": n})).ok();

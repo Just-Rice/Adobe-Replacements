@@ -712,7 +712,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
                     d.fields.insert("__message".into(), json!(tl!("Imported. Press OK to keep the imported set.")));
                 }
             }
-            Some(Err(e)) if e != "cancelled" => app.status(e),
+            Some(Err(e)) if e != "cancelled" => app.failed(e),
             _ => {}
         }
     }
@@ -721,7 +721,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
         let saved = std::mem::replace(&mut app.ui.shortcut_overrides, ov);
         let saved_set = std::mem::replace(&mut app.ui.shortcut_set, set);
         if let Some(Err(e)) = run_command(app, "shortcuts.export", &json!({})) {
-            app.status(e);
+            app.failed(e);
         }
         app.ui.shortcut_overrides = saved;
         app.ui.shortcut_set = saved_set;
@@ -729,7 +729,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if cancel {
         app.ui.dialog = None;
     } else if ok && let Err(e) = confirm(app) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

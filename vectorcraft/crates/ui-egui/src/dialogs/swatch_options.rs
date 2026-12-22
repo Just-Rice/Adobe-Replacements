@@ -125,7 +125,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
     if pv && (changed || pv_changed || !app.session.in_interaction()) {
         let _ = app.session.begin_interaction("Swatch Options");
         if let Err(e) = app.session.preview("swatch.edit", &edit_params(d)) {
-            app.status(e.to_string());
+            app.failed(e.to_string());
         }
     } else if !pv && pv_changed {
         let _ = app.session.cancel_interaction();
@@ -256,7 +256,7 @@ fn hex_field(ui: &mut egui::Ui, hex: &str) -> Option<Color> {
     let resp = egui::Frame::NONE
         .fill(t.input)
         .stroke(egui::Stroke::new(1.0, if editing { t.accent } else { t.input_border }))
-        .corner_radius(2)
+        .corner_radius(t.round(2))
         .inner_margin(egui::Margin::symmetric(6, 4))
         .show(ui, |ui| ui.add(egui::TextEdit::singleline(&mut buf).id(id).frame(egui::Frame::NONE).desired_width(70.0).char_limit(7)))
         .inner;

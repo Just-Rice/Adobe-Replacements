@@ -552,7 +552,7 @@ fn apply_drop(app: &mut VectorcraftApp, drop: Drop) {
         Drop::Pattern { ids } => ("object.pattern.make", json!({"ids": ids, "edit": false})),
     };
     if let Err(e) = app.run(cmd, params) {
-        app.status(e);
+        app.failed(e);
     }
 }
 
@@ -1091,7 +1091,7 @@ impl LibraryKind for SwatchLibraries {
         if menu_item(ui, tl!("Other Library…"), true, false)
             && let Err(e) = other_library(app, None)
         {
-            app.status(e);
+            app.failed(e);
         }
         if menu_item(ui, tl!("Save Swatch Library…"), app.session.active().is_some(), false) {
             let names = deletable(&selection(app, ui));
@@ -1102,7 +1102,7 @@ impl LibraryKind for SwatchLibraries {
 
 fn add_from_library(app: &mut VectorcraftApp, params: Value) {
     if let Err(e) = app.run("swatch.library.add", params) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

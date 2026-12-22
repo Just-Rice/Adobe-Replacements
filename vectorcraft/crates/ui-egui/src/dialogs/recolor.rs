@@ -151,7 +151,7 @@ fn sync(app: &mut VectorcraftApp, d: &mut Dialog) {
             d.fields.insert("rows".into(), Value::Array(rows));
             d.fields.insert("__sel".into(), json!([]));
         }
-        Err(e) => app.status(e.to_string()),
+        Err(e) => app.failed(e.to_string()),
     }
     d.fields.insert(DONE.into(), sig);
 }
@@ -285,7 +285,7 @@ fn chip(ui: &Ui, r: Rect, c: Color, dim: bool) {
     let t = Tokens::get(ui.ctx());
     let fill = c32(&c);
     ui.painter().rect_filled(r, 1.0, if dim { fill.gamma_multiply(0.35) } else { fill });
-    ui.painter().rect_stroke(r, 1.0, egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(r, t.round(1), egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
 }
 
 /// The Assign tab. Returns true when the rows changed.
@@ -415,7 +415,7 @@ fn assign_tab(app: &mut VectorcraftApp, ui: &mut Ui, d: &mut Dialog, rows: &mut 
                         *rows = r["map"].as_array().cloned().unwrap_or_default();
                         changed = true;
                     }
-                    Err(e) => app.status(e.to_string()),
+                    Err(e) => app.failed(e.to_string()),
                 }
             }
         }
@@ -563,7 +563,7 @@ fn edit_tab(ui: &mut Ui, d: &mut Dialog, rows: &mut [Value]) -> bool {
             let (r, resp) = ui.allocate_exact_size(vec2(28.0, 20.0), Sense::click());
             chip(ui, r, to_color(&rows[i]).unwrap_or_default(), false);
             if Some(i) == base {
-                ui.painter().rect_stroke(r.expand(1.5), 2.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Outside);
+                ui.painter().rect_stroke(r.expand(1.5), t.round(2), egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Outside);
             }
             if resp.on_hover_text(rows[i]["to"].as_str().unwrap_or_default()).clicked() {
                 d.fields.insert("__sel".into(), json!([i]));

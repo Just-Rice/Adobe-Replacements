@@ -54,6 +54,7 @@ pub mod toolbar;
 mod touch;
 mod ui_fonts;
 pub mod unsaved;
+mod wall_ui;
 pub mod widgets;
 pub mod workspaces;
 
@@ -305,6 +306,7 @@ pub struct Perf {
 pub struct VectorcraftApp {
     pub session: Session,
     pub ui: UiState,
+    pub(crate) wall: wall_ui::WallState,
     pub views: Vec<View>,
     pub services: Services,
     pub canvas: CanvasCache,
@@ -400,6 +402,7 @@ impl VectorcraftApp {
         Self {
             session,
             ui: UiState::default(),
+            wall: Default::default(),
             views,
             services,
             canvas: CanvasCache {
@@ -523,7 +526,7 @@ impl VectorcraftApp {
         let mut params = params;
         if id.starts_with("edit.paste") {
             if let Err(e) = self.adopt_system_clipboard() {
-                self.ui.status = e.clone();
+                self.failed(e.clone());
                 return Err(e);
             }
             // Paste (also without formatting) goes to the centre of the view.
@@ -550,13 +553,17 @@ impl VectorcraftApp {
         if fileio::SaveMode::of(id).is_some() {
             io::remember_view(self);
         }
+        let before = wall_ui::revision(self);
         let r = self.session.execute(id, &params).map_err(|e| e.to_string());
+        if r.is_ok() {
+            wall_ui::after(self, id, before);
+        }
         if r.is_ok() && matches!(id, "edit.copy" | "edit.cut") {
             self.publish_clipboard();
         }
         self.sync_views();
         match &r {
-            Err(e) => self.ui.status = e.clone(),
+            Err(e) => wall_ui::command_failed(self, id, e),
             Ok(v) => {
                 if id == "file.new" {
                     self.ui.status.clear();
@@ -601,7 +608,7 @@ impl VectorcraftApp {
     pub fn select_tool(&mut self, id: &str) {
         let v = self.view_info();
         if let Err(e) = self.session.select_tool(id, v) {
-            self.ui.status = e.to_string();
+            self.failed(e.to_string());
         }
         if let Some(g) = vectorcraft_tools::catalog::group_of(id)
             && let Some(slot) = self.ui.group_tool.get_mut(g)
@@ -697,6 +704,13 @@ impl VectorcraftApp {
     /// Show a transient status message.
     pub fn status(&mut self, s: impl Into<String>) {
         self.ui.status = s.into();
+        self.wall.failed = false;
+    }
+
+    /// Say that something went wrong. The note waits to be read.
+    pub fn failed(&mut self, s: impl Into<String>) {
+        self.ui.status = s.into();
+        self.wall.fail();
     }
 
     fn drain_inbox(&mut self) {
@@ -704,7 +718,7 @@ impl VectorcraftApp {
             self.services.inbox.as_ref().map(|q| std::mem::take(&mut *q.lock().unwrap_or_else(|e| e.into_inner()))).unwrap_or_default();
         for (name, bytes) in arrived {
             if let Err(e) = io::open_bytes(self, &name, &bytes, None) {
-                self.status(format!("Couldn't open {name}: {e}"));
+                self.failed(format!("Couldn't open {name}: {e}"));
             }
         }
         place::drain(self);
@@ -781,7 +795,7 @@ impl VectorcraftApp {
     /// one frame and shows an error, instead of closing the app with unsaved work.
     pub fn logic(&mut self, ctx: &egui::Context) {
         if let Err(msg) = vectorcraft_engine::guard::catch_panic(|| self.logic_frame(ctx)) {
-            self.status(format!("Internal error: {msg} (please report this bug)"));
+            self.failed(format!("Internal error: {msg} (please report this bug)"));
         }
     }
 
@@ -838,7 +852,7 @@ impl VectorcraftApp {
             if unsaved::any_dirty(self) {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 if let Err(e) = unsaved::close_all(self, "quit") {
-                    self.status(e);
+                    self.failed(e);
                 }
             } else {
                 // Quitting with nothing unsaved: no copies to leave behind.
@@ -866,6 +880,7 @@ impl VectorcraftApp {
         self.drain_inbox();
         native_menu::run(self, ctx);
         if self.fonts_ready {
+            wall_ui::follow_tab(self, ctx);
             shortcuts::handle(self, ctx);
         }
         // Native only: the web host reads dropped files asynchronously and feeds the inboxes.
@@ -891,7 +906,7 @@ impl VectorcraftApp {
             let bytes = if path.is_some() && target != place::DropTarget::Open { Ok(vec![]) } else { f.bytes() };
             match bytes {
                 Ok(b) => files.push((target, (name, path, b))),
-                Err(e) => self.status(format!("Couldn't read {name}: {e}")),
+                Err(e) => self.failed(format!("Couldn't read {name}: {e}")),
             }
         }
         place::drop_files(self, files);
@@ -996,7 +1011,7 @@ impl VectorcraftApp {
     /// Lay out the whole window.
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         if let Err(msg) = vectorcraft_engine::guard::catch_panic(|| self.ui_frame(ui)) {
-            self.status(format!("Internal error: {msg} (please report this bug)"));
+            self.failed(format!("Internal error: {msg} (please report this bug)"));
         }
     }
 
@@ -1011,6 +1026,9 @@ impl VectorcraftApp {
         font_menu::end_stale_preview(self, &ctx);
         floating::track(self, &ctx);
         let t = theme::Tokens::get(&ctx);
+        if wall_ui::show_step_back(self, ui) {
+            return;
+        }
         if self.ui.screen_mode < 2 {
             chrome::app_bar(self, ui);
             if self.ui.control_bar {
@@ -1038,6 +1056,7 @@ impl VectorcraftApp {
         panels::library_panel::show_window(self, &ctx);
         dialogs::show(self, &ctx);
         palette::show(self, &ctx);
+        wall_ui::show_note(self, &ctx);
         if self.custom_titlebar {
             titlebar::resize_zones(ui);
         }

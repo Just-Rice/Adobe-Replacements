@@ -319,7 +319,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
         return true;
     }
     if let Err(e) = apply_preset(app, d) {
-        app.status(e);
+        app.failed(e);
     }
     let settings = settings_of(app, d);
     let mut browser = false;
@@ -335,7 +335,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
         });
     });
     if browser && let Err(e) = app.run("file.saveForWeb.browser", params(d)) {
-        app.status(e);
+        app.failed(e);
     }
     false
 }
@@ -358,7 +358,7 @@ fn preview_area(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog, set
     }
     match settings {
         Err(e) => {
-            ui.painter().rect_filled(area, 2.0, t.pasteboard);
+            ui.painter().rect_filled(area, t.round(2), t.pasteboard);
             ui.painter().text(area.center(), egui::Align2::CENTER_CENTER, format!("⚠ {e}"), egui::FontId::proportional(12.5), t.text);
         }
         Ok(s) => {
@@ -611,7 +611,7 @@ fn presets_row(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog, s: O
     if let Some((id, p)) = run {
         match app.run(id, p) {
             Ok(_) => _ = d.fields.remove("__presetName"),
-            Err(e) => app.status(e),
+            Err(e) => app.failed(e),
         }
     }
 }

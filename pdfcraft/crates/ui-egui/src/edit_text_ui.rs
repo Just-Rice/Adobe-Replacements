@@ -351,10 +351,10 @@ pub(crate) fn page_input(
     let active = view.line_editor.as_ref().filter(|e| e.page == page).map(|e| e.block);
     for (i, b) in boxes.iter().enumerate() {
         if active == Some(i) {
-            painter.rect_filled(b.expand(1.0), CornerRadius::same(2), ACCENT.gamma_multiply(0.08));
-            painter.rect_stroke(*b, CornerRadius::same(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
+            painter.rect_filled(b.expand(1.0), t.round(2), ACCENT.gamma_multiply(0.08));
+            painter.rect_stroke(*b, t.round(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
         } else {
-            painter.rect_stroke(*b, CornerRadius::same(2), Stroke::new(0.75, ACCENT.gamma_multiply(0.35)), egui::StrokeKind::Outside);
+            painter.rect_stroke(*b, t.round(2), Stroke::new(0.75, ACCENT.gamma_multiply(0.35)), egui::StrokeKind::Outside);
         }
     }
     // The width handle needs the page upright (or upside down): on a quarter-turned page the
@@ -370,7 +370,7 @@ pub(crate) fn page_input(
         } else {
             b.translate(p - d.start)
         };
-        painter.rect_stroke(preview, CornerRadius::same(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
+        painter.rect_stroke(preview, t.round(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
         ui.ctx().set_cursor_icon(if d.resize { egui::CursorIcon::ResizeHorizontal } else { egui::CursorIcon::Grabbing });
         if resp.drag_stopped() || !ui.input(|i| i.pointer.any_down()) {
             view.block_drag = None;
@@ -391,11 +391,11 @@ pub(crate) fn page_input(
     let Some(p) = ui.input(|i| i.pointer.hover_pos()).filter(|p| xf.rect.contains(*p)) else { return false };
     let Some(hit) = boxes.iter().rposition(|b| b.contains(p) || (upright && width_handle(*b).contains(p))) else { return false };
     if active != Some(hit) {
-        painter.rect_stroke(boxes[hit], CornerRadius::same(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
+        painter.rect_stroke(boxes[hit], t.round(2), Stroke::new(1.5, ACCENT), egui::StrokeKind::Outside);
     }
     let on_handle = upright && active.is_none() && width_handle(boxes[hit]).contains(p);
     if upright && active.is_none() {
-        painter.rect(width_handle(boxes[hit]), CornerRadius::same(2), Color32::WHITE, Stroke::new(1.0, ACCENT), egui::StrokeKind::Middle);
+        painter.rect(width_handle(boxes[hit]), t.round(2), Color32::WHITE, Stroke::new(1.0, ACCENT), egui::StrokeKind::Middle);
     }
     ui.ctx().set_cursor_icon(if on_handle { egui::CursorIcon::ResizeHorizontal } else { egui::CursorIcon::Text });
     // Dragging a box (not while a paragraph is open for typing) moves it; from the handle, resizes it.

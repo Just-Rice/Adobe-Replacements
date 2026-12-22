@@ -156,7 +156,7 @@ pub fn show(ctx: &egui::Context, p: &Palette, area: Rect, note: &Note<'_>) -> Sh
         clicked: None,
         gone: false,
     };
-    let wide = (area.width() - 2.0 * space::XL).clamp(160.0, 560.0);
+    let wide = (area.width() - 2.0 * (space::XL + space::L)).clamp(80.0, 560.0);
     let at = area.center_bottom() - vec2(0.0, space::XL + note.lift);
     let shown = egui::Area::new(id)
         .order(egui::Order::Tooltip)
@@ -183,7 +183,7 @@ pub fn show(ctx: &egui::Context, p: &Palette, area: Rect, note: &Note<'_>) -> Sh
                             .iter()
                             .map(|a| a.label.chars().count() as f32 * 7.5 + 28.0)
                             .sum();
-                        let room = (wide - actions - 72.0).max(120.0);
+                        let room = (wide - actions - 72.0).max(wide.min(120.0) - 40.0);
                         let font = FontId::proportional(size::BODY);
                         let galley = ui.painter().layout(note.text.to_owned(), font.clone(), p.ink, room);
                         ui.add(egui::Label::new(galley).selectable(false));

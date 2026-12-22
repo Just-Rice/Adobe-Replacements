@@ -23,7 +23,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             egui::Frame::NONE
                 .fill(t.card)
                 .stroke(Stroke::new(1.0, t.border))
-                .corner_radius(CornerRadius::same(12))
+                .corner_radius(t.round(12))
                 .inner_margin(egui::Margin::same(14))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -44,7 +44,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             egui::Frame::NONE
                 .fill(t.card)
                 .stroke(Stroke::new(1.0, t.border))
-                .corner_radius(CornerRadius::same(12))
+                .corner_radius(t.round(12))
                 .inner_margin(egui::Margin::same(18))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -57,7 +57,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                             let (rect, resp) = ui.allocate_exact_size(vec2(190.0, 104.0), Sense::click());
                             resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!(g.label)));
                             let fill = if resp.hovered() { t.hover } else { t.card };
-                            ui.painter().rect(rect, CornerRadius::same(10), fill, Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
+                            ui.painter().rect(rect, t.round(10), fill, Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
                             let color = egui::Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]);
                             icons::paint(ui, Rect::from_min_size(rect.min + vec2(14.0, 14.0), vec2(22.0, 22.0)), g.icon, 21.0, color);
                             ui.painter().text(rect.min + vec2(44.0, 25.0), Align2::LEFT_CENTER, tl!(g.label), theme::semibold(13.5), t.text);
@@ -84,7 +84,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                         resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!("Open file")));
                         ui.painter().rect(
                             rect,
-                            CornerRadius::same(10),
+                            t.round(10),
                             if resp.hovered() { t.hover } else { t.pasteboard },
                             Stroke::new(1.0, t.divider),
                             egui::StrokeKind::Inside,
@@ -114,7 +114,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &r.name));
                 if resp.hovered() {
-                    ui.painter().rect_filled(rect, CornerRadius::same(8), t.hover);
+                    ui.painter().rect_filled(rect, t.round(8), t.hover);
                 }
                 icons::paint(
                     ui,

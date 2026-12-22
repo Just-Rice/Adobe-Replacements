@@ -311,7 +311,7 @@ pub fn control_bar(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
     if let Some((cmd, p)) = run
         && let Err(e) = app.run(cmd, p)
     {
-        app.status(e);
+        app.failed(e);
     }
 }
 

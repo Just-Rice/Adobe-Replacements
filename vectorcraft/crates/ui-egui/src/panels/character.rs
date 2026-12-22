@@ -255,7 +255,7 @@ fn text_copy(app: &mut VectorcraftApp) -> bool {
 fn text_key(app: &mut VectorcraftApp, k: ToolKey, m: Mods) {
     let v = app.view_info();
     if let Err(e) = app.session.tool_key(k, m, v) {
-        app.status(e.to_string());
+        app.failed(e.to_string());
     }
 }
 
@@ -264,7 +264,7 @@ fn text_paste(app: &mut VectorcraftApp, s: Option<String>) {
     if !s.is_empty() {
         let v = app.view_info();
         if let Err(e) = app.session.tool_text(&s, v) {
-            app.status(e.to_string());
+            app.failed(e.to_string());
         }
     }
 }
@@ -375,7 +375,7 @@ pub(crate) fn route_type_input(app: &mut VectorcraftApp, ctx: &egui::Context) {
             TextInput::Paste(s) => text_paste(app, s),
             TextInput::Face(f) => {
                 if let Err(e) = toggle_face(app, f) {
-                    app.status(e);
+                    app.failed(e);
                 }
             }
         }

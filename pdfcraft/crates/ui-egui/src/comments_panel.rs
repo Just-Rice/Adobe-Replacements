@@ -256,7 +256,7 @@ fn card(
     let mut more_rect = None;
     let frame = egui::Frame::NONE
         .fill(fill)
-        .corner_radius(CornerRadius::same(6))
+        .corner_radius(t.round(6))
         .inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 10 })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -297,7 +297,7 @@ fn card(
                     }
                     ui.horizontal(|ui| {
                         if ui
-                            .add(egui::Button::new(egui::RichText::new(tl!("Save")).color(Color32::WHITE)).fill(t.accent).corner_radius(12))
+                            .add(egui::Button::new(egui::RichText::new(tl!("Save")).color(t.on_accent)).fill(t.accent).corner_radius(t.round(12)))
                             .clicked()
                             && let Some((page, index, text)) = view.comments.editing.take()
                         {
@@ -362,7 +362,7 @@ fn card(
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let ok = !view.comments.reply.trim().is_empty();
-                        if (ui.add_enabled(ok, egui::Button::new(tl!("Post")).corner_radius(12)).clicked() || enter) && ok {
+                        if (ui.add_enabled(ok, egui::Button::new(tl!("Post")).corner_radius(t.round(12))).clicked() || enter) && ok {
                             let text = std::mem::take(&mut view.comments.reply).trim().to_string();
                             edit = Some(Edit::ReplyToAnnotation { page: a.page, index: a.index, text, author: prefs.author.clone() });
                         }
@@ -564,7 +564,7 @@ pub(crate) fn header_controls(ui: &mut egui::Ui, info: &DocInfo, view: &mut DocV
                     let (r, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
                     ui.painter().rect_filled(
                         r,
-                        CornerRadius::same(2),
+                        t.round(2),
                         Color32::from_rgb((c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8),
                     );
                 }

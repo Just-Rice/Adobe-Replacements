@@ -399,7 +399,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if cancel {
         self::cancel(app);
     } else if ok && let Err(e) = confirm(app) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

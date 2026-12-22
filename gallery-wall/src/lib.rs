@@ -48,6 +48,8 @@ pub mod size {
     pub const BODY: f32 = 13.0;
     pub const LABEL: f32 = 12.0;
     pub const SMALL: f32 = 11.0;
+    /// The red dot on the tool in hand, across.
+    pub const DOT: f32 = 5.0;
 }
 
 /// Things settle, and never bounce. Tools fade, and never slide.

@@ -347,9 +347,9 @@ fn list(ui: &mut Ui, state_id: egui::Id, st: &mut MenuState, current: &str, samp
             }
             let p = ui.painter_at(rect);
             if st.highlight == Some(i) {
-                p.rect_filled(rect, 2.0, t.selection);
+                p.rect_filled(rect, t.round(2), t.selection);
             } else if matches!(row, Row::Family(f) if f.eq_ignore_ascii_case(current)) {
-                p.rect_filled(rect, 2.0, t.hover);
+                p.rect_filled(rect, t.round(2), t.hover);
             }
             // The disclosure triangle of a family with several styles.
             let tri = egui::Rect::from_min_size(rect.min, vec2(DISCLOSURE, row_h));
@@ -632,7 +632,7 @@ pub(crate) fn apply(app: &mut VectorcraftApp, ctx: &egui::Context, pick: FontPic
             }
             let (cmd, params) = font_command(app, &f, style.as_deref());
             if let Err(e) = app.session.preview(cmd, &params) {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             app.sync_views();
         }

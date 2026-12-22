@@ -201,7 +201,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     if seen != Some(index)
         && let Err(e) = refresh(app)
     {
-        app.status(e);
+        app.failed(e);
     }
     let mut set = app.ui.flattener_preview.clone();
     let mut refresh_now = false;
@@ -260,7 +260,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
         app.ui.flattener_preview = set;
     }
     if refresh_now && let Err(e) = refresh(app) {
-        app.status(e);
+        app.failed(e);
     }
 }
 
@@ -356,7 +356,7 @@ pub fn menu(app: &mut VectorcraftApp, ui: &mut Ui) {
     if widgets::menu_item(ui, tl!("Refresh"), app.session.active().is_some(), false)
         && let Err(e) = refresh(app)
     {
-        app.status(e);
+        app.failed(e);
     }
     let shown = app.ui.flattener_preview.show_options;
     if widgets::menu_item(ui, tl!("Show Options"), true, shown) {
@@ -373,7 +373,7 @@ pub fn menu(app: &mut VectorcraftApp, ui: &mut Ui) {
                 app.ui.flattener_preview.preset = name.clone();
                 let _ = app.run("ui.flattenerPresetsDialog", json!({ "selected": name }));
             }
-            Err(e) => app.status(e),
+            Err(e) => app.failed(e),
         }
     }
 }

@@ -105,7 +105,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
             _ => change(app, &d, from, true),
         };
         if let Err(e) = r {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
     if close || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {

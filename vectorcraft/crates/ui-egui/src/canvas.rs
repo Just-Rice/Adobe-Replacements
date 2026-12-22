@@ -171,12 +171,14 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     if !fitted {
         fit(app, "view.fitArtboard");
     }
-    let resp = ui.interact(rect, egui::Id::new("canvas"), Sense::click_and_drag());
+    // Step back: the artwork only, and nothing to click.
+    let alone = app.wall.step.open;
+    let resp = ui.interact(rect, egui::Id::new("canvas"), if alone { Sense::hover() } else { Sense::click_and_drag() });
     // A press on the canvas while the context menu is open only closes it (a drag too, which egui
     // alone would leave open); the tool doesn't get it.
     if resp.context_menu_opened() && resp.hovered() && ui.input(|i| i.pointer.any_pressed()) {
         egui::Popup::close_all(ui.ctx());
-    } else {
+    } else if !alone {
         handle_input(app, ui, &resp, rect);
     }
     let v = *app.view().unwrap_or(&View::default());
@@ -412,7 +414,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     }
     let view_info = app.view_info();
     // View → Hide Gradient Annotator hides the Gradient tool's annotator.
-    if app.session.tool_id() != "gradient" || app.ui.view.gradient_annotator {
+    if !alone && (app.session.tool_id() != "gradient" || app.ui.view.gradient_annotator) {
         let overlays = app.session.overlays(view_info);
         draw_overlays(&painter, &xf, &overlays, &t, HandleLook::of(&app.session.prefs));
     }
@@ -429,7 +431,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
         crate::free_transform::show(app, ui, xf.rect);
     }
     // Cursor.
-    if resp.hovered() {
+    if resp.hovered() && !alone {
         let m = ui.input(|i| i.modifiers);
         let space = ui.input(|i| i.key_down(egui::Key::Space));
         let panning = matches!(ui.data(|d| d.get_temp::<Drag>(drag_id())), Some(Drag::Pan { .. }));
@@ -890,7 +892,7 @@ pub fn apply_requests(app: &mut VectorcraftApp, r: vectorcraft_engine::Result<Ve
                 }
             }
         }
-        Err(e) => app.status(e.to_string()),
+        Err(e) => app.failed(e.to_string()),
     }
 }
 
@@ -1049,7 +1051,7 @@ fn ruler_guides(app: &mut VectorcraftApp, ui: &Ui, full: egui::Rect, canvas: egu
         }
         let ev = PointerEvent { kind, pos: p.map_or(Point::ZERO, |p| xf.to_doc(p)), mods: mods(ui.input(|i| i.modifiers), false), pressure: 1.0 };
         if let Err(e) = app.session.ruler_guide(vertical, &ev, on_canvas, app.view_info()) {
-            app.status(e.to_string());
+            app.failed(e.to_string());
         }
     }
     let corner = ui.interact(corner, egui::Id::new("ruler-corner"), Sense::click());
@@ -1299,7 +1301,7 @@ fn panel_drop(app: &mut VectorcraftApp, ui: &Ui, resp: &egui::Response, xf: &Xf)
     if let widgets::PanelDrag::Symbol(name) = &*d {
         let at = xf.to_doc(pos);
         if let Err(e) = app.run("symbol.place", json!({"name": name, "x": at.x, "y": at.y})) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
@@ -1336,7 +1338,7 @@ fn panel_drop(app: &mut VectorcraftApp, ui: &Ui, resp: &egui::Response, xf: &Xf)
         widgets::PanelDrag::Art(_) | widgets::PanelDrag::Symbol(_) => return,
     };
     if let Err(e) = app.run(cmd, params) {
-        app.status(e);
+        app.failed(e);
     }
 }
 
@@ -1753,7 +1755,7 @@ fn draw_overlays(p: &egui::Painter, xf: &Xf, overlays: &[Overlay], t: &Tokens, l
                 let sp = xf.to_screen(*pt) + vec2(14.0, 14.0);
                 let galley = p.layout(text.clone(), egui::FontId::proportional(11.0), Color32::WHITE, 200.0);
                 let r = egui::Rect::from_min_size(sp, galley.size() + vec2(12.0, 8.0));
-                p.rect_filled(r, CornerRadius::same(3), t.measure_bg);
+                p.rect_filled(r, t.round(3), t.measure_bg);
                 p.galley(sp + vec2(6.0, 4.0), galley, Color32::WHITE);
             }
             Overlay::GridLine { a, b, color } => {
@@ -1775,73 +1777,51 @@ fn draw_overlays(p: &egui::Painter, xf: &Xf, overlays: &[Overlay], t: &Tokens, l
     }
 }
 
-/// The Home screen (`app.home`; with no document open, unless its preference is off).
+/// The Home screen (`app.home`; with no document open, unless its preference is off): earlier files,
+/// newest first, and the two ways to begin.
 fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
+    use gallery_wall::start::{self, Picked, Start};
+    const SHOWN: usize = 6;
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_filled(rect, 0.0, t.panel_darker);
-    let inner = rect.shrink2(vec2((rect.width() - 820.0).max(40.0) / 2.0, 60.0));
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
-    let ui = &mut child;
-    ui.label(egui::RichText::new(tl!("Welcome to VectorCraft")).font(theme::semibold(26.0)).color(t.text));
-    ui.add_space(4.0);
-    ui.label(egui::RichText::new(tl!("Vector illustration — fast, open, scriptable.")).size(14.0).color(t.text_dim));
-    ui.add_space(22.0);
-    ui.horizontal(|ui| {
-        if widgets::primary_button(ui, tl!("New file")).clicked() {
+    ui.painter().rect_filled(rect, 0.0, t.pasteboard);
+    let files: Vec<String> = crate::io::recent_files(app).iter().take(SHOWN).cloned().collect();
+    let named = |path: &String| {
+        let p = std::path::Path::new(path);
+        let name = p.file_name().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
+        (name, p.parent().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default())
+    };
+    let recent: Vec<(String, String)> = files.iter().map(named).collect();
+    let keys = |id: &str| crate::menus::shortcut_of(id).map(crate::menus::pretty_shortcut).unwrap_or_default();
+    let (new_keys, open_keys) = (keys("file.newDialog"), keys("file.open"));
+    let first = Start {
+        lang: crate::i18n::current().code(),
+        app: "VectorCraft",
+        recent: &recent,
+        new_keys: &new_keys,
+        open_keys: &open_keys,
+        drop_hint: None,
+    };
+    let (picked, _) = start::show(ui, rect, &t.palette(), &first);
+    // The project's links, out of the way at the foot of the wall.
+    if rect.height() > 480.0 {
+        let foot = egui::Rect::from_min_max(pos2(rect.left() + 24.0, rect.bottom() - 56.0), rect.max - vec2(24.0, 8.0));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(foot), |ui| crate::community::links(app, ui));
+    }
+    match picked {
+        Some(Picked::New) => {
             app.run("file.newDialog", json!({})).ok();
         }
-        ui.add_space(8.0);
-        if widgets::secondary_button(ui, tl!("Open")).clicked() {
+        Some(Picked::Open) => {
             app.run("file.open", json!({})).ok();
         }
-    });
-    recent(app, ui);
-    ui.add_space(28.0);
-    ui.label(egui::RichText::new(tl!("Quickly start a new file")).font(theme::semibold(14.0)).color(t.text));
-    ui.add_space(10.0);
-    // A few of New Document's presets (`file.newPresets`), as its cards.
-    let presets = ["Letter", "A4", "Web 1920×1080", "Phone 390×844", "Postcard", "Social Square Post 1080×1080"];
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-        let cards: Vec<_> = presets.iter().filter_map(|name| vectorcraft_engine::cmd::newdoc::find(&app.session, name)).collect();
-        for s in cards {
-            if crate::dialogs::preset_card(ui, &s, false).clicked() {
-                app.run("file.new", json!({ "preset": s.name })).ok();
+        Some(Picked::Recent(i)) => {
+            if let Some(path) = files.get(i)
+                && let Err(e) = crate::io::open_path(app, path)
+            {
+                app.failed(e);
             }
         }
-    });
-    ui.add_space(28.0);
-    ui.label(egui::RichText::new(tl!("Community")).font(theme::semibold(14.0)).color(t.text));
-    ui.add_space(10.0);
-    crate::community::links(app, ui);
-}
-
-/// The Home screen's Recent Files (#663): the first of File › Open Recent Files, each its name and
-/// folder; a click opens it. Nothing when there are none.
-fn recent(app: &mut VectorcraftApp, ui: &mut Ui) {
-    const SHOWN: usize = 6;
-    let files: Vec<String> = crate::io::recent_files(app).iter().take(SHOWN).cloned().collect();
-    if files.is_empty() {
-        return;
-    }
-    let t = Tokens::get(ui.ctx());
-    ui.add_space(28.0);
-    ui.label(egui::RichText::new(tl!("Recent Files")).font(theme::semibold(14.0)).color(t.text));
-    ui.add_space(8.0);
-    for path in files {
-        let p = std::path::Path::new(&path);
-        let name = p.file_name().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
-        let folder = p.parent().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
-        ui.horizontal(|ui| {
-            crate::icons::icon(ui, "history", 16.0, t.icon);
-            let r = ui.add(egui::Button::new(egui::RichText::new(&name).color(t.accent).size(13.0)).frame(false)).on_hover_text(&path);
-            ui.add(egui::Label::new(egui::RichText::new(&folder).size(12.0).color(t.text_dim)).truncate());
-            if r.clicked()
-                && let Err(e) = crate::io::open_path(app, &path)
-            {
-                app.status(e);
-            }
-        });
+        None => {}
     }
 }
 
@@ -1955,7 +1935,7 @@ fn task_bar(app: &mut VectorcraftApp, ui: &mut Ui, xf: &Xf) {
         egui::Frame::NONE
             .fill(t.panel)
             .stroke(Stroke::new(1.0, t.tool_active))
-            .corner_radius(CornerRadius::same(5))
+            .corner_radius(t.round(5))
             .inner_margin(egui::Margin::symmetric(8, 6))
             .shadow(egui::epaint::Shadow { offset: [0, 3], blur: 10, spread: 0, color: Color32::from_black_alpha(70) })
             .show(ui, |ui| {
@@ -1963,7 +1943,7 @@ fn task_bar(app: &mut VectorcraftApp, ui: &mut Ui, xf: &Xf) {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     let (g, grip) = ui.allocate_exact_size(vec2(4.0, 28.0), Sense::drag());
                     let active = grip.hovered() || grip.dragged();
-                    ui.painter().rect_filled(g.shrink2(vec2(0.5, 4.0)), CornerRadius::same(2), if active { t.text_dim } else { t.button_border });
+                    ui.painter().rect_filled(g.shrink2(vec2(0.5, 4.0)), t.round(2), if active { t.text_dim } else { t.button_border });
                     if grip.dragged() {
                         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
                         moved = grip.drag_delta();
@@ -1974,9 +1954,9 @@ fn task_bar(app: &mut VectorcraftApp, ui: &mut Ui, xf: &Xf) {
                         let galley = ui.painter().layout_no_wrap(label.to_string(), egui::FontId::proportional(13.0), t.text_strong);
                         let (r, resp) = ui.allocate_exact_size(vec2(galley.size().x + 38.0, 30.0), Sense::click());
                         if resp.hovered() {
-                            ui.painter().rect_filled(r, CornerRadius::same(3), t.hover);
+                            ui.painter().rect_filled(r, t.round(3), t.hover);
                         }
-                        ui.painter().rect_stroke(r, CornerRadius::same(3), Stroke::new(1.0, t.button_border), StrokeKind::Inside);
+                        ui.painter().rect_stroke(r, t.round(3), Stroke::new(1.0, t.button_border), StrokeKind::Inside);
                         crate::icons::paint(ui, icon, egui::Rect::from_min_size(r.min + vec2(8.0, 7.0), vec2(16.0, 16.0)), t.icon);
                         ui.painter().galley(pos2(r.left() + 30.0, r.center().y - galley.size().y / 2.0), galley, t.text_strong);
                         if resp.clicked() {

@@ -107,7 +107,7 @@ fn view_dropdown(ui: &mut Ui, current: TraceView, width: f32) -> Option<TraceVie
 /// Show the selected Image Trace objects with `view` (no new trace).
 fn set_view(app: &mut VectorcraftApp, view: TraceView) {
     if let Err(e) = app.run("imageTrace.setView", json!({ "view": view.id() })) {
-        app.ui.status = e;
+        app.failed(e);
     }
 }
 

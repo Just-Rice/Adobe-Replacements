@@ -29,7 +29,7 @@ fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
 fn set(app: &mut VectorcraftApp, name: &str, mut p: Value) {
     p["name"] = json!(name);
     if let Err(e) = app.run("pattern.options", p) {
-        app.status(e);
+        app.failed(e);
     }
 }
 
@@ -143,7 +143,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
         if widgets::flat_button(ui, tl!("Save a Copy"), 90.0).clicked()
             && let Err(e) = app.run("object.pattern.saveCopy", json!({}))
         {
-            app.status(e);
+            app.failed(e);
         }
         if widgets::flat_button(ui, tl!("Done"), 60.0).clicked() {
             app.run("object.pattern.done", json!({})).ok();
@@ -175,7 +175,7 @@ fn idle(app: &mut VectorcraftApp, ui: &mut Ui) {
         if widgets::flat_button(ui, tl!("Edit Pattern"), 90.0).clicked()
             && let Err(e) = app.run("object.pattern.edit", json!({"name": chosen}))
         {
-            app.status(e);
+            app.failed(e);
         }
     });
 }

@@ -357,7 +357,7 @@ pub(super) fn current_section(d: &Dialog, sections: &[&'static str]) -> &'static
 /// The frame of the section list column, at least as tall as the section content.
 pub(super) fn section_frame(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     let t = Tokens::get(ui.ctx());
-    egui::Frame::NONE.fill(t.panel_darker).corner_radius(egui::CornerRadius::same(4)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+    egui::Frame::NONE.fill(t.panel_darker).corner_radius(t.round(4)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
         ui.set_width(LIST_WIDTH);
         ui.set_min_height(380.0);
         ui.vertical(add);
@@ -425,7 +425,7 @@ fn preset_rows(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
             if widgets::flat_button(ui, tl!("Save"), 52.0).clicked()
                 && let Err(e) = save_preset(app, d)
             {
-                app.status(e);
+                app.failed(e);
             }
             if widgets::flat_button(ui, tl!("Cancel"), 60.0).clicked() {
                 d.fields.remove(SAVE_AS);
@@ -441,7 +441,7 @@ fn apply_preset(app: &mut VectorcraftApp, d: &mut Dialog, name: &str) {
             d.fields.extend(settings);
             d.fields.insert("preset".into(), json!(name));
         }
-        Err(e) => app.status(e),
+        Err(e) => app.failed(e),
     }
 }
 

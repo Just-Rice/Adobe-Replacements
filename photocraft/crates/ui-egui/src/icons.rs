@@ -118,6 +118,7 @@ pub fn button_chrome(ui: &egui::Ui, rect: Rect, selected: bool, hovered: bool) -
     if selected {
         ui.painter().rect_filled(rect, t.radius_sm, t.accent_soft);
         ui.painter().rect_stroke(rect, t.radius_sm, egui::Stroke::new(1.0, t.accent_border), egui::StrokeKind::Inside);
+        t.paint_mark(ui.painter(), rect.left_center() + egui::vec2(3.5, 0.0));
     } else if hovered {
         ui.painter().rect_filled(rect, t.radius_sm, t.hover);
     }

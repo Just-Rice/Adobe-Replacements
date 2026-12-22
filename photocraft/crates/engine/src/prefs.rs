@@ -55,7 +55,7 @@ choice!(TypeUnit { Points = "points", Pixels = "pixels", Millimeters = "mm" } de
 choice!(PointSize { PostScript = "postScript", Traditional = "traditional" } default PostScript);
 choice!(Interpolation { BicubicAutomatic = "bicubicAutomatic", Nearest = "nearestNeighbor", Bilinear = "bilinear", Bicubic = "bicubic", BicubicSmoother = "bicubicSmoother", BicubicSharper = "bicubicSharper", PreserveDetails = "preserveDetails" } default BicubicAutomatic);
 choice!(ColorPicker { Adobe = "adobe", System = "system" } default Adobe);
-choice!(Theme { Pro = "pro", ProMedium = "proMedium", Studio = "studio", StudioLight = "studioLight", Classic = "classic" } default ProMedium);
+choice!(Theme { Wall = "wall", WallDim = "wallDim", Pro = "pro", ProMedium = "proMedium", Studio = "studio", StudioLight = "studioLight", Classic = "classic" } default Wall);
 choice!(CanvasColor { Default = "default", Black = "black", DarkGray = "darkGray", MediumGray = "mediumGray", LightGray = "lightGray", Custom = "custom" } default Default);
 choice!(CanvasBorder { DropShadow = "dropShadow", Line = "line", None = "none" } default DropShadow);
 choice!(UiScale { Auto = "auto", P75 = "75", P100 = "100", P125 = "125", P150 = "150", P175 = "175", P200 = "200", P250 = "250", P300 = "300" } default Auto);
@@ -208,6 +208,10 @@ impl Default for General {
 #[serde(default, rename_all = "camelCase")]
 pub struct Interface {
     pub theme: Theme,
+    /// Which default look these preferences were written under (0: before the Gallery wall). See
+    /// `Interface::move_to_new_look`.
+    #[serde(default)]
+    pub look: u32,
     /// Pasteboard colour in standard screen mode (`canvasCustomColor` when "custom").
     pub canvas_color: CanvasColor,
     pub canvas_custom_color: String,
@@ -233,10 +237,27 @@ pub struct Interface {
     pub system_title_bar: bool,
 }
 
+/// The current default look: 1 is the Gallery wall.
+const LOOK: u32 = 1;
+
+impl Interface {
+    /// Preferences saved before the Gallery wall hold the old default theme whether or not anyone
+    /// chose it. Move those to the new default once; a theme picked on purpose, before or since, stays.
+    fn move_to_new_look(&mut self) {
+        if self.look < LOOK {
+            if self.theme == Theme::ProMedium {
+                self.theme = Theme::default();
+            }
+            self.look = LOOK;
+        }
+    }
+}
+
 impl Default for Interface {
     fn default() -> Self {
         Self {
-            theme: Theme::ProMedium,
+            theme: Theme::Wall,
+            look: LOOK,
             canvas_color: CanvasColor::Default,
             canvas_custom_color: "#282828".into(),
             canvas_border: CanvasBorder::DropShadow,
@@ -1310,7 +1331,8 @@ impl Session {
         let mut v: Value = serde_json::from_str(s).map_err(|e| format!("preferences: {e}"))?;
         let color = v.as_object_mut().and_then(|m| m.remove("colorSettings"));
         let presets = v.as_object_mut().and_then(|m| m.remove("presets"));
-        let prefs: Preferences = serde_json::from_value(v).map_err(|e| format!("preferences: {e}"))?;
+        let mut prefs: Preferences = serde_json::from_value(v).map_err(|e| format!("preferences: {e}"))?;
+        prefs.interface.move_to_new_look();
         if let Some(c) = color {
             self.color.settings = serde_json::from_value(c).unwrap_or_default();
             photocraft_compose::psblend::set_text_gamma(self.color.settings.blend_text_gamma);

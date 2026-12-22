@@ -76,6 +76,8 @@ pub fn pasteboard_color(app: &PhotocraftApp) -> Option<Color32> {
 
 fn theme_kind(t: Theme) -> ThemeKind {
     match t {
+        Theme::Wall => ThemeKind::Wall,
+        Theme::WallDim => ThemeKind::WallDim,
         Theme::Pro => ThemeKind::Pro,
         Theme::ProMedium => ThemeKind::ProMedium,
         Theme::Studio => ThemeKind::Studio,
@@ -86,6 +88,8 @@ fn theme_kind(t: Theme) -> ThemeKind {
 
 fn theme_pref(k: ThemeKind) -> Theme {
     match k {
+        ThemeKind::Wall => Theme::Wall,
+        ThemeKind::WallDim => Theme::WallDim,
         ThemeKind::Pro => Theme::Pro,
         ThemeKind::ProMedium => Theme::ProMedium,
         ThemeKind::Studio => Theme::Studio,

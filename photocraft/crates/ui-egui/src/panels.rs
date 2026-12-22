@@ -1818,6 +1818,7 @@ fn layer_row(
     if t.pro {
         if selected {
             painter.rect_filled(rect, 0.0, t.row_selected);
+            t.paint_mark(&painter, pos2(rect.right() - 9.0, rect.center().y));
         } else if resp.hovered() {
             painter.rect_filled(rect, 0.0, t.hover.gamma_multiply(0.5));
         }
@@ -2083,6 +2084,7 @@ fn history(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click());
             if i == current {
                 ui.painter().rect_filled(rect, if t.pro { 0.0 } else { t.radius_sm }, if t.pro { t.row_selected } else { t.accent_soft });
+                t.paint_mark(ui.painter(), pos2(rect.left() + 14.0, rect.center().y));
             } else if resp.hovered() {
                 ui.painter().rect_filled(rect, 0.0, t.hover.gamma_multiply(0.5));
             }

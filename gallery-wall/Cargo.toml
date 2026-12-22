@@ -1,0 +1,23 @@
+[package]
+name = "gallery-wall"
+description = "The one look all seven apps share: colours, type, spacing, motion, notes, empty walls and Step back"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Each app is its own workspace; this crate belongs to none of them and is used by path.
+[workspace]
+
+[dependencies]
+egui = { version = "0.36", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"

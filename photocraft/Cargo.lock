@@ -2007,6 +2007,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "gallery-wall"
+version = "0.1.0"
+dependencies = [
+ "egui",
+]
+
+[[package]]
 name = "gbm"
 version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4347,6 +4354,7 @@ dependencies = [
  "egui",
  "egui_extras",
  "egui_kittest",
+ "gallery-wall",
  "log",
  "photocraft-algo",
  "photocraft-cms",

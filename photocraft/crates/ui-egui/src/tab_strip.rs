@@ -189,7 +189,8 @@ pub fn pro_tabs(ui: &mut Ui, id: egui::Id, strip: Rect, menu_left: f32, tabs: &[
         |i| i == sel && !collapsed,
         |ui, r, i, galley, resp, active| {
             if active {
-                ui.painter().rect_filled(r, CornerRadius { nw: if i == 0 { 3 } else { 0 }, ne: 0, sw: 0, se: 0 }, t.card);
+                ui.painter().rect_filled(r, CornerRadius { nw: if i == 0 { t.corner(3.0) as u8 } else { 0 }, ne: 0, sw: 0, se: 0 }, t.card);
+                t.paint_mark(ui.painter(), pos2(r.center().x - galley.size().x / 2.0 - 6.0, r.center().y));
             } else if resp.hovered() {
                 ui.painter().rect_filled(r, 0.0, t.hover.gamma_multiply(0.4));
             }

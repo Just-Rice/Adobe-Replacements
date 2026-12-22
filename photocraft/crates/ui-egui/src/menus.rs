@@ -52,6 +52,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("window.toggle.dock", "Show/Hide Panels", &[], Some("Shift+Tab")),
     ("window.toggle.options", "Options", &["Window"], None),
     ("window.theme.toggle", "Next Theme", &["Window"], None),
+    ("window.theme.wall", "Gallery Wall Theme", &["Window", "Theme"], None),
+    ("window.theme.wallDim", "Gallery Wall (Dim) Theme", &["Window", "Theme"], None),
     ("window.theme.pro", "Pro Theme", &["Window", "Theme"], None),
     ("window.theme.proMedium", "Pro Medium Gray Theme", &["Window", "Theme"], None),
     ("window.theme.studio", "Studio Theme", &["Window", "Theme"], None),
@@ -276,7 +278,7 @@ pub(crate) fn invoke_unguarded(app: &mut PhotocraftApp, ctx: &egui::Context, id:
             app.set_theme(ctx, next);
             Ok(Value::Null)
         }
-        "window.theme.pro" | "window.theme.proMedium" | "window.theme.studio" | "window.theme.studioLight" | "window.theme.classic" => {
+        "window.theme.wall" | "window.theme.wallDim" | "window.theme.pro" | "window.theme.proMedium" | "window.theme.studio" | "window.theme.studioLight" | "window.theme.classic" => {
             let k = crate::theme::ThemeKind::from_name(&id["window.theme.".len()..]).unwrap_or_default();
             app.set_theme(ctx, k);
             Ok(Value::Null)
@@ -1077,8 +1079,8 @@ fn render_level_rows(ui: &mut egui::Ui, items: &[&MenuItem], depth: usize, click
         let v = &mut ui.style_mut().visuals;
         v.widgets.hovered.weak_bg_fill = t.accent;
         v.widgets.hovered.bg_fill = t.accent;
-        v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, egui::Color32::WHITE);
-        v.widgets.hovered.corner_radius = egui::CornerRadius::same(3);
+        v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, t.on_accent());
+        v.widgets.hovered.corner_radius = t.corner(3.0).into();
         ui.spacing_mut().button_padding = egui::vec2(10.0, 4.0);
     }
     // Walk in Photoshop order: leaves and separators at this depth; a submenu appears at the position

@@ -17,6 +17,7 @@
 //! docs/control-protocol.md), applied in order with a few frames between them.
 //! `--right-click-at X,Y` opens a screen-space context menu after the script, including panel
 //! and document-tab menus that are outside the document-coordinate control pointer.
+//! `--hold-tab` captures Step back: the picture alone on the wall, as while Tab is held.
 //! `--click-at X,Y` opens a screen-space menu (for example the top Select menu) after the script.
 
 use photocraft_ui_egui::control::{ControlRequest, Outcome, handle};
@@ -133,6 +134,11 @@ fn main() {
         harness.step();
         harness.event(egui::Event::PointerButton { pos, button, pressed: false, modifiers: egui::Modifiers::NONE });
         harness.run_steps(4);
+    }
+    // `--hold-tab`: Step back (only the picture, with its label), as while Tab is held down.
+    if args.iter().any(|a| a == "--hold-tab") {
+        harness.event(egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE });
+        harness.run_steps(12);
     }
     let t_settle = std::time::Instant::now();
     while t_settle.elapsed() < std::time::Duration::from_millis(settle_ms) {

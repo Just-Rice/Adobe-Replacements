@@ -298,7 +298,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.line(&[(8.0, 2.0), (8.0, 8.0)]);
             pen.dot(8.0, 9.0, 1.0);
         }
-        Rectangle => pen.rect(2.5, 4.0, 13.5, 12.0),
+        Rectangle => pen.rect(2.5, 0.0, 13.5, 12.0),
         Ellipse => pen.circle(8.0, 8.0, 5.5),
         Hand => {
             pen.line(&[(5.0, 8.5), (5.0, 4.0), (6.5, 3.2), (7.3, 4.0), (7.3, 7.5)]);
@@ -342,22 +342,22 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
         MarkOut => pen.line(&[(5.5, 2.5), (10.5, 2.5), (10.5, 13.5), (5.5, 13.5)]),
         Marker => pen.fill(&[(4.0, 2.5), (12.0, 2.5), (12.0, 9.5), (8.0, 13.5), (4.0, 9.5)]),
         Insert => {
-            pen.rect(2.0, 5.0, 14.0, 13.0);
+            pen.rect(2.0, 0.0, 14.0, 13.0);
             pen.fill(&[(5.5, 1.5), (10.5, 1.5), (8.0, 5.5)]);
             pen.line(&[(8.0, 5.0), (8.0, 13.0)]);
         }
         Overwrite => {
-            pen.rect(2.0, 7.0, 14.0, 13.0);
+            pen.rect(2.0, 0.0, 14.0, 13.0);
             pen.rect_fill(5.0, 8.5, 11.0, 11.5);
             pen.fill(&[(5.5, 1.5), (10.5, 1.5), (8.0, 5.5)]);
         }
         Lift => {
-            pen.rect(2.0, 8.0, 14.0, 13.5);
+            pen.rect(2.0, 0.0, 14.0, 13.5);
             pen.line(&[(8.0, 11.0), (8.0, 2.5)]);
             pen.line(&[(5.0, 5.5), (8.0, 2.5), (11.0, 5.5)]);
         }
         Extract => {
-            pen.rect(2.0, 8.0, 14.0, 13.5);
+            pen.rect(2.0, 0.0, 14.0, 13.5);
             pen.line(&[(8.0, 11.0), (8.0, 2.5)]);
             pen.line(&[(5.0, 5.5), (8.0, 2.5), (11.0, 5.5)]);
             pen.line(&[(5.5, 10.75), (6.5, 10.75)]);
@@ -397,7 +397,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             }
         }
         Lock | Unlock => {
-            pen.rect(3.5, 7.0, 12.5, 14.0);
+            pen.rect(3.5, 0.0, 12.5, 14.0);
             if icon == Lock {
                 pen.arc(8.0, 7.0, 3.0, 180.0, 360.0);
             } else {
@@ -406,18 +406,18 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.dot(8.0, 10.5, 1.0);
         }
         SyncLock => {
-            pen.rect(3.0, 7.0, 13.0, 14.0);
+            pen.rect(3.0, 0.0, 13.0, 14.0);
             pen.arc(8.0, 7.0, 3.0, 180.0, 360.0);
             pen.line(&[(5.5, 10.5), (7.0, 12.0), (10.5, 9.0)]);
         }
         Mic => {
-            pen.rect(6.0, 2.0, 10.0, 10.0);
+            pen.rect(6.0, 0.0, 10.0, 10.0);
             pen.arc(8.0, 8.0, 4.5, 0.0, 180.0);
             pen.line(&[(8.0, 12.5), (8.0, 14.5)]);
         }
         Folder => pen.closed(&[(1.5, 4.0), (6.0, 4.0), (7.5, 5.5), (14.5, 5.5), (14.5, 13.0), (1.5, 13.0)]),
         Film => {
-            pen.rect(2.0, 3.0, 14.0, 13.0);
+            pen.rect(2.0, 0.0, 14.0, 13.0);
             for y in [5.0, 8.0, 11.0] {
                 pen.dot(3.8, y, 0.6);
                 pen.dot(12.2, y, 0.6);
@@ -437,7 +437,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             }
         }
         Image => {
-            pen.rect(2.0, 3.0, 14.0, 13.0);
+            pen.rect(2.0, 0.0, 14.0, 13.0);
             pen.line(&[(2.5, 12.0), (6.0, 8.0), (9.0, 11.0), (11.0, 9.0), (13.5, 12.0)]);
             pen.dot(10.5, 6.0, 1.1);
         }
@@ -454,13 +454,13 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
         IconView => {
             pen.rect(2.5, 2.5, 7.0, 7.0);
             pen.rect(9.0, 2.5, 13.5, 7.0);
-            pen.rect(2.5, 9.0, 7.0, 13.5);
-            pen.rect(9.0, 9.0, 13.5, 13.5);
+            pen.rect(2.5, 0.0, 7.0, 13.5);
+            pen.rect(9.0, 0.0, 13.5, 13.5);
         }
         Freeform => {
-            pen.rect(2.0, 3.0, 8.0, 8.0);
-            pen.rect(7.0, 9.0, 14.0, 13.5);
-            pen.rect(10.0, 2.0, 14.0, 6.0);
+            pen.rect(2.0, 0.0, 8.0, 8.0);
+            pen.rect(7.0, 0.0, 14.0, 13.5);
+            pen.rect(10.0, 0.0, 14.0, 6.0);
         }
         NewItem => {
             pen.closed(&[(3.0, 2.0), (10.0, 2.0), (13.0, 5.0), (13.0, 14.0), (3.0, 14.0)]);
@@ -546,7 +546,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.dot(8.0, 4.8, 0.9);
         }
         Captions => {
-            pen.rect(1.5, 3.0, 14.5, 13.0);
+            pen.rect(1.5, 0.0, 14.5, 13.0);
             pen.line(&[(4.0, 9.0), (7.0, 9.0)]);
             pen.line(&[(9.0, 9.0), (12.0, 9.0)]);
             pen.line(&[(4.0, 11.0), (12.0, 11.0)]);
@@ -612,15 +612,15 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.fill(&[(8.0, 1.5), (9.5, 6.5), (14.5, 8.0), (9.5, 9.5), (8.0, 14.5), (6.5, 9.5), (1.5, 8.0), (6.5, 6.5)]);
         }
         Grid => {
-            pen.rect(2.0, 2.0, 14.0, 14.0);
+            pen.rect(2.0, 0.0, 14.0, 14.0);
             pen.line(&[(6.0, 2.0), (6.0, 14.0)]);
             pen.line(&[(10.0, 2.0), (10.0, 14.0)]);
             pen.line(&[(2.0, 6.0), (14.0, 6.0)]);
             pen.line(&[(2.0, 10.0), (14.0, 10.0)]);
         }
-        Square => pen.rect(3.0, 3.0, 13.0, 13.0),
+        Square => pen.rect(3.0, 0.0, 13.0, 13.0),
         Proxy => {
-            pen.rect(1.5, 3.0, 14.5, 13.0);
+            pen.rect(1.5, 0.0, 14.5, 13.0);
             pen.rect_fill(3.5, 8.0, 8.5, 11.5);
             pen.line(&[(9.5, 7.0), (12.5, 4.5)]);
             pen.line(&[(10.5, 4.5), (12.5, 4.5), (12.5, 6.5)]);
@@ -671,7 +671,7 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.line(&[(4.0, 7.0), (8.0, 3.0), (12.0, 7.0)]);
         }
         Drive => {
-            pen.rect(1.5, 5.0, 14.5, 11.5);
+            pen.rect(1.5, 0.0, 14.5, 11.5);
             pen.dot(12.0, 8.25, 0.8);
             pen.line(&[(3.5, 8.25), (8.0, 8.25)]);
         }

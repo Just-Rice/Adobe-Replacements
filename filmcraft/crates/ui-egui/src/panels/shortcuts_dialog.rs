@@ -491,16 +491,16 @@ fn keyboard(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Rect, t: &Tokens) {
         } else {
             FREE_KEY
         };
-        p.rect_filled(r, CornerRadius::same(3), base);
+        p.rect_filled(r, CornerRadius::ZERO, base);
         if app_cmd.is_some() && panel_cmd.is_some() {
             // both: lower-right triangle in the panel colour
             p.add(egui::Shape::convex_polygon(vec![r.right_top(), r.right_bottom(), r.left_bottom()], PANEL_KEY, Stroke::NONE));
         }
         if resp.hovered() {
-            p.rect_stroke(r, CornerRadius::same(3), Stroke::new(1.5, Color32::WHITE), StrokeKind::Inside);
+            p.rect_stroke(r, CornerRadius::ZERO, Stroke::new(1.5, Color32::WHITE), StrokeKind::Inside);
         }
         if app.shortcut_editor.key.as_deref() == Some(name) {
-            p.rect_stroke(r, CornerRadius::same(3), Stroke::new(2.0, t.accent), StrokeKind::Inside);
+            p.rect_stroke(r, CornerRadius::ZERO, Stroke::new(2.0, t.accent), StrokeKind::Inside);
         }
         let fs = (u * 0.2).clamp(8.5, 12.0);
         if let Some(cmd) = app_cmd.as_ref().or(panel_cmd.as_ref()) {
@@ -580,7 +580,7 @@ fn legend(ui: &mut egui::Ui, t: &Tokens) {
             (MOD_KEY, "Modifier held / selected"),
         ] {
             let (r, _) = ui.allocate_exact_size(vec2(14.0, 14.0), Sense::hover());
-            ui.painter().rect_filled(r, 2.0, c);
+            ui.painter().rect_filled(r, 0.0, c);
             ui.label(RichText::new(text).size(12.0).color(t.text_dim));
             ui.add_space(14.0);
         }
@@ -655,9 +655,9 @@ fn command_list(app: &mut FilmcraftApp, ui: &mut egui::Ui, height: f32, t: &Toke
             };
             let cresp = ui.interact(cell, egui::Id::new(("shortcut-cell", &id)), Sense::click());
             if recording {
-                ui.painter().rect(cell, 3.0, t.field_bg, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+                ui.painter().rect(cell, 0.0, t.field_bg, Stroke::new(1.5, t.accent), StrokeKind::Inside);
             } else if cresp.hovered() {
-                ui.painter().rect_stroke(cell, 3.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+                ui.painter().rect_stroke(cell, 0.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
             }
             ui.painter().text(cell.left_center() + vec2(6.0, 0.0), Align2::LEFT_CENTER, &text, Tokens::ui(12.5), if recording { t.accent } else { t.hot_text });
             app.auto.add(&format!("shortcuts.cell.{id}"), cell, &text);
@@ -763,12 +763,12 @@ fn footer(app: &mut FilmcraftApp, ui: &mut egui::Ui, t: &Tokens) -> Option<bool>
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let ok =
-                ui.add(egui::Button::new(RichText::new("OK").size(13.0).color(Color32::WHITE)).fill(t.accent).min_size(vec2(72.0, 28.0)).corner_radius(14.0));
+                ui.add(egui::Button::new(RichText::new("OK").size(13.0).color(t.on_accent)).fill(t.accent).min_size(vec2(72.0, 28.0)).corner_radius(0));
             app.auto.add("shortcuts.ok", ok.rect, "OK");
             if ok.clicked() {
                 close = Some(true);
             }
-            let cancel = ui.add(egui::Button::new(RichText::new("Cancel").size(13.0)).min_size(vec2(72.0, 28.0)).corner_radius(14.0));
+            let cancel = ui.add(egui::Button::new(RichText::new("Cancel").size(13.0)).min_size(vec2(72.0, 28.0)).corner_radius(0));
             app.auto.add("shortcuts.cancel", cancel.rect, "Cancel");
             if cancel.clicked() {
                 close = Some(false);

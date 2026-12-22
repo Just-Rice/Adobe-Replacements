@@ -498,6 +498,7 @@ pub fn install_fonts_with(ctx: &egui::Context, cjk: crate::cjk_fonts::Sources) {
         &mut fonts,
         &[
             (FontFamily::Proportional, Weight::Regular),
+            (FontFamily::Monospace, Weight::Figures),
             (FontFamily::Name("medium".into()), Weight::Medium),
             (FontFamily::Name("semibold".into()), Weight::SemiBold),
         ],

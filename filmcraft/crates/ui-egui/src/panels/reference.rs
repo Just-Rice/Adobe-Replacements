@@ -103,9 +103,9 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         x = r.max.x + 4.0;
         let resp = ui.interact(r, egui::Id::new(("reference-btn", id.to_string())), Sense::click());
         if on {
-            ui.painter().rect_filled(r, 4.0, t.pressed);
+            ui.painter().rect_filled(r, 0.0, t.pressed);
         } else if resp.hovered() {
-            ui.painter().rect_filled(r, 4.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         match icon {
             Some(i) => icons::paint(ui.painter(), r.shrink(4.0), i, if on { t.icon_active } else { t.icon }),

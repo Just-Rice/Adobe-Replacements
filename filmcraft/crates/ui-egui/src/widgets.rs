@@ -96,9 +96,9 @@ pub fn letter_toggle(ui: &mut Ui, rect: Rect, letter: &str, on: bool, on_color: 
     } else {
         Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(rect, 2.0, bg);
+    ui.painter().rect_filled(rect, 0.0, bg);
     if !on {
-        ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
+        ui.painter().rect_stroke(rect, 0.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
     }
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, letter, Tokens::semibold(10.5), if on { Color32::BLACK } else { t.text_dim });
     resp
@@ -108,7 +108,7 @@ pub fn letter_toggle(ui: &mut Ui, rect: Rect, letter: &str, on: bool, on_color: 
 pub fn icon_toggle(ui: &mut Ui, rect: Rect, icon: Icon, on: bool, t: &Tokens, id: egui::Id, on_color: Option<Color32>) -> Response {
     let resp = ui.interact(rect, id, Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, 2.0, t.hover);
+        ui.painter().rect_filled(rect, 0.0, t.hover);
     }
     let col = if on { on_color.unwrap_or(t.icon) } else { t.text_faint };
     icons::paint(ui.painter(), rect.shrink(rect.width() * 0.16), icon, col);
@@ -134,7 +134,7 @@ pub fn search_field(ui: &mut Ui, text: &mut String, hint: &str, width: f32, t: &
 pub fn dropdown_text(ui: &mut Ui, rect: Rect, text: &str, t: &Tokens, id: egui::Id) -> Response {
     // Premiere: 24 pt, #0e0e0e fill, 1 pt #303030 border, radius 4, chevron at the right.
     let resp = ui.interact(rect, id, Sense::click());
-    ui.painter().rect_filled(rect, 4.0, t.field_bg);
+    ui.painter().rect_filled(rect, 0.0, t.field_bg);
     ui.painter().rect_stroke(
         rect,
         4.0,

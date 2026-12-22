@@ -130,7 +130,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
                         let mut text_x = r.left() + 40.0;
                         if thumbs && let (Some(id), Some(s)) = (active, look.as_ref()) {
                             let tr = Rect::from_min_size(pos2(r.left() + 36.0, r.top() + 5.0), vec2(66.0, row_h - 10.0));
-                            ui.painter().rect_filled(tr, 2.0, t.canvas);
+                            ui.painter().rect_filled(tr, 0.0, t.canvas);
                             if let Some(job) = app.session.variant_job(id, s, THUMB_EDGE)
                                 && let Some(tex) = app.renderer.variant(job)
                             {
@@ -178,7 +178,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
                             {
                                 match app.run("preset.update", json!({"id": pid})) {
                                     Ok(_) => app.toast(ui.ctx(), crate::i18n::tr_format!("Updated “{name}”", name = name)),
-                                    Err(e) => app.toast(ui.ctx(), e),
+                                    Err(e) => app.toast_error(ui.ctx(), e),
                                 }
                             }
                             if ui.button(crate::i18n::tr("Rename…")).clicked() {

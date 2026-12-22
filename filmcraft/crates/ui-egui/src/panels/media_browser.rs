@@ -109,7 +109,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let resp = ui.interact(r, egui::Id::new(("mb-nav", id)), Sense::click()).on_hover_text(tip);
         app.auto.add(&format!("mediaBrowser.{id}"), r, tip);
         if resp.hovered() && enabled {
-            ui.painter().rect_filled(r, 3.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(5.0), icon, if enabled { t.icon } else { t.text_faint });
         if resp.clicked() && enabled {
@@ -165,9 +165,9 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let resp = ui.interact(r, egui::Id::new(("mb-view", v)), Sense::click()).on_hover_text(tip);
         app.auto.add(&format!("mediaBrowser.view.{v}"), r, tip);
         if prefs.view == v {
-            ui.painter().rect_filled(r, 3.0, t.pressed);
+            ui.painter().rect_filled(r, 0.0, t.pressed);
         } else if resp.hovered() {
-            ui.painter().rect_filled(r, 3.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(5.0), icon, if prefs.view == v { t.icon_active } else { t.icon });
         if resp.clicked() {
@@ -297,9 +297,9 @@ fn node(
     let open = app.ui.media_browser.expanded.iter().any(|p| p == path);
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::click());
     if path == cur {
-        ui.painter().rect_filled(r, 2.0, t.row_selected);
+        ui.painter().rect_filled(r, 0.0, t.row_selected);
     } else if resp.hovered() {
-        ui.painter().rect_filled(r, 2.0, t.hover);
+        ui.painter().rect_filled(r, 0.0, t.hover);
     }
     let x = r.min.x + 2.0 + depth as f32 * 12.0;
     let tri = Rect::from_center_size(pos2(x + 5.0, r.center().y), vec2(12.0, 12.0));
@@ -633,9 +633,9 @@ fn thumbnails(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, entries: &[Ent
                 let tr = Rect::from_min_size(pos2(row.min.x + 8.0 + k as f32 * cell.x, row.min.y + 6.0), vec2(size, th_h));
                 let resp = ui.interact(tr.expand(2.0), egui::Id::new(("mb-thumb", &e.path)), Sense::click_and_drag());
                 let sel = app.session.browser.selection.contains(&e.path);
-                ui.painter().rect_filled(tr, 3.0, Color32::from_gray(14));
+                ui.painter().rect_filled(tr, 0.0, Color32::from_gray(14));
                 if sel {
-                    ui.painter().rect_stroke(tr, 3.0, Stroke::new(2.0, t.accent), StrokeKind::Outside);
+                    ui.painter().rect_stroke(tr, 0.0, Stroke::new(2.0, t.accent), StrokeKind::Outside);
                 }
                 if e.is_dir {
                     icons::paint(

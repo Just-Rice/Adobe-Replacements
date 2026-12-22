@@ -25,7 +25,7 @@ use crate::{EngineError, Result, Session};
 /// Version of the preferences file layout ([`crate::autosave::Preferences::version`]).
 /// v1: Auto Save, Audio (mixer automation), Playback (pre/postroll), Trim, Media (proxies), guides,
 /// Essential Sound presets. v2: every Settings category.
-pub const PREFS_VERSION: u32 = 2;
+pub const PREFS_VERSION: u32 = 3;
 
 // ------------------------------------------------------------------ category values
 
@@ -83,7 +83,7 @@ impl Default for GeneralPrefs {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppearancePrefs {
-    /// "Color Theme": `darkest` (default) | `dark` | `light`.
+    /// "Color Theme": `wallDim` (default) | `wall` | `darkest` | `dark` | `light`.
     pub color_theme: String,
     /// "Accessible color contrast": brighter secondary text and borders.
     pub accessible_contrast: bool,
@@ -93,10 +93,12 @@ pub struct AppearancePrefs {
 
 impl Default for AppearancePrefs {
     fn default() -> Self {
-        Self { color_theme: "darkest".into(), accessible_contrast: false, highlight_color: DEFAULT_HIGHLIGHT.into() }
+        Self { color_theme: DEFAULT_THEME.into(), accessible_contrast: false, highlight_color: DEFAULT_HIGHLIGHT.into() }
     }
 }
 
+/// The Gallery wall with the lights down (`DESIGN.md`).
+pub const DEFAULT_THEME: &str = "wallDim";
 pub const DEFAULT_HIGHLIGHT: &str = "#2f6bdf";
 
 /// Settings ▸ Audio Hardware (the cpal output on desktop).
@@ -601,7 +603,7 @@ const STARTUP: &[(&str, &str)] = &[("showHome", "Show Home"), ("openMostRecent",
 const OPENING: &[(&str, &str)] = &[("showOpenDialog", "Show Open Dialog"), ("showHome", "Show Home")];
 const BIN_OPEN: &[(&str, &str)] = &[("openInPlace", "Open in place"), ("openNewTab", "Open new tab"), ("openNewWindow", "Open in new window")];
 const PROJECT_OPEN: &[(&str, &str)] = &[("openNewTab", "Open new tab"), ("openNewWindow", "Open in new window")];
-const THEMES: &[(&str, &str)] = &[("darkest", "Darkest"), ("dark", "Dark"), ("light", "Light")];
+const THEMES: &[(&str, &str)] = &[("wallDim", "Gallery Wall (Dim)"), ("wall", "Gallery Wall"), ("darkest", "Darkest"), ("dark", "Dark"), ("light", "Light")];
 const MIXDOWN: &[(&str, &str)] = &[("front", "Front Only"), ("frontRear", "Front + Rear"), ("frontLfe", "Front + LFE"), ("frontRearLfe", "Front + Rear + LFE")];
 const AUDITION: &[(&str, &str)] = &[("scratch", "Scratch disk location for Captured Audio"), ("nextToMedia", "Next to original media files")];
 const BUFFERS: &[(&str, &str)] = &[("64", "64"), ("128", "128"), ("256", "256"), ("512", "512"), ("1024", "1024"), ("2048", "2048"), ("4096", "4096")];
@@ -1123,6 +1125,16 @@ pub fn migrate(v: &mut Value) {
         // (filled in from defaults by serde). The v1 "Auto Save" dialog wrote integer seconds for
         // pre/postroll; v2 stores them as reals, which serde reads either way.
         m.insert("version".into(), json!(2));
+    }
+    if ver < 3 {
+        // v2 files hold the old default theme whether or not anyone chose it. Move those to the
+        // Gallery wall once; a theme picked on purpose, before or since, stays.
+        if let Some(theme) = m.get_mut("appearance").and_then(|a| a.get_mut("colorTheme"))
+            && theme == "darkest"
+        {
+            *theme = json!(DEFAULT_THEME);
+        }
+        m.insert("version".into(), json!(3));
     }
 }
 

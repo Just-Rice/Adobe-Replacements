@@ -296,7 +296,7 @@ fn tab_strip(app: &mut FilmcraftApp, ui: &mut egui::Ui, strip: Rect, docked: &[u
         let resp = ui.interact(r, egui::Id::new(&id), Sense::click());
         app.auto.add(&id, r, &label);
         if is_active || resp.hovered() {
-            ui.painter().rect_filled(r, 3.0, if is_active { t.pressed } else { t.hover });
+            ui.painter().rect_filled(r, 0.0, if is_active { t.pressed } else { t.hover });
         }
         ui.painter().galley(pos2(r.min.x + 8.0, r.center().y - g.size().y / 2.0), g, if is_active { t.tab_text_active } else { t.tab_text });
         if resp.clicked() {
@@ -384,7 +384,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, v: &View, actions
     app.auto.add(&format!("{pre}.up"), up, "Up one level");
     let can_up = v.bin != top;
     if up_resp.hovered() && can_up {
-        ui.painter().rect_filled(up, 3.0, t.hover);
+        ui.painter().rect_filled(up, 0.0, t.hover);
     }
     icons::paint(ui.painter(), up.shrink(3.0), Icon::Folder, if can_up { t.icon } else { t.text_faint });
     icons::paint(ui.painter(), Rect::from_center_size(up.center() + vec2(0.0, 1.0), vec2(8.0, 8.0)), Icon::ArrowUp, if can_up { t.icon } else { t.text_faint });
@@ -415,7 +415,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, v: &View, actions
     let fr = ui.interact(find, egui::Id::new((&pre, "find")), Sense::click()).on_hover_text("Find…");
     app.auto.add(&format!("{pre}.find"), find, "Find…");
     if fr.hovered() {
-        ui.painter().rect_filled(find, 3.0, t.hover);
+        ui.painter().rect_filled(find, 0.0, t.hover);
     }
     icons::paint(ui.painter(), find.shrink(4.0), Icon::Search, t.icon);
     if fr.clicked() {
@@ -435,7 +435,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, v: &View, actions
         y = pr.max.y + 6.0;
     }
     let content = Rect::from_min_max(pos2(rect.min.x + 4.0, y), pos2(rect.max.x - 4.0, rect.max.y - FOOTER_H));
-    ui.painter().rect_filled(content, 4.0, t.panel_bg.gamma_multiply(0.92));
+    ui.painter().rect_filled(content, 0.0, t.panel_bg.gamma_multiply(0.92));
     let mut cui = ui.new_child(egui::UiBuilder::new().max_rect(content).id_salt((&pre, "content")));
     cui.set_clip_rect(content.intersect(ui.clip_rect()));
     match v.mode {
@@ -492,7 +492,7 @@ fn count_items(app: &FilmcraftApp, bin: BinId) -> usize {
 /// Preview Area: the selected item's poster frame and its properties.
 fn preview_area(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, pre: &str) {
     let t = app.tokens;
-    ui.painter().rect_filled(r, 4.0, t.tl_header_bg);
+    ui.painter().rect_filled(r, 0.0, t.tl_header_bg);
     app.auto.add(&format!("{pre}.previewArea"), r, "Preview Area");
     let Some(id) = app.session.state.project_selection.first().copied() else {
         ui.painter().text(r.center(), Align2::CENTER_CENTER, "Select an item to preview it", Tokens::ui(11.0), t.text_faint);
@@ -500,7 +500,7 @@ fn preview_area(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, pre: &str) {
     };
     let Some(it) = app.session.project.item(id).cloned() else { return };
     let th = Rect::from_min_size(r.min + vec2(6.0, 6.0), vec2((r.height() - 12.0) * 16.0 / 9.0, r.height() - 12.0));
-    ui.painter().rect_filled(th, 2.0, Color32::from_gray(10));
+    ui.painter().rect_filled(th, 0.0, Color32::from_gray(10));
     let ctx = ui.ctx().clone();
     let poster = filmcraft_engine::keyboard::poster_frame(&it).unwrap_or(filmcraft_time::Tick(it.duration().0 / 3));
     if let Some((tex, sz)) = app.thumbnail(&ctx, id, quantize(poster), 160) {
@@ -546,9 +546,9 @@ fn footer(app: &mut FilmcraftApp, ui: &mut egui::Ui, bar: Rect, v: &View, action
         let resp = ui.interact(r, egui::Id::new((pre, "pv", tip)), Sense::click()).on_hover_text(tip);
         app.auto.add(&format!("{pre}.view.{mode:?}"), r, tip);
         if v.mode == mode {
-            ui.painter().rect_filled(r, 4.0, t.pressed);
+            ui.painter().rect_filled(r, 0.0, t.pressed);
         } else if resp.hovered() {
-            ui.painter().rect_filled(r, 4.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(5.0), icon, if v.mode == mode { t.icon_active } else { t.icon });
         if resp.clicked() {
@@ -578,7 +578,7 @@ fn footer(app: &mut FilmcraftApp, ui: &mut egui::Ui, bar: Rect, v: &View, action
         let resp = ui.interact(r, egui::Id::new((pre, "sortIcons")), Sense::click()).on_hover_text("Sort Icons");
         app.auto.add(&format!("{pre}.sortIcons"), r, "Sort Icons");
         if resp.hovered() {
-            ui.painter().rect_filled(r, 3.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(5.0), Icon::SortIcons, t.icon);
         egui::Popup::menu(&resp).show(|ui| sort_icons_menu(app, ui, pre, actions));
@@ -595,7 +595,7 @@ fn footer(app: &mut FilmcraftApp, ui: &mut egui::Ui, bar: Rect, v: &View, action
         let resp = ui.interact(r, egui::Id::new((pre, "pb", id)), Sense::click()).on_hover_text(tip);
         app.auto.add(&format!("{pre}.button.{id}"), r, tip);
         if resp.hovered() {
-            ui.painter().rect_filled(r, 3.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(5.0), icon, t.icon);
         if id == "new-item" {

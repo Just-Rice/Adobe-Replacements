@@ -1,9 +1,9 @@
-//! Design tokens (colours, sizes, fonts). Values measured from black-box observation of the
-//! reference app's dark theme (see plan/lightroom/10-observed-ui.md); everything is our own code.
+//! Design tokens (colours, sizes, fonts). Colours and type come from the Gallery wall look shared by
+//! the seven apps (`gallery-wall`, `DESIGN.md`); sizes are LightCraft's own.
 
 use std::sync::Arc;
 
-use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Stroke, Visuals};
+use egui::{Color32, FontData, FontDefinitions, FontFamily, FontId};
 
 pub const FONT_SEMIBOLD: &str = "semibold";
 
@@ -57,7 +57,13 @@ pub struct Tokens {
     pub track: Color32,
     pub thumb: Color32,
     pub thumb_hover: Color32,
+    /// Controls that are on, and the outline of what has the keyboard: ink, never a colour.
     pub accent: Color32,
+    /// Text and ticks on [`Tokens::accent`].
+    pub on_accent: Color32,
+    /// The red dot: what is live right now, and what failed. Nothing else is red.
+    pub mark: Color32,
+    pub on_mark: Color32,
     pub star: Color32,
     pub pick: Color32,
     pub reject: Color32,
@@ -75,35 +81,40 @@ pub struct Tokens {
 }
 
 impl Default for Tokens {
+    /// The Gallery wall with the lights down: a photo is judged against the dark (`DESIGN.md`).
     fn default() -> Self {
+        let p = gallery_wall::Wall::Dim.palette();
         Tokens {
-            chrome: Color32::from_rgb(0x2d, 0x2d, 0x2d),
-            canvas: Color32::from_rgb(0x1c, 0x1c, 0x1c),
-            grid_bg: Color32::from_rgb(0x0f, 0x0f, 0x0f),
-            cell: Color32::from_rgb(0x1c, 0x1c, 0x1c),
-            cell_selected: Color32::from_rgb(0x2d, 0x2d, 0x2d),
-            divider: Color32::from_rgb(0x1c, 0x1c, 0x1c),
-            inset: Color32::from_rgb(0x23, 0x23, 0x23),
-            field: Color32::from_rgb(0x22, 0x22, 0x22),
-            field_border: Color32::from_rgb(0x3c, 0x3c, 0x3c),
-            button: Color32::from_rgb(0x24, 0x24, 0x24),
-            button_border: Color32::from_rgb(0x4c, 0x4c, 0x4c),
-            hover: Color32::from_rgb(0x3a, 0x3a, 0x3a),
-            pressed: Color32::from_rgb(0x3f, 0x3f, 0x3f),
-            tool_active: Color32::from_rgb(0x3f, 0x3f, 0x3f),
-            text: Color32::from_rgb(0xe2, 0xe2, 0xe2),
-            text_label: Color32::from_rgb(0xbc, 0xbc, 0xbc),
-            text_dim: Color32::from_rgb(0x8e, 0x8e, 0x8e),
-            text_disabled: Color32::from_rgb(0x5c, 0x5c, 0x5c),
-            icon: Color32::from_rgb(0x9a, 0x9a, 0x9a),
-            track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
-            thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
-            thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
-            accent: Color32::from_rgb(0x01, 0x65, 0xdd),
-            star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
-            pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
-            reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
-            caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
+            chrome: p.ground,
+            canvas: p.hang,
+            grid_bg: p.hang,
+            cell: p.hang,
+            cell_selected: p.selected,
+            divider: p.hairline,
+            inset: p.ground,
+            field: p.paper,
+            field_border: p.edge,
+            button: p.ground,
+            button_border: p.edge,
+            hover: p.hover,
+            pressed: p.pressed,
+            tool_active: p.selected,
+            text: p.ink,
+            text_label: p.ink.lerp_to_gamma(p.label, 0.45),
+            text_dim: p.label,
+            text_disabled: p.faint,
+            icon: p.label,
+            track: p.edge,
+            thumb: p.label,
+            thumb_hover: p.ink,
+            accent: p.ink,
+            on_accent: p.primary().1,
+            mark: p.mark,
+            on_mark: p.on_mark,
+            star: p.ink,
+            pick: p.ink,
+            reject: p.mark,
+            caution: p.caution,
             mask_overlay: Color32::from_rgba_unmultiplied(0xe0, 0x20, 0x30, 110),
             top_bar_h: 42.0,
             bottom_bar_h: 48.0,
@@ -120,6 +131,10 @@ impl Tokens {
     pub fn get(ctx: &egui::Context) -> Tokens {
         ctx.data(|d| d.get_temp::<Tokens>(egui::Id::NULL)).unwrap_or_default()
     }
+    /// The wall these tokens are painted from, for the shared pieces.
+    pub fn palette(&self) -> gallery_wall::Palette {
+        gallery_wall::Wall::Dim.palette()
+    }
     pub fn font(&self, size: f32) -> FontId {
         FontId::proportional(size)
     }
@@ -132,7 +147,7 @@ pub fn install_fonts(ctx: &egui::Context) {
     ctx.set_fonts(font_definitions(lightcraft_engine::CRAFT_FONTS));
 }
 
-/// Inter (bundled) for Latin text, egui's default fonts, then the craft-fonts CJK faces as the last
+/// Instrument Sans, then Inter (both bundled) for Latin text, egui's default fonts, then the craft-fonts CJK faces as the last
 /// fallback of every family — the active language's own script first, so shared Han characters keep
 /// that language's forms. Without craft-fonts (`craft` empty) CJK text has no glyphs and shows as
 /// boxes.
@@ -163,13 +178,20 @@ pub fn font_definitions(craft: &'static [lightcraft_engine::CraftFont]) -> FontD
     semi.extend(bold);
     fonts.families.insert(FontFamily::Name(FONT_SEMIBOLD.into()), semi);
     fonts.families.entry(FontFamily::Monospace).or_default().extend(fallback("Regular"));
+    use gallery_wall::fonts::Weight;
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name(FONT_SEMIBOLD.into()), Weight::SemiBold),
+        (FontFamily::Monospace, Weight::Figures),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     fonts
 }
 
-/// The embedded font families for the About box: Inter, plus the craft-fonts families when built
+/// The embedded font families for the About box: Instrument Sans and Inter, plus the craft-fonts families when built
 /// with them.
 pub fn font_credits() -> String {
-    let mut families = vec!["Inter"];
+    let mut families = vec!["Instrument Sans", "Inter"];
     for f in lightcraft_engine::CRAFT_FONTS {
         if !families.contains(&f.family) {
             families.push(f.family);
@@ -185,36 +207,10 @@ fn craft_font_name(f: &lightcraft_engine::CraftFont) -> String {
 pub fn apply(ctx: &egui::Context) {
     let t = Tokens::default();
     ctx.data_mut(|d| d.insert_temp(egui::Id::NULL, t));
-    let mut v = Visuals::dark();
-    v.panel_fill = t.chrome;
-    v.window_fill = t.chrome;
-    v.extreme_bg_color = t.field;
-    v.faint_bg_color = t.inset;
-    v.window_stroke = Stroke::new(1.0, t.button_border);
-    v.window_corner_radius = CornerRadius::same(6);
-    v.menu_corner_radius = CornerRadius::same(6);
-    v.selection.bg_fill = t.accent.gamma_multiply(0.6);
-    v.selection.stroke = Stroke::new(1.0, t.accent);
-    v.override_text_color = Some(t.text_label);
-    v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(140) };
-    v.window_shadow = egui::epaint::Shadow { offset: [0, 8], blur: 30, spread: 0, color: Color32::from_black_alpha(160) };
-    let w = &mut v.widgets;
-    for (wv, fill) in [
-        (&mut w.noninteractive, t.chrome),
-        (&mut w.inactive, t.button),
-        (&mut w.hovered, t.hover),
-        (&mut w.active, t.pressed),
-        (&mut w.open, t.hover),
-    ] {
-        wv.bg_fill = fill;
-        wv.weak_bg_fill = fill;
-        wv.corner_radius = CornerRadius::same(4);
-        wv.fg_stroke = Stroke::new(1.0, t.text_label);
-    }
-    w.noninteractive.bg_stroke = Stroke::new(1.0, t.divider);
-    w.inactive.bg_stroke = Stroke::new(1.0, t.button_border);
-    ctx.set_visuals(v);
+    let p = t.palette();
+    gallery_wall::style::apply(ctx, &p);
     ctx.global_style_mut(|s| {
+        s.visuals.override_text_color = Some(t.text_label);
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);
         s.spacing.button_padding = egui::vec2(8.0, 3.0);
         s.spacing.interact_size.y = 22.0;
@@ -222,6 +218,5 @@ pub fn apply(ctx: &egui::Context) {
         s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(13.0));
         s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.0));
         s.text_styles.insert(egui::TextStyle::Heading, FontId::new(16.0, FontFamily::Name(FONT_SEMIBOLD.into())));
-        s.animation_time = 0.08;
     });
 }

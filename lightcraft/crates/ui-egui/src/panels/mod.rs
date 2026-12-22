@@ -65,26 +65,29 @@ pub fn resizable_side(
     Some(w.round().clamp(limits.min, max))
 }
 
-/// The HUD toast at the bottom centre of the canvas.
+/// What just happened, at the bottom centre of the canvas: a colour label in its own colour, and
+/// everything else as the note all seven apps share.
 pub fn toast(app: &mut LightcraftApp, ctx: &egui::Context) {
     let now = ctx.input(|i| i.time);
-    let Some((text, until, label)) = app.ui.toast.clone() else { return };
-    if now > until {
+    if app.ui.toast.as_ref().is_some_and(|(_, until, _)| now > *until) {
         app.ui.toast = None;
-        return;
     }
+    let Some((text, until, Some(label))) = app.ui.toast.clone() else {
+        if app.ui.toast.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        return crate::wall_ui::show_note(app, ctx);
+    };
     let Some(canvas) = app.canvas_rect else { return };
     let t = Tokens::get(ctx);
     let fade = ((until - now) / 0.25).clamp(0.0, 1.0) as f32;
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("toast")));
-    // long messages (a save warning, the web build's notices) wrap within the canvas
-    let wrap = (canvas.width() - 80.0).clamp(200.0, 720.0);
-    let (background, foreground) = label.map(crate::theme::label_toast_colors).unwrap_or((egui::Color32::from_black_alpha(200), t.text));
+    let (background, foreground) = crate::theme::label_toast_colors(label);
     let foreground = foreground.gamma_multiply(fade);
-    let galley = painter.layout(text, t.font(14.0), foreground, wrap);
-    let size = vec2(galley.size().x + 40.0, (galley.size().y + 22.0).max(40.0));
-    let r = Rect::from_center_size(pos2(canvas.center().x, canvas.bottom() - 60.0), size);
-    painter.rect_filled(r, 6.0, background.gamma_multiply(fade));
+    let galley = painter.layout(text, t.font(13.0), foreground, (canvas.width() - 80.0).clamp(200.0, 720.0));
+    let size = vec2(galley.size().x + 32.0, (galley.size().y + 24.0).max(48.0));
+    let r = Rect::from_center_size(pos2(canvas.center().x, canvas.bottom() - 48.0), size);
+    painter.rect_filled(r, 0.0, background.gamma_multiply(fade));
     painter.galley(r.center() - galley.size() / 2.0, galley, foreground);
     ctx.request_repaint_after(std::time::Duration::from_millis(30));
 }

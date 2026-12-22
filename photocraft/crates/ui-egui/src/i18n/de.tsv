@@ -665,6 +665,8 @@
 	Pro Theme	Pro-Design
 	Pro Medium Gray Theme	Pro-Design (Mittelgrau)
 	Studio Theme	Studio-Design
+	Gallery Wall Theme	Galerie-Design
+	Gallery Wall (Dim) Theme	Galerie-Design (gedimmt)
 	Studio Light Theme	Studio-Design (Hell)
 	Classic Theme	Klassisches Design
 	Next Theme	Nächstes Design
@@ -1859,6 +1861,8 @@
 	Srgb	sRGB
 	Standard	Standard
 	Studio	Studio
+	Wall	Galerie
+	Wall dim	Galerie (gedimmt)
 	Studio light	Studio hell
 	Subdivisions	Unterteilungen
 	System	System

@@ -1856,6 +1856,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "gallery-wall"
+version = "0.1.0"
+dependencies = [
+ "egui",
+]
+
+[[package]]
 name = "gemm"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3338,6 +3345,7 @@ name = "lightcraft-ui-egui"
 version = "0.4.0"
 dependencies = [
  "egui",
+ "gallery-wall",
  "lightcraft-catalog",
  "lightcraft-codecs",
  "lightcraft-color",

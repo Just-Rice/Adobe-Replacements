@@ -208,10 +208,6 @@ impl Default for General {
 #[serde(default, rename_all = "camelCase")]
 pub struct Interface {
     pub theme: Theme,
-    /// Which default look these preferences were written under (0: before the Gallery wall). See
-    /// `Interface::move_to_new_look`.
-    #[serde(default)]
-    pub look: u32,
     /// Pasteboard colour in standard screen mode (`canvasCustomColor` when "custom").
     pub canvas_color: CanvasColor,
     pub canvas_custom_color: String,
@@ -237,18 +233,15 @@ pub struct Interface {
     pub system_title_bar: bool,
 }
 
-/// The current default look: 1 is the Gallery wall.
-const LOOK: u32 = 1;
+/// The version written with the preferences. 2 is the first with the Gallery wall as the default look.
+const PREFS_VERSION: u64 = 2;
 
 impl Interface {
     /// Preferences saved before the Gallery wall hold the old default theme whether or not anyone
     /// chose it. Move those to the new default once; a theme picked on purpose, before or since, stays.
     fn move_to_new_look(&mut self) {
-        if self.look < LOOK {
-            if self.theme == Theme::ProMedium {
-                self.theme = Theme::default();
-            }
-            self.look = LOOK;
+        if self.theme == Theme::ProMedium {
+            self.theme = Theme::default();
         }
     }
 }
@@ -257,7 +250,6 @@ impl Default for Interface {
     fn default() -> Self {
         Self {
             theme: Theme::Wall,
-            look: LOOK,
             canvas_color: CanvasColor::Default,
             canvas_custom_color: "#282828".into(),
             canvas_border: CanvasBorder::DropShadow,
@@ -1319,7 +1311,7 @@ impl Session {
         let mut v = self.prefs().to_json();
         if let Value::Object(m) = &mut v {
             m.insert("colorSettings".into(), serde_json::to_value(&self.color.settings).unwrap_or(Value::Null));
-            m.insert("version".into(), json!(1));
+            m.insert("version".into(), json!(PREFS_VERSION));
             m.insert("presets".into(), self.presets.to_json(self));
         }
         v
@@ -1331,8 +1323,12 @@ impl Session {
         let mut v: Value = serde_json::from_str(s).map_err(|e| format!("preferences: {e}"))?;
         let color = v.as_object_mut().and_then(|m| m.remove("colorSettings"));
         let presets = v.as_object_mut().and_then(|m| m.remove("presets"));
+        // A file with no version was written by hand or by a command, and means what it says.
+        let old = v.get("version").and_then(Value::as_u64).is_some_and(|n| n < PREFS_VERSION);
         let mut prefs: Preferences = serde_json::from_value(v).map_err(|e| format!("preferences: {e}"))?;
-        prefs.interface.move_to_new_look();
+        if old {
+            prefs.interface.move_to_new_look();
+        }
         if let Some(c) = color {
             self.color.settings = serde_json::from_value(c).unwrap_or_default();
             photocraft_compose::psblend::set_text_gamma(self.color.settings.blend_text_gamma);

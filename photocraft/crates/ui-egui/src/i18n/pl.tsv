@@ -669,6 +669,8 @@
 	Pro Theme	Motyw Pro
 	Pro Medium Gray Theme	Motyw Pro (średni szary)
 	Studio Theme	Motyw Studio
+	Gallery Wall Theme	Motyw Galeria
+	Gallery Wall (Dim) Theme	Motyw Galeria (przyciemniona)
 	Studio Light Theme	Motyw Studio (jasny)
 	Classic Theme	Motyw klasyczny
 	Next Theme	Następny motyw
@@ -1863,6 +1865,8 @@
 	Srgb	sRGB
 	Standard	Standardowy
 	Studio	Studio
+	Wall	Galeria
+	Wall dim	Galeria (przyciemniona)
 	Studio light	Studio jasny
 	Subdivisions	Podziały
 	System	Systemowy

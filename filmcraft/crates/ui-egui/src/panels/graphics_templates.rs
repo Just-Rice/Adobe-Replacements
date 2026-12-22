@@ -233,7 +233,7 @@ fn browse(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
                         );
                         let ir = Rect::from_min_size(r.min + vec2(5.0, 5.0), vec2(card.x - 10.0, 84.0));
                         // dark checker-free backdrop so white titles read
-                        ui.painter().rect_filled(ir, 2.0, Color32::from_rgb(0x2a, 0x30, 0x3a));
+                        ui.painter().rect_filled(ir, 0.0, Color32::from_rgb(0x2a, 0x30, 0x3a));
                         let tex = thumb_texture(ui.ctx(), e);
                         let sz = tex.size_vec2();
                         let k = (ir.width() / sz.x).min(ir.height() / sz.y);
@@ -243,7 +243,7 @@ fn browse(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
                         let sub = if e.path.is_some() { format!("{} · My Template", e.template.category) } else { e.template.category.clone() };
                         ui.painter().text(pos2(r.min.x + 6.0, ir.max.y + 20.0), Align2::LEFT_TOP, sub, Tokens::ui(10.0), t.text_faint);
                         if on {
-                            ui.painter().rect_stroke(r, 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+                            ui.painter().rect_stroke(r, 0.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
                         }
                         elems.push((format!("gfxTemplates.item.{}", e.template.id), r, e.template.name.clone()));
                         let resp = resp.on_hover_text(&e.template.description);

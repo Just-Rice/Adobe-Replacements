@@ -190,7 +190,11 @@ pub fn pro_tabs(ui: &mut Ui, id: egui::Id, strip: Rect, menu_left: f32, tabs: &[
         |ui, r, i, galley, resp, active| {
             if active {
                 ui.painter().rect_filled(r, CornerRadius { nw: if i == 0 { t.corner(3.0) as u8 } else { 0 }, ne: 0, sw: 0, se: 0 }, t.card);
-                t.paint_mark(ui.painter(), pos2(r.center().x - galley.size().x / 2.0 - 6.0, r.center().y));
+                if t.kind.wall().is_some() {
+                    let half = galley.size().x / 2.0;
+                    let under = r.center().x - half..=r.center().x + half;
+                    ui.painter().hline(under, r.center().y + galley.size().y / 2.0 + 2.0, Stroke::new(1.0, t.text));
+                }
             } else if resp.hovered() {
                 ui.painter().rect_filled(r, 0.0, t.hover.gamma_multiply(0.4));
             }

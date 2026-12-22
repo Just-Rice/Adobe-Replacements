@@ -671,6 +671,8 @@
 	Pro Theme	专业主题
 	Pro Medium Gray Theme	专业中灰主题
 	Studio Theme	工作室主题
+	Gallery Wall Theme	画廊主题
+	Gallery Wall (Dim) Theme	画廊(暗)主题
 	Studio Light Theme	工作室浅色主题
 	Classic Theme	经典主题
 	Next Theme	下一代主题
@@ -1875,6 +1877,8 @@
 	Srgb	sRGB
 	Standard	标准
 	Studio	工作室
+	Wall	画廊
+	Wall dim	画廊(暗)
 	Studio light	工作室（浅色）
 	Subdivisions	细分
 	System	系统

@@ -5,12 +5,16 @@ use std::sync::Arc;
 use egui::{FontData, FontDefinitions, FontFamily};
 
 static REGULAR: &[u8] = include_bytes!("../fonts/InstrumentSans-Regular.ttf");
+/// The same letters with figures of one width, so a changing number does not shuffle sideways.
+static FIGURES: &[u8] = include_bytes!("../fonts/InstrumentSans-Figures.ttf");
 static MEDIUM: &[u8] = include_bytes!("../fonts/InstrumentSans-Medium.ttf");
 static SEMIBOLD: &[u8] = include_bytes!("../fonts/InstrumentSans-SemiBold.ttf");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Weight {
     Regular,
+    /// Regular with figures of one width, for values.
+    Figures,
     Medium,
     SemiBold,
 }
@@ -19,6 +23,7 @@ impl Weight {
     pub fn name(self) -> &'static str {
         match self {
             Weight::Regular => "instrument-sans",
+            Weight::Figures => "instrument-sans-figures",
             Weight::Medium => "instrument-sans-medium",
             Weight::SemiBold => "instrument-sans-semibold",
         }
@@ -30,12 +35,16 @@ impl Weight {
 pub fn lead(fonts: &mut FontDefinitions, families: &[(FontFamily, Weight)]) {
     for (weight, bytes) in [
         (Weight::Regular, REGULAR),
+        (Weight::Figures, FIGURES),
         (Weight::Medium, MEDIUM),
         (Weight::SemiBold, SEMIBOLD),
     ] {
-        fonts
-            .font_data
-            .insert(weight.name().to_owned(), Arc::new(FontData::from_static(bytes)));
+        let mut data = FontData::from_static(bytes);
+        if weight == Weight::Figures {
+            // Figures have no descenders, so centring the line sets them low. Lift them to the middle.
+            data.tweak.y_offset_factor = -0.07;
+        }
+        fonts.font_data.insert(weight.name().to_owned(), Arc::new(data));
     }
     for (family, weight) in families {
         let stack = fonts.families.entry(family.clone()).or_default();

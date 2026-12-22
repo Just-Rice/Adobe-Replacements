@@ -671,6 +671,8 @@
 	Pro Theme	プロテーマ
 	Pro Medium Gray Theme	プロ(中間グレー)テーマ
 	Studio Theme	スタジオテーマ
+	Gallery Wall Theme	ギャラリーテーマ
+	Gallery Wall (Dim) Theme	ギャラリー(暗め)テーマ
 	Studio Light Theme	スタジオ(ライト)テーマ
 	Classic Theme	クラシックテーマ
 	Next Theme	次のテーマ
@@ -1873,6 +1875,8 @@
 	Srgb	sRGB
 	Standard	標準
 	Studio	スタジオ
+	Wall	ギャラリー
+	Wall dim	ギャラリー(暗め)
 	Studio light	スタジオ(ライト)
 	Subdivisions	分割数
 	System	システム

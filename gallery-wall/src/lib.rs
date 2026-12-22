@@ -10,6 +10,7 @@
 //! * [`fonts`]: Instrument Sans, put in front of an app's own fallbacks.
 //! * [`note`]: what just happened, how to take it back, what to do next.
 //! * [`empty`]: a wall with nothing on it yet, and what to do about that.
+//! * [`start`]: the first screen of every app.
 //! * [`step_back`]: hold Tab to see only the work.
 //! * [`words`]: what the shared pieces say, in every language the apps ship.
 
@@ -17,6 +18,7 @@ pub mod empty;
 pub mod fonts;
 pub mod note;
 pub mod palette;
+pub mod start;
 pub mod step_back;
 pub mod style;
 pub mod words;

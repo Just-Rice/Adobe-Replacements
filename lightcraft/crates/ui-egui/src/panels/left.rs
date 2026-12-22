@@ -86,10 +86,10 @@ fn row_sensed(
     let edge = r.right().min(visible_right);
     let inner = Rect::from_min_max(r.min + vec2(8.0, 0.0), pos2((r.right() - 8.0).min(edge - 8.0).max(r.left() + 8.0), r.bottom()));
     if selected {
-        ui.painter().rect_filled(inner, 4.0, t.canvas);
+        ui.painter().rect_filled(inner, 0.0, t.canvas);
         register(ui.ctx(), format!("highlight:{id}"), inner);
     } else if resp.hovered() {
-        ui.painter().rect_filled(inner, 4.0, t.hover.gamma_multiply(0.6));
+        ui.painter().rect_filled(inner, 0.0, t.hover.gamma_multiply(0.6));
     }
     paint(
         ui.painter(),
@@ -380,7 +380,7 @@ fn local_section(app: &mut LightcraftApp, ui: &mut egui::Ui) {
                     let dir = r["path"].as_str().unwrap_or(&path).to_string();
                     let _ = app.run("local.addRoot", json!({"path": dir}));
                 }
-                Err(e) => app.toast(ui.ctx(), e),
+                Err(e) => app.toast_error(ui.ctx(), e),
             }
         }
     }
@@ -596,7 +596,7 @@ fn folder_tree(
     } else if resp.clicked()
         && let Err(e) = app.run("library.browse", json!({"path": path}))
     {
-        app.toast(ui.ctx(), e);
+        app.toast_error(ui.ctx(), e);
     }
     resp.context_menu(|ui| {
         if (transient || indent > 0.0)
@@ -632,7 +632,7 @@ fn folder_tree(
             if let Some(into) = into {
                 match app.run("folder.move", json!({"path": path, "into": into})) {
                     Ok(r) => app.toast(ui.ctx(), crate::i18n::tr_format!("Moved; {} photo(s) relinked", r["relinked"])),
-                    Err(e) => app.toast(ui.ctx(), e),
+                    Err(e) => app.toast_error(ui.ctx(), e),
                 }
             }
         }
@@ -803,7 +803,7 @@ fn finish_drop(app: &mut LightcraftApp, ui: &egui::Ui, dragged: AlbumId, result:
             app.ui.reveal_album = Some(dragged.0);
             ui.ctx().request_repaint();
         }
-        Err(e) => app.toast(ui.ctx(), e),
+        Err(e) => app.toast_error(ui.ctx(), e),
     }
     app.ui.dragging_album = None;
 }
@@ -916,7 +916,7 @@ fn album_drag_over(app: &mut LightcraftApp, ui: &mut egui::Ui, resp: &egui::Resp
     let released = ui.input(|i| i.pointer.primary_released());
     match drop {
         Some(AlbumDrop::Into(folder)) => {
-            ui.painter().rect_stroke(resp.rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+            ui.painter().rect_stroke(resp.rect.shrink2(vec2(8.0, 1.0)), 0.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
             if released {
                 drop_album(app, ui, dragged, Some(folder));
             }
@@ -947,7 +947,7 @@ fn top_level_drop_target(app: &mut LightcraftApp, ui: &mut egui::Ui, header: Rec
     register(ui.ctx(), "albumDrop:top", header);
     let over = pointer_over(ui, header);
     let stroke = if over { egui::Stroke::new(1.5, t.accent) } else { egui::Stroke::new(1.0, t.text_dim.gamma_multiply(0.5)) };
-    ui.painter().rect_stroke(header.shrink2(vec2(8.0, 3.0)), 4.0, stroke, egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(header.shrink2(vec2(8.0, 3.0)), 0.0, stroke, egui::StrokeKind::Inside);
     // right-aligned, left of the + button
     let edge = header.right().min(ui.clip_rect().right());
     ui.painter().text(pos2(edge - 56.0, header.center().y), Align2::RIGHT_CENTER, crate::i18n::tr("Top Level"), t.font(12.5), t.text_dim);
@@ -971,8 +971,8 @@ pub fn album_drag_feedback(app: &mut LightcraftApp, ctx: &egui::Context) {
     let t = Tokens::get(ctx);
     ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
     egui::Area::new(egui::Id::new("drag-album")).order(egui::Order::Tooltip).interactable(false).fixed_pos(pos + vec2(14.0, 10.0)).show(ctx, |ui| {
-        egui::Frame::NONE.fill(t.accent).corner_radius(10.0).inner_margin(egui::Margin::symmetric(9, 3)).show(ui, |ui| {
-            ui.label(egui::RichText::new(name).color(egui::Color32::WHITE).font(t.semibold(12.0)));
+        egui::Frame::NONE.fill(t.accent).corner_radius(0).inner_margin(egui::Margin::symmetric(9, 3)).show(ui, |ui| {
+            ui.label(egui::RichText::new(name).color(t.on_accent).font(t.semibold(12.0)));
         });
     });
 }
@@ -986,12 +986,12 @@ fn drop_target(app: &mut LightcraftApp, ui: &mut egui::Ui, resp: &egui::Response
         return;
     }
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_stroke(resp.rect.shrink2(vec2(8.0, 1.0)), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(resp.rect.shrink2(vec2(8.0, 1.0)), 0.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
     if ui.input(|i| i.pointer.any_released()) {
         let n = ids.len();
         match app.run("album.addPhotos", json!({"id": a.id.0, "ids": ids})) {
             Ok(_) => app.toast(ui.ctx(), crate::i18n::tr_format!("Added {n} photo{} to “{}”", if n == 1 { "" } else { "s" }, a.name, n = n)),
-            Err(e) => app.toast(ui.ctx(), e),
+            Err(e) => app.toast_error(ui.ctx(), e),
         }
         app.ui.dragging_photos = None;
     }
@@ -1062,7 +1062,7 @@ fn folder_menu(app: &mut LightcraftApp, resp: &egui::Response, a: &Album) {
                         if ui.button(&p.name).clicked() {
                             show_all(app);
                             if let Err(e) = app.run("app.export", json!({"preset": p.name, "background": true})) {
-                                app.toast(ui.ctx(), e);
+                                app.toast_error(ui.ctx(), e);
                             }
                         }
                     }
@@ -1240,7 +1240,7 @@ fn folder_menu_for_library(app: &mut LightcraftApp, resp: &egui::Response, n: &F
             if let Some(into) = into {
                 match app.run("folder.move", json!({"path": path, "into": into})) {
                     Ok(r) => app.toast(ui.ctx(), format!("Moved; {} photo(s) relinked", r["relinked"])),
-                    Err(e) => app.toast(ui.ctx(), e),
+                    Err(e) => app.toast_error(ui.ctx(), e),
                 }
             }
             ui.close();

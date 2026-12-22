@@ -45,7 +45,7 @@ pub fn header_button(app: &mut FilmcraftApp, ui: &mut egui::Ui, track: TrackId, 
     let recording_here = app.session.voiceover.rec.as_ref().is_some_and(|x| x.track == track);
     let resp = ui.interact(r.intersect(visible), egui::Id::new(("vo", track.0)), Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(r, 2.0, t.hover);
+        ui.painter().rect_filled(r, 0.0, t.hover);
     }
     let col = if recording_here { RED } else { t.text_dim };
     icons::paint(&ui.painter().with_clip_rect(visible), r.shrink(1.0), Icon::Mic, col);
@@ -221,8 +221,8 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
     let r = Rect::from_center_size(pos2(screen.center().x, screen.min.y + 90.0), vec2(220.0, 64.0));
     egui::Area::new(egui::Id::new("voiceover-countdown")).order(egui::Order::Foreground).fixed_pos(r.min).interactable(false).show(ctx, |ui| {
         let p = ui.painter();
-        p.rect_filled(r, 8.0, Color32::from_black_alpha(180));
-        p.rect_stroke(r, 8.0, Stroke::new(2.0, RED), egui::StrokeKind::Inside);
+        p.rect_filled(r, 0.0, Color32::from_black_alpha(180));
+        p.rect_stroke(r, 0.0, Stroke::new(2.0, RED), egui::StrokeKind::Inside);
         p.text(r.center(), Align2::CENTER_CENTER, &text, Tokens::semibold(if text.len() <= 2 { 36.0 } else { 20.0 }), Color32::WHITE);
     });
     app.auto.add("voiceover.countdown.overlay", r, &text);
@@ -313,7 +313,7 @@ fn settings_dialog(app: &mut FilmcraftApp, ctx: &egui::Context) {
             if c.clicked() {
                 close = true;
             }
-            let o = ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(accent));
+            let o = ui.add(egui::Button::new(RichText::new("OK").color(app.tokens.on_accent)).fill(accent));
             elems.push(("voiceover.ok".into(), o.rect, "OK".into()));
             if o.clicked() {
                 apply = true;

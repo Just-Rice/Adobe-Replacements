@@ -192,7 +192,7 @@ pub fn show_dialog(app: &mut FilmcraftApp, ctx: &egui::Context) {
             if r.clicked() {
                 action = Some("cancel");
             }
-            let r = ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(accent));
+            let r = ui.add(egui::Button::new(RichText::new("OK").color(app.tokens.on_accent)).fill(accent));
             push(&mut elems, format!("{pre}.ok"), &r, "OK");
             if r.clicked() {
                 action = Some("ok");
@@ -360,7 +360,7 @@ pub fn grid(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Rect) {
         let label = format!("{}  {name}", k + 1);
         let galley = ui.painter().layout_no_wrap(label, Tokens::ui(11.0), Color32::WHITE);
         let lr = Rect::from_min_size(cell.left_bottom() + vec2(6.0, -galley.size().y - 8.0), galley.size() + vec2(8.0, 4.0));
-        ui.painter().rect_filled(lr, 3.0, Color32::from_black_alpha(160));
+        ui.painter().rect_filled(lr, 0.0, Color32::from_black_alpha(160));
         ui.painter().galley(lr.min + vec2(4.0, 2.0), galley, Color32::WHITE);
     }
     if paged {
@@ -371,7 +371,7 @@ pub fn grid(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Rect) {
             let r = Rect::from_center_size(mid + vec2(dx, 0.0), vec2(26.0, 18.0));
             let enabled = if cmd == "multicam.prevPage" { lay.page > 0 } else { lay.page + 1 < lay.pages };
             let resp = ui.interact(r, egui::Id::new(("multicam-page", id)), Sense::click()).on_hover_text(if dx < 0.0 { "Previous page" } else { "Next page" });
-            ui.painter().rect_filled(r, 3.0, if resp.hovered() && enabled { t.hover } else { t.field_bg });
+            ui.painter().rect_filled(r, 0.0, if resp.hovered() && enabled { t.hover } else { t.field_bg });
             ui.painter().text(r.center(), Align2::CENTER_CENTER, label, Tokens::ui(10.0), if enabled { t.text } else { t.text_faint });
             app.auto.add(&format!("program.multicam.{id}"), r, label);
             if resp.clicked() && enabled {
@@ -391,7 +391,7 @@ pub fn grid(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Rect) {
     } else {
         t.text_faint
     };
-    ui.painter().rect_filled(rr, 3.0, Color32::from_black_alpha(140));
+    ui.painter().rect_filled(rr, 0.0, Color32::from_black_alpha(140));
     ui.painter().circle_filled(rr.left_center() + vec2(9.0, 0.0), 4.5, dot);
     ui.painter().text(rr.left_center() + vec2(18.0, 0.0), Align2::LEFT_CENTER, if recording { "REC" } else { "Record" }, Tokens::ui(10.5), Color32::WHITE);
     if resp.clicked() {
@@ -443,7 +443,7 @@ pub fn show_edit_cameras(app: &mut FilmcraftApp, ctx: &egui::Context) {
                     let r = ui.checkbox(&mut d.enabled[a], "");
                     push(&mut elems, format!("editCameras.enabled.{a}"), &r, "Enabled");
                     let (tr, _) = ui.allocate_exact_size(vec2(thumb_w, th), Sense::hover());
-                    ui.painter().rect_filled(tr, 2.0, tokens.monitor_bg);
+                    ui.painter().rect_filled(tr, 0.0, tokens.monitor_bg);
                     match thumbs[a] {
                         (_, Some(tex)) => {
                             ui.painter().image(tex, tr, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
@@ -467,7 +467,7 @@ pub fn show_edit_cameras(app: &mut FilmcraftApp, ctx: &egui::Context) {
             if r.clicked() {
                 action = Some("cancel");
             }
-            let r = ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(tokens.accent));
+            let r = ui.add(egui::Button::new(RichText::new("OK").color(tokens.on_accent)).fill(tokens.accent));
             push(&mut elems, "editCameras.ok", &r, "OK");
             if r.clicked() {
                 action = Some("ok");

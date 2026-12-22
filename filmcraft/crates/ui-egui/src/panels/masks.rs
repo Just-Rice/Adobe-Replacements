@@ -54,7 +54,7 @@ pub fn effect_rows(
         let br = Rect::from_center_size(pos2(r.min.x + 40.0 + i as f32 * 24.0, r.center().y), vec2(20.0, 18.0));
         let resp = ui.interact(br, egui::Id::new(("mask-new", clip.0, idx, kind)), Sense::click()).on_hover_text(tip);
         if resp.hovered() {
-            ui.painter().rect_filled(br, 3.0, t.hover);
+            ui.painter().rect_filled(br, 0.0, t.hover);
         }
         let on = kind == "pen" && pen_on;
         icons::paint(ui.painter(), br.shrink(3.0), icon, if on { t.accent } else { t.icon });
@@ -550,7 +550,7 @@ pub fn path_value(app: &mut FilmcraftApp, ui: &mut egui::Ui, clip: ClipId, effec
         let (r, resp) = ui.allocate_exact_size(vec2(20.0, 18.0), Sense::click());
         let resp = resp.on_hover_text(if running.is_some() { "Stop tracking" } else { tip });
         if resp.hovered() {
-            ui.painter().rect_filled(r, 3.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         icons::paint(ui.painter(), r.shrink(3.0), icon, if running.is_some() { t.accent } else { t.icon });
         app.auto.add(&format!("{base}.track.{id}"), r, tip);

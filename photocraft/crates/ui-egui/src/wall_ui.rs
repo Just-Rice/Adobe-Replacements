@@ -191,7 +191,7 @@ mod tests {
     #[test]
     fn deleting_says_what_went_and_how_to_get_it_back() {
         let mut a = app();
-        a.run("layer.new", json!({})).unwrap();
+        a.run("layer.new.layer", json!({})).unwrap();
         assert!(a.wall.slip.is_none(), "adding a layer shows for itself");
         a.run("layer.delete", json!({})).unwrap();
         assert_eq!(says(&a), ("Deleted 1 layer.".into(), vec!["undo".into()]));
@@ -205,9 +205,9 @@ mod tests {
     fn flattening_counts_the_layers() {
         let mut a = app();
         for _ in 0..3 {
-            a.run("layer.new", json!({})).unwrap();
+            a.run("layer.new.layer", json!({})).unwrap();
         }
-        a.run("layer.flatten", json!({})).or_else(|_| a.run("image.flatten", json!({}))).unwrap();
+        a.run("layer.flattenImage", json!({})).unwrap();
         assert_eq!(says(&a).0, "Joined 4 layers into one.");
     }
 

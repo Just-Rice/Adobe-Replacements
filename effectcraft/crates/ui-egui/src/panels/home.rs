@@ -15,6 +15,8 @@ use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 use serde::Serialize;
 use serde_json::json;
 
+use gallery_wall::words::Say;
+
 use crate::icons::{self, Icon};
 use crate::theme::Tokens;
 use crate::{EffectcraftApp, widgets};
@@ -257,7 +259,7 @@ fn rail_ui(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, rail:
         let resp = ui.interact(r, egui::Id::new(("home-tab", label)), Sense::click());
         let on = page == k;
         if on || resp.hovered() {
-            p.rect_filled(r, 6.0, if on { t.row_selected } else { t.hover });
+            p.rect_filled(r, t.round(6.0), if on { t.row_selected } else { t.hover });
         }
         let col = if on { t.tab_text_active } else { t.text_dim };
         icons::paint(p, Rect::from_center_size(pos2(r.min.x + 20.0, r.center().y), vec2(16.0, 16.0)), icon, col);
@@ -286,11 +288,11 @@ fn rail_ui(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, rail:
     for (icon, label, cmd) in links {
         let r = Rect::from_min_size(pos2(x0, cy), vec2(w, 26.0));
         let resp = ui.interact(r, egui::Id::new(("home-link", cmd)), Sense::click());
-        let discord = cmd == "help.discord";
+        let discord = cmd == "help.discord" && t.kind.wall().is_none();
         if discord {
             p.rect_filled(r, 13.0, Color32::from_rgb(0x58, 0x65, 0xf2));
         } else if resp.hovered() {
-            p.rect_filled(r, 13.0, t.hover);
+            p.rect_filled(r, t.round(13.0), t.hover);
         }
         let col = if discord { Color32::WHITE } else { t.text };
         icons::paint(p, Rect::from_center_size(pos2(r.min.x + 16.0, r.center().y), vec2(13.0, 13.0)), icon, col);
@@ -307,7 +309,7 @@ fn rail_ui(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, rail:
     for (i, (name, slug)) in sib.iter().enumerate() {
         let r = Rect::from_min_size(pos2(x0 + (i % 2) as f32 * (sw + 6.0), cy + (i / 2) as f32 * 26.0), vec2(sw, 22.0));
         let resp = ui.interact(r, egui::Id::new(("sib", *slug)), Sense::click());
-        p.rect_filled(r, 11.0, if resp.hovered() { t.hover } else { t.field_bg });
+        p.rect_filled(r, t.round(11.0), if resp.hovered() { t.hover } else { t.field_bg });
         p.text(r.center(), Align2::CENTER_CENTER, *name, Tokens::ui(11.0), t.text);
         app.auto.add(&format!("home.sibling.{slug}"), r, name);
         if resp.clicked() {
@@ -328,7 +330,10 @@ fn home_page(
     let t = app.tokens;
     let (x0, w) = (area.min.x, area.width());
     let mut y = area.min.y;
-    p.text(pos2(x0, y + 14.0), Align2::LEFT_CENTER, "Welcome to EffectCraft", Tokens::semibold(26.0), t.tab_text_active);
+    let entries = recent_entries(&app.session.prefs);
+    let title = if entries.is_empty() { Say::BareWall } else { Say::LeftOff };
+    let title = gallery_wall::words::say(crate::i18n::language(app), title);
+    p.text(pos2(x0, y + 14.0), Align2::LEFT_CENTER, title, Tokens::semibold(26.0), t.tab_text_active);
     y += 40.0;
     p.text(
         pos2(x0, y + 8.0),
@@ -350,10 +355,12 @@ fn home_page(
     for (k, (label, id, icon)) in tiles.into_iter().enumerate() {
         let r = Rect::from_min_size(pos2(x0 + k as f32 * (tw + gap), y), vec2(tw, 64.0));
         let resp = ui.interact(r, egui::Id::new(("home-tile", id)), Sense::click());
-        p.rect_filled(r, 8.0, if resp.hovered() { t.hover } else { t.panel_bg });
-        p.rect_stroke(r, 8.0, Stroke::new(1.0, if resp.hovered() { t.accent } else { t.separator }), StrokeKind::Inside);
+        p.rect_filled(r, t.round(8.0), if resp.hovered() { t.hover } else { t.panel_bg });
+        p.rect_stroke(r, t.round(8.0), Stroke::new(1.0, if resp.hovered() { t.accent } else { t.separator }), StrokeKind::Inside);
         let ir = Rect::from_center_size(pos2(r.min.x + 30.0, r.center().y), vec2(32.0, 32.0));
-        p.rect_filled(ir, 7.0, t.accent.gamma_multiply(0.18));
+        if t.kind.wall().is_none() {
+            p.rect_filled(ir, 7.0, t.accent.gamma_multiply(0.18));
+        }
         icons::paint(p, ir.shrink(8.0), icon, t.accent);
         p.with_clip_rect(r.shrink(2.0)).text(pos2(ir.max.x + 12.0, r.center().y), Align2::LEFT_CENTER, label, Tokens::medium(12.5), t.text);
         app.auto.add(&format!("home.{id}"), r, label);
@@ -370,7 +377,6 @@ fn home_page(
 
     // Recent: heading, filter, clear.
     p.text(pos2(x0, y + 12.0), Align2::LEFT_CENTER, "Recent", Tokens::semibold(17.0), t.tab_text_active);
-    let entries = recent_entries(&app.session.prefs);
     let fid = egui::Id::new("home-filter");
     let mut filter: String = ctx.data(|d| d.get_temp(fid)).unwrap_or_default();
     let fr = Rect::from_min_size(pos2(x0 + w - 240.0, y), vec2(240.0, 26.0));
@@ -418,7 +424,7 @@ fn home_page(
         }
         let resp = ui.interact(r, egui::Id::new(("home-recent", e.index)), Sense::click()).on_hover_text(&e.path);
         if resp.hovered() {
-            p.rect_filled(r, 6.0, t.hover);
+            p.rect_filled(r, t.round(6.0), t.hover);
         }
         let tr = Rect::from_min_size(pos2(r.min.x + 6.0, r.center().y - 18.0), vec2(64.0, 36.0));
         match thumb_texture(app, ctx, &e.path) {
@@ -426,11 +432,11 @@ fn home_page(
                 p.image(tex.id(), tr, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
             }
             None => {
-                p.rect_filled(tr, 3.0, t.field_bg);
+                p.rect_filled(tr, t.round(3.0), t.field_bg);
                 icons::paint(p, Rect::from_center_size(tr.center(), vec2(16.0, 16.0)), Icon::Comp, t.text_faint);
             }
         }
-        p.rect_stroke(tr, 3.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
+        p.rect_stroke(tr, t.round(3.0), Stroke::new(1.0, t.separator), StrokeKind::Inside);
         let name_clip = p.with_clip_rect(Rect::from_min_max(pos2(tr.max.x + 6.0, r.min.y), pos2(opened_x - 12.0, r.max.y)));
         name_clip.text(
             pos2(tr.max.x + 6.0, r.center().y - 8.0),
@@ -465,7 +471,7 @@ fn run_actions(app: &mut EffectcraftApp, ctx: &egui::Context, actions: Vec<(&str
     for (id, params) in actions {
         let before = (app.session.path.clone(), app.session.revision);
         match crate::menus::invoke(app, ctx, id, params) {
-            Err(e) => app.ui.status = e,
+            Err(e) => app.failed(e),
             // Asking to save the open project first: Home stays until it is answered.
             Ok(r) if r.get("dialog").is_some() => {}
             // Leave Home unless only the list changed or a file dialog was cancelled.

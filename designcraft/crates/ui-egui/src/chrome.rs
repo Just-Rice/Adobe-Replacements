@@ -22,8 +22,8 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
             let mut menus_end = full.min.x;
             let mut tools_start = full.max.x;
             ui.horizontal_centered(|ui| {
-                if icons::button(ui, "home", 24.0, app.session.active().is_none(), crate::i18n::tr(&app.ui.language, "Home")).clicked() {
-                    app.session_home();
+                if icons::button(ui, "home", 24.0, app.wall.home || app.session.active().is_none(), crate::i18n::tr(&app.ui.language, "Home")).clicked() {
+                    app.wall.home = !app.wall.home && app.session.active().is_some();
                 }
                 ui.add_space(6.0);
                 if !app.native_menu {
@@ -38,7 +38,7 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
                     ui.add_space(4.0);
                     // Search field.
                     let (r, _) = ui.allocate_exact_size(vec2(125.0, 18.0), Sense::click());
-                    ui.painter().rect(r, 1.0, t.input, Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
+                    ui.painter().rect(r, t.round(1.0), t.input, Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
                     icons::paint(ui.painter(), egui::Rect::from_min_size(r.min + vec2(3.0, 2.0), vec2(14.0, 14.0)), "search", t.icon);
                     crate::rtl::paint(
                         ui.painter(),
@@ -119,12 +119,6 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
     let r = resp.response.rect;
     ui.painter().rect_filled(egui::Rect::from_min_max(egui::pos2(r.min.x, r.max.y - 7.0), r.max), 0.0, t.pasteboard);
     ui.painter().line_segment([egui::pos2(r.min.x, r.max.y), egui::pos2(r.max.x, r.max.y)], Stroke::new(1.0, t.border));
-}
-
-impl DesignApp {
-    fn session_home(&mut self) {
-        self.ui.status = "Home".into();
-    }
 }
 
 fn vsep(ui: &mut egui::Ui) {
@@ -507,7 +501,6 @@ pub fn status_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
             ui.horizontal_centered(|ui| {
                 let small = egui::FontId::proportional(10.5);
                 if app.session.active().is_none() {
-                    ui.label(egui::RichText::new(&app.ui.status).font(small).color(t.text_dim));
                     return;
                 }
                 let z = app.view().map(|v| v.zoom).unwrap_or(1.0);
@@ -559,7 +552,7 @@ pub fn status_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
                 ui.painter().circle_filled(
                     r.center(),
                     4.0,
-                    if errors == 0 { Color32::from_rgb(60, 200, 90) } else { Color32::from_rgb(235, 50, 50) },
+                    if errors == 0 { t.palette().done } else { t.palette().mark },
                 );
                 crate::rtl::label(
                     ui,
@@ -568,17 +561,60 @@ pub fn status_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
                     } else {
                         format!("{errors} {} ▾", crate::i18n::tr(&app.ui.language, if errors == 1 { "error" } else { "errors" }))
                     })
-                    .font(small.clone()),
+                    .font(small),
                 );
-                ui.add_space(12.0);
-                ui.label(egui::RichText::new(&app.ui.status).font(small).color(t.text_dim));
             });
         });
     let r = resp.response.rect;
     ui.painter().line_segment([r.left_top(), r.right_top()], Stroke::new(1.0, t.border));
 }
 
+/// With no document open: a bare wall and the two ways to begin.
 pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
+    use gallery_wall::start::{self, Picked, Start};
+    // The shared screen sets its text left to right.
+    if crate::i18n::is_rtl(&app.ui.language) {
+        return start_screen_rtl(app, ui);
+    }
+    let t = Tokens::get(ui.ctx());
+    let rect = ui.available_rect_before_wrap();
+    ui.painter().rect_filled(rect, 0.0, t.pasteboard);
+    let keys = |id: &str| crate::menus::shortcut_of(app, id).unwrap_or_default();
+    let (new_keys, open_keys) = (keys("app.newDocumentDialog"), keys("app.openDialog"));
+    let lang = app.ui.language.clone();
+    let first = Start { lang: &lang, app: "DesignCraft", recent: &[], new_keys: &new_keys, open_keys: &open_keys, drop_hint: None };
+    let (picked, column) = start::show(ui, rect, &t.palette(), &first);
+    // Small print under the column: something to look at, and the project's links.
+    let foot = egui::Rect::from_min_max(egui::pos2(column.left(), column.bottom() + 24.0), egui::pos2(column.right(), rect.bottom()));
+    let mut command = picked.map(|p| if p == Picked::New { "app.newDocumentDialog" } else { "app.openDialog" });
+    ui.scope_builder(egui::UiBuilder::new().max_rect(foot), |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 16.0;
+            for (text, id) in [
+                (crate::i18n::tr(&lang, "  Open sample magazine  ").trim(), "file.newSample"),
+                (crate::i18n::tr(&lang, "DesignCraft page"), "help.appPage"),
+                ("GitHub", "help.github"),
+                ("Discord", "help.discord"),
+            ] {
+                let l = ui
+                    .add(egui::Label::new(egui::RichText::new(text).size(12.0).color(t.text_dim)).selectable(false).sense(Sense::click()))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                if l.hovered() {
+                    ui.painter().hline(l.rect.x_range(), l.rect.bottom(), Stroke::new(1.0, t.text_dim));
+                }
+                if l.clicked() {
+                    command = Some(id);
+                }
+            }
+        });
+    });
+    if let Some(id) = command {
+        app.wall.home = false;
+        let _ = app.run(id, json!({}));
+    }
+}
+
+fn start_screen_rtl(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let r = ui.available_rect_before_wrap();
     ui.painter().rect_filled(r, 0.0, t.panel_darker);
@@ -605,10 +641,10 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
                     .add(
                         egui::Button::new(crate::rtl::widget(
                             ui,
-                            egui::RichText::new(crate::i18n::tr(&app.ui.language, "  New file  ")).size(14.0).color(Color32::WHITE),
+                            egui::RichText::new(crate::i18n::tr(&app.ui.language, "  New file  ")).size(14.0).color(t.on_accent),
                         ))
                         .fill(t.accent_strong)
-                        .corner_radius(16.0)
+                        .corner_radius(t.round(16.0))
                         .min_size(vec2(0.0, 32.0)),
                     )
                     .clicked()
@@ -618,7 +654,7 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
                 if ui
                     .add(
                         egui::Button::new(crate::rtl::widget(ui, egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open  ")).size(14.0)))
-                            .corner_radius(16.0)
+                            .corner_radius(t.round(16.0))
                             .min_size(vec2(0.0, 32.0)),
                     )
                     .clicked()
@@ -631,7 +667,7 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
                             ui,
                             egui::RichText::new(crate::i18n::tr(&app.ui.language, "  Open sample magazine  ")).size(14.0),
                         ))
-                        .corner_radius(16.0)
+                        .corner_radius(t.round(16.0))
                         .min_size(vec2(0.0, 32.0)),
                     )
                     .clicked()
@@ -676,7 +712,7 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
 /// Start screen: the ArtCraft community (Discord first) and project links.
 fn community_card(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
-    egui::Frame::NONE.fill(t.panel).corner_radius(10.0).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+    egui::Frame::NONE.fill(t.panel).corner_radius(t.round(10.0)).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
         ui.set_max_width(640.0);
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());

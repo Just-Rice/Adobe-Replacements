@@ -147,7 +147,7 @@ pub fn dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         app.auto.add("dialog.precompose.open", r.rect, "Open New Composition");
         ui.add_space(14.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
             app.auto.add("dialog.precompose.ok", r.rect, "OK");
             ok = r.clicked();
             let r = ui.button("Cancel");
@@ -158,7 +158,7 @@ pub fn dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     app.dialog_state.precompose = d.clone();
     if ok || super::dialogs::ui_enter(ctx) {
         if let Err(e) = app.session.execute("layer.precompose", draft_params(&d)) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }
@@ -209,9 +209,9 @@ pub fn navigator(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let r = Rect::from_min_size(pos2(x, rect.min.y + 2.0), vec2(g.size().x + 12.0, rect.height() - 4.0));
         let resp = ui.interact(r, egui::Id::new(("comp-nav", id.0)), Sense::click());
         if active {
-            p.rect_filled(r, 3.0, t.row_selected);
+            p.rect_filled(r, t.round(3.0), t.row_selected);
         } else if resp.hovered() {
-            p.rect_filled(r, 3.0, t.hover);
+            p.rect_filled(r, t.round(3.0), t.hover);
         }
         p.galley(pos2(r.min.x + 6.0, cy - g.size().y / 2.0), g, col);
         app.auto.add(&format!("viewer.navigator.{}", id.0), r, &label);

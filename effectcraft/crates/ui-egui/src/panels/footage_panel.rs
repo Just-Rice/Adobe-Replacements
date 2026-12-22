@@ -77,7 +77,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     }
     // Ruler: ticks, In/Out span, CTI; click or drag to scrub.
     let x_of = |tt: Tick| ruler.min.x + (tt.seconds() / dur.seconds().max(1e-9)) as f32 * ruler.width();
-    p.rect_filled(ruler, 2.0, t.tl_ruler_bg);
+    p.rect_filled(ruler, t.round(2.0), t.tl_ruler_bg);
     let secs = dur.seconds().max(0.001);
     let step = [0.04, 0.2, 1.0, 5.0, 10.0, 30.0, 60.0, 300.0].into_iter().find(|s| (secs / s) as f32 * 50.0 < ruler.width()).unwrap_or(600.0);
     let mut k = 0.0;

@@ -205,7 +205,7 @@ pub fn interact(
 fn run_stroke(app: &mut EffectcraftApp, layer: u64, kind: &str, points: &[[f64; 2]], radius: f64) {
     let r = app.session.execute("roto.stroke", json!({"layer": layer, "kind": kind, "points": points, "radius": radius}));
     if let Err(e) = r {
-        app.ui.status = e.to_string();
+        app.failed(e.to_string());
     }
 }
 
@@ -225,11 +225,11 @@ pub fn span_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, 
     let track = Rect::from_min_max(pos2(r.min.x + 10.0, r.min.y + 4.0), pos2(r.max.x - 10.0, r.max.y - 4.0));
     let x_of = |f: f64| track.min.x + ((f - lim[0] as f64) / n as f64) as f32 * track.width();
     let f_of = |x: f32| (lim[0] as f64 + ((x - track.min.x) / track.width()).clamp(0.0, 0.9999) as f64 * n as f64).floor() as i64;
-    p.rect_filled(track, 2.0, t.pasteboard);
+    p.rect_filled(track, t.round(2.0), t.pasteboard);
     if let Some(base) = d.base {
         let sp = Rect::from_min_max(pos2(x_of(d.span[0] as f64), track.min.y), pos2(x_of(d.span[1] as f64 + 1.0), track.max.y));
         let frozen = fx::is_frozen(&params);
-        p.rect_filled(sp, 2.0, if frozen { Color32::from_rgb(60, 110, 190) } else { Color32::from_rgb(90, 90, 96) });
+        p.rect_filled(sp, t.round(2.0), if frozen { Color32::from_rgb(60, 110, 190) } else { Color32::from_rgb(90, 90, 96) });
         for (f, done) in app.session.roto_computed(cid, layer.id, uid) {
             if done {
                 let cr = Rect::from_min_max(pos2(x_of(f as f64), track.max.y - 4.0), pos2(x_of(f as f64 + 1.0), track.max.y));
@@ -248,7 +248,7 @@ pub fn span_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, 
     let cur = fx::frame_of(layer.layer_time(app.session.time()).seconds(), fps);
     let cx = x_of(cur as f64 + 0.5);
     p.line_segment([pos2(cx, r.min.y), pos2(cx, r.max.y)], Stroke::new(1.0, t.timecode));
-    p.rect_stroke(track, 2.0, Stroke::new(1.0, Color32::from_black_alpha(140)), StrokeKind::Outside);
+    p.rect_stroke(track, t.round(2.0), Stroke::new(1.0, Color32::from_black_alpha(140)), StrokeKind::Outside);
     app.auto.add("layerPanel.rotoSpan", track, "Segmentation span");
     let resp = ui.interact(track, egui::Id::new("roto-span-bar"), Sense::click_and_drag());
     let hid = egui::Id::new("roto-span-handle");
@@ -278,7 +278,7 @@ pub fn span_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, 
         if handle != 0 && resp.drag_stopped() {
             let k = if handle == 1 { "start" } else { "end" };
             if let Err(e) = app.session.execute("roto.span", json!({"layer": layer.id.0, "effect": uid, k: f})) {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
         }
     }
@@ -313,7 +313,7 @@ pub fn bar_buttons(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painte
     if widgets::text_button(ui, r, label, frozen, &t, egui::Id::new(("roto-freeze", uid))).clicked() {
         let id = if frozen { "roto.unfreeze" } else { "roto.freeze" };
         if let Err(e) = app.session.execute(id, json!({"layer": layer.id.0, "effect": uid})) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     app.auto.add("layerPanel.roto.freeze", r, label);

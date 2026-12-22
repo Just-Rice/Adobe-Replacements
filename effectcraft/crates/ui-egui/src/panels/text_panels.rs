@@ -299,7 +299,7 @@ pub fn character(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let Some(tt) = target else { return };
     for a in actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, "layer.setText", tt.params(a)) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }
@@ -545,7 +545,7 @@ pub fn paragraph(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let Some(tt) = target else { return };
     for a in actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, "layer.setText", tt.params(a)) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }
@@ -625,7 +625,7 @@ pub fn align(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         for (i, op) in ops.iter().enumerate() {
             let r = Rect::from_min_size(pos2(x0 + i as f32 * 34.0 + if i >= 3 { 12.0 } else { 0.0 }, y), vec2(30.0, 28.0));
             let resp = ui.interact(r, egui::Id::new((kind, *op)), Sense::click());
-            p.rect_filled(r, 3.0, if resp.hovered() { t.hover } else { t.field_bg });
+            p.rect_filled(r, t.round(3.0), if resp.hovered() { t.hover } else { t.field_bg });
             align_glyph(&p, r, op, row == 1, &t);
             let tip = align_tip(kind, op);
             app.auto.add(&format!("{kind}.{op}"), r, &tip);
@@ -643,7 +643,7 @@ pub fn align(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
             app.session.execute("layer.distribute", json!({"mode": op}))
         };
         if let Err(e) = r {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
 }
@@ -676,7 +676,7 @@ fn align_glyph(p: &egui::Painter, r: Rect, op: &str, distribute: bool, t: &Token
                     "right" => bx + 2.5,
                     _ => bx,
                 };
-                p.rect_filled(Rect::from_center_size(pos2(bx, c.y), vec2(5.0, 10.0 + k as f32 * 2.0)), 1.0, t.text_dim);
+                p.rect_filled(Rect::from_center_size(pos2(bx, c.y), vec2(5.0, 10.0 + k as f32 * 2.0)), t.round(1.0), t.text_dim);
                 p.line_segment([pos2(ex, r.min.y + 5.0), pos2(ex, r.max.y - 5.0)], st);
             } else {
                 let by = c.y + f;
@@ -685,7 +685,7 @@ fn align_glyph(p: &egui::Painter, r: Rect, op: &str, distribute: bool, t: &Token
                     "bottom" => by + 2.5,
                     _ => by,
                 };
-                p.rect_filled(Rect::from_center_size(pos2(c.x, by), vec2(10.0 + k as f32 * 2.0, 5.0)), 1.0, t.text_dim);
+                p.rect_filled(Rect::from_center_size(pos2(c.x, by), vec2(10.0 + k as f32 * 2.0, 5.0)), t.round(1.0), t.text_dim);
                 p.line_segment([pos2(r.min.x + 5.0, ey), pos2(r.max.x - 5.0, ey)], st);
             }
         }
@@ -703,8 +703,8 @@ fn align_glyph(p: &egui::Painter, r: Rect, op: &str, distribute: bool, t: &Token
             "right" => ex - w,
             _ => ex - w / 2.0,
         };
-        p.rect_filled(Rect::from_min_size(pos2(off(14.0), c.y - 7.0), vec2(14.0, 5.0)), 1.0, t.text_dim);
-        p.rect_filled(Rect::from_min_size(pos2(off(9.0), c.y + 2.0), vec2(9.0, 5.0)), 1.0, t.text_dim);
+        p.rect_filled(Rect::from_min_size(pos2(off(14.0), c.y - 7.0), vec2(14.0, 5.0)), t.round(1.0), t.text_dim);
+        p.rect_filled(Rect::from_min_size(pos2(off(9.0), c.y + 2.0), vec2(9.0, 5.0)), t.round(1.0), t.text_dim);
     } else {
         let ey = match op {
             "top" => r.min.y + 6.0,
@@ -717,7 +717,7 @@ fn align_glyph(p: &egui::Painter, r: Rect, op: &str, distribute: bool, t: &Token
             "bottom" => ey - h,
             _ => ey - h / 2.0,
         };
-        p.rect_filled(Rect::from_min_size(pos2(c.x - 8.0, off(14.0)), vec2(5.0, 14.0)), 1.0, t.text_dim);
-        p.rect_filled(Rect::from_min_size(pos2(c.x + 3.0, off(9.0)), vec2(5.0, 9.0)), 1.0, t.text_dim);
+        p.rect_filled(Rect::from_min_size(pos2(c.x - 8.0, off(14.0)), vec2(5.0, 14.0)), t.round(1.0), t.text_dim);
+        p.rect_filled(Rect::from_min_size(pos2(c.x + 3.0, off(9.0)), vec2(5.0, 9.0)), t.round(1.0), t.text_dim);
     }
 }

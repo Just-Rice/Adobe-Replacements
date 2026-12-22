@@ -1160,6 +1160,8 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Insert Pages…", "إدراج صفحات…"),
     ("Insert Variable", "إدراج متغير"),
     ("Inspect Document", "فحص المستند"),
+    ("Gallery Wall", "معرض"),
+    ("Gallery Wall (Dim)", "معرض (خافت)"),
     ("Interface Color Theme", "نسق ألوان الواجهة"),
     ("Join the ArtCraft Discord…", "الانضمام إلى Discord الخاص بـ ArtCraft…"),
     ("Last Object Below", "آخر كائن أسفل"),

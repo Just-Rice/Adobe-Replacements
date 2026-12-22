@@ -239,11 +239,15 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     let screen = if rulers { Rect::from_min_max(full.min + vec2(RULER, RULER), full.max) } else { full };
     let rect = view_rect(screen, rot);
     app.canvas_rect = Some(rect);
-    let resp = ui.allocate_rect(full, Sense::click_and_drag());
+    // Step back: the page only, and nothing to click.
+    let alone = app.wall.step.open;
+    let resp = ui.allocate_rect(full, if alone { Sense::hover() } else { Sense::click_and_drag() });
     if !app.view().is_some_and(|v| v.fitted) {
         fit(app, rect, "spread");
     }
-    handle_input(app, ui, &resp, rect);
+    if !alone {
+        handle_input(app, ui, &resp, rect);
+    }
     let Some(st) = app.session.active() else { return };
     let Some(&v) = app.view() else { return };
     let xf = Xf::new(rect, &v);
@@ -251,12 +255,17 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     let layout = CanvasLayout::new(&doc, st.editing_parents);
     let painter = ui.painter_at(screen);
     let preview = matches!(app.ui.screen_mode, ScreenMode::Preview | ScreenMode::Presentation);
-    let bg = if app.ui.screen_mode == ScreenMode::Presentation { Color32::BLACK } else { t.pasteboard };
+    let bg = if app.ui.screen_mode == ScreenMode::Presentation && !alone { Color32::BLACK } else { t.pasteboard };
     painter.rect_filled(screen, 0.0, bg);
-    // Page shadow: a hard 1.5 pt black offset on the right and bottom (InDesign 2026).
+    // The page's shadow: soft on the wall; a hard 1.5 pt black offset on the right and bottom elsewhere
+    // (InDesign 2026).
     for slot in &layout.slots {
         let r = xf.rect(slot.bounds);
-        painter.rect_filled(r.translate(vec2(1.5, 1.5)), 0.0, Color32::BLACK);
+        if t.wall.is_some() {
+            painter.add(gallery_wall::style::hung(&t.palette()).as_shape(r, 0.0));
+        } else {
+            painter.rect_filled(r.translate(vec2(1.5, 1.5)), 0.0, Color32::BLACK);
+        }
     }
     // Rendered content.
     render_texture(app, ui.ctx(), rect, &xf, &layout, preview);
@@ -288,8 +297,9 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
         }
     }
     let hair = 1.0 / ui.ctx().pixels_per_point();
+    let edge = if t.wall.is_some() { t.divider } else { Color32::from_rgb(0x4a, 0x4a, 0x4a) };
     for slot in &layout.slots {
-        painter.rect_stroke(xf.rect(slot.bounds), 0.0, Stroke::new(hair, Color32::from_rgb(0x4a, 0x4a, 0x4a)), StrokeKind::Outside);
+        painter.rect_stroke(xf.rect(slot.bounds), 0.0, Stroke::new(hair, edge), StrokeKind::Outside);
     }
     if !preview {
         draw_guides(app, &painter, &xf, &doc, &layout, &t);
@@ -313,6 +323,9 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
         if app.ui.dynamic_spelling && !preview {
             draw_dynamic_spelling(app, ui.ctx(), &painter, &xf, &doc, &layout);
         }
+    }
+    if alone {
+        return;
     }
     let sel_rect = draw_selection(app, &painter, &xf, &doc, &layout);
     draw_tool_overlays(app, &painter, &xf);
@@ -1216,7 +1229,7 @@ fn draw_tool_overlays(app: &mut DesignApp, painter: &egui::Painter, xf: &Xf) {
                 let s = xf.to_screen(p) + vec2(14.0, 14.0);
                 let g = painter.layout_no_wrap(text, egui::FontId::proportional(11.0), tok.measure_text);
                 let r = Rect::from_min_size(s, g.size() + vec2(10.0, 6.0));
-                painter.rect_filled(r, 3.0, tok.measure_bg);
+                painter.rect_filled(r, tok.round(3.0), tok.measure_bg);
                 painter.galley(r.min + vec2(5.0, 3.0), g, tok.measure_text);
             }
             Overlay::Line { a, b, color, dashed: d } => {
@@ -1236,7 +1249,7 @@ fn draw_tool_overlays(app: &mut DesignApp, painter: &egui::Painter, xf: &Xf) {
                 let s = a + (b - a) * 0.5;
                 let g = painter.layout_no_wrap(label, egui::FontId::proportional(11.0), tok.measure_text);
                 let r = Rect::from_min_size(s, g.size() + vec2(10.0, 6.0));
-                painter.rect_filled(r, 3.0, tok.measure_bg);
+                painter.rect_filled(r, tok.round(3.0), tok.measure_bg);
                 painter.galley(r.min + vec2(5.0, 3.0), g, tok.measure_text);
             }
             Overlay::Path { .. } => {}
@@ -1425,7 +1438,7 @@ fn handle_input(app: &mut DesignApp, ui: &mut egui::Ui, resp: &egui::Response, r
     ui.data_mut(|d| d.insert_temp(down_id, down));
     for e in events {
         if let Err(err) = app.session.pointer(&e, vi) {
-            app.status(err.to_string());
+            app.failed(err.to_string());
         }
     }
     app.after_engine();

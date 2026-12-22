@@ -12,6 +12,7 @@ repository = "https://github.com/storytold/designcraft"
 
 [workspace.dependencies]
 # internal
+gallery-wall = { path = "../gallery-wall" }
 designcraft-geom = { path = "crates/geom" }
 designcraft-color = { path = "crates/color" }
 designcraft-doc = { path = "crates/doc" }

@@ -204,7 +204,7 @@ pub fn dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
             app.auto.add("dialog.marker.delete", r.rect, "Delete");
             delete = r.clicked();
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(Color32::WHITE)).fill(app.tokens.accent));
+                let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(app.tokens.on_accent)).fill(app.tokens.accent));
                 app.auto.add("dialog.marker.ok", r.rect, "OK");
                 ok = r.clicked();
                 let r = ui.button("Cancel");
@@ -216,13 +216,13 @@ pub fn dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     app.dialog_state.marker = d.clone();
     if ok {
         if let Err(e) = app.session.execute("markers.set", draft_params(&d)) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }
     if delete && let Some(m) = d.target {
         if let Err(e) = app.session.execute("markers.delete", m.params()) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }
@@ -289,7 +289,7 @@ fn marker(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, comp: 
     let mods = ui.input(|i| i.modifiers);
     if resp.double_clicked() {
         if let Err(e) = open_dialog(app, r) {
-            app.ui.status = e;
+            app.failed(e);
         }
         return;
     }
@@ -330,7 +330,7 @@ fn marker(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, comp: 
                 if cmd == "dialog" {
                     let _ = open_dialog(app, r);
                 } else if let Err(e) = app.session.execute(cmd, params) {
-                    app.ui.status = e.to_string();
+                    app.failed(e.to_string());
                 }
                 ui.close();
             }
@@ -414,7 +414,7 @@ fn nested_markers(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
             let opened =
                 app.session.execute("comp.open", json!({"comp": item.0})).and_then(|_| app.session.execute("time.set", json!({"time": m.time.seconds()})));
             if let Err(e) = opened {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
         }
     }

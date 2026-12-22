@@ -115,7 +115,7 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
                                                     ui.horizontal(|ui| {
                                                         let (r, row) = ui.allocate_exact_size(vec2(210.0, 24.0), Sense::click());
                                                         if row.hovered() {
-                                                            ui.painter().rect_filled(r, 2.0, t.hover);
+                                                            ui.painter().rect_filled(r, t.round(2.0), t.hover);
                                                         }
                                                         icons::paint(
                                                             ui.painter(),
@@ -124,7 +124,7 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
                                                             t.icon,
                                                         );
                                                         if tl.id == current {
-                                                            ui.painter().circle_filled(r.min + vec2(-2.0, 12.0), 2.0, t.accent);
+                                                            ui.painter().circle_filled(r.min + vec2(-2.0, 12.0), 2.0, if t.wall.is_some() { t.mark } else { t.accent });
                                                         }
                                                         ui.painter().text(
                                                             r.min + vec2(28.0, 12.0),
@@ -275,7 +275,7 @@ fn fill_stroke_proxy(app: &mut DesignApp, ui: &mut egui::Ui, width: f32) {
         let r = egui::Rect::from_min_size(egui::pos2(x0 - 1.0 + k as f32 * 18.0, row.min.y), vec2(13.0, 13.0));
         let on = text_mode == (k == 1);
         if on {
-            ui.painter().rect(r, 1.5, t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Inside);
+            ui.painter().rect(r, t.round(1.5), t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Inside);
         }
         icons::paint(ui.painter(), r.shrink(1.5), icon, if on { t.text_strong } else { t.icon });
         if ui
@@ -295,7 +295,7 @@ fn fill_stroke_proxy(app: &mut DesignApp, ui: &mut egui::Ui, width: f32) {
     let resp = ui.interact(well, ui.id().with("proxy_apply"), Sense::click()).on_hover_ui(|ui| {
         crate::rtl::label(ui, crate::i18n::tr(&app.ui.language, "Apply None (/)"));
     });
-    ui.painter().rect(well, 2.0, t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
+    ui.painter().rect(well, t.round(2.0), t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
     let chip = egui::Rect::from_center_size(well.center(), vec2(14.0, 14.0));
     crate::widgets::paint_chip(ui.painter(), chip, None, None);
     flyout_triangle(ui.painter(), well, t.icon);
@@ -324,7 +324,7 @@ fn fill_stroke_proxy(app: &mut DesignApp, ui: &mut egui::Ui, width: f32) {
     let (row, _) = ui.allocate_exact_size(vec2(width, 22.0), Sense::hover());
     let well = egui::Rect::from_center_size(egui::pos2(row.min.x + width / 2.0, row.center().y), vec2(28.0, 21.0));
     let resp = ui.interact(well, ui.id().with("screen_mode"), Sense::click());
-    ui.painter().rect(well, 2.0, t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
+    ui.painter().rect(well, t.round(2.0), t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
     let preview = app.ui.screen_mode == crate::ScreenMode::Preview;
     icons::paint(
         ui.painter(),
@@ -382,11 +382,14 @@ fn tool_button(ui: &mut egui::Ui, icon: &str, active: bool, tip: &str) -> egui::
     let (r, resp) = ui.allocate_exact_size(egui::vec2(BTN, BTN), Sense::click());
     if active {
         let well = egui::Rect::from_center_size(r.center(), egui::vec2(28.0, 20.0));
-        ui.painter().rect(well, 2.0, t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
+        ui.painter().rect(well, t.round(2.0), t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Outside);
     } else if resp.hovered() {
         ui.painter().rect_filled(egui::Rect::from_center_size(r.center(), egui::vec2(28.0, 20.0)), 2.0, t.hover);
     }
     icons::paint(ui.painter(), egui::Rect::from_center_size(r.center(), egui::vec2(17.0, 17.0)), icon, if active { t.text_strong } else { t.icon });
+    if active && t.wall.is_some() {
+        ui.painter().circle_filled(r.left_center() + egui::vec2(-1.0, 0.0), gallery_wall::size::DOT / 2.0, t.mark);
+    }
     resp.on_hover_ui(|ui| {
         crate::rtl::label(ui, tip);
     })

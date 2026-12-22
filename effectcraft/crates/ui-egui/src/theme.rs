@@ -1,17 +1,23 @@
 //! Design tokens. Every widget reads colours/sizes from [`Tokens`] so themes apply everywhere.
 //!
-//! The default theme follows the look of After Effects' dark UI (values estimated from public
+//! The default theme is the Gallery wall all seven apps share, lights down (`gallery-wall`,
+//! `DESIGN.md` at the repository root), set in Instrument Sans. The Dark theme follows the look of After Effects' dark UI (values estimated from public
 //! documentation and product knowledge, tuned by eye; see `plan/aftereffects/README.md` §2). Fonts
 //! are Inter + JetBrains Mono (OFL).
 
 use std::sync::Arc;
 
 use egui::{Color32, FontData, FontDefinitions, FontFamily, FontId, Stroke, TextStyle, Visuals};
+use gallery_wall::{Palette, Wall, fonts::Weight};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
+    /// The shared look with the lights down: the picture on a plain wall, one red dot (default).
     #[default]
+    WallDim,
+    /// The same wall, bright.
+    Wall,
     Dark,
     Darker,
     Light,
@@ -20,11 +26,37 @@ pub enum ThemeKind {
 impl ThemeKind {
     pub fn from_name(s: &str) -> Option<ThemeKind> {
         match s.to_ascii_lowercase().as_str() {
-            "dark" | "default" => Some(ThemeKind::Dark),
+            "walldim" | "default" => Some(ThemeKind::WallDim),
+            "wall" => Some(ThemeKind::Wall),
+            "dark" => Some(ThemeKind::Dark),
             "darker" | "darkest" => Some(ThemeKind::Darker),
             "light" => Some(ThemeKind::Light),
             _ => None,
         }
+    }
+
+    /// The name settings store.
+    pub fn id(self) -> &'static str {
+        match self {
+            ThemeKind::WallDim => "wallDim",
+            ThemeKind::Wall => "wall",
+            ThemeKind::Dark => "dark",
+            ThemeKind::Darker => "darker",
+            ThemeKind::Light => "light",
+        }
+    }
+
+    /// The wall this theme is painted from, if it is one.
+    pub fn wall(self) -> Option<Wall> {
+        match self {
+            ThemeKind::WallDim => Some(Wall::Dim),
+            ThemeKind::Wall => Some(Wall::Bright),
+            _ => None,
+        }
+    }
+
+    pub fn is_light(self) -> bool {
+        matches!(self, ThemeKind::Wall | ThemeKind::Light)
     }
 }
 
@@ -39,6 +71,10 @@ pub struct Tokens {
     pub focus: Color32,
     pub accent: Color32,
     pub accent_hover: Color32,
+    /// Text and icons on [`Tokens::accent`].
+    pub on_accent: Color32,
+    /// The red dot: the tool in hand. Invisible in the older themes.
+    pub mark: Color32,
     pub text: Color32,
     pub text_dim: Color32,
     pub text_faint: Color32,
@@ -112,6 +148,8 @@ impl Tokens {
             focus: Color32::from_rgb(0x2d, 0x8c, 0xeb),
             accent: Color32::from_rgb(0x2d, 0x8c, 0xeb),
             accent_hover: Color32::from_rgb(0x4a, 0xa0, 0xf5),
+            on_accent: Color32::WHITE,
+            mark: Color32::TRANSPARENT,
             text: Color32::from_rgb(0xc8, 0xc8, 0xc8),
             text_dim: Color32::from_rgb(0x9a, 0x9a, 0x9a),
             text_faint: Color32::from_rgb(0x8c, 0x8c, 0x8c),
@@ -149,6 +187,7 @@ impl Tokens {
             gradients: true,
         };
         match kind {
+            ThemeKind::WallDim | ThemeKind::Wall => dark.hung_on(kind.wall().unwrap_or_default()),
             ThemeKind::Dark => dark,
             ThemeKind::Darker => Tokens {
                 app_bg: Color32::from_rgb(0x08, 0x08, 0x08),
@@ -194,6 +233,67 @@ impl Tokens {
         }
     }
 
+    /// EffectCraft's surfaces, painted from the shared wall. Label colours and the cache bars mean
+    /// something of their own and stay.
+    fn hung_on(self, wall: Wall) -> Self {
+        let p = wall.palette();
+        let (fill, text) = p.primary();
+        Tokens {
+            app_bg: p.hairline,
+            header_bg: p.ground,
+            panel_bg: p.ground,
+            tab_text: p.label,
+            tab_text_active: p.ink,
+            focus: p.edge,
+            accent: fill,
+            accent_hover: fill.lerp_to_gamma(p.ground, 0.18),
+            on_accent: text,
+            mark: p.mark,
+            text: p.ink,
+            text_dim: p.label,
+            text_faint: p.faint,
+            icon: p.label,
+            icon_active: p.ink,
+            hover: p.hover,
+            pressed: p.pressed,
+            field_bg: p.paper,
+            field_border: p.edge,
+            separator: p.hairline,
+            row: p.ground,
+            row_alt: p.ground,
+            row_selected: p.selected,
+            hot_text: p.ink,
+            tl_bg: p.hang,
+            tl_ruler_bg: p.ground,
+            tl_ruler_tick: p.faint,
+            tl_ruler_text: p.label,
+            cti: p.mark,
+            work_area: p.edge,
+            keyframe: p.label,
+            keyframe_selected: p.ink,
+            pasteboard: p.hang,
+            timecode: p.ink,
+            danger: p.mark,
+            warning: p.caution,
+            radius: 0.0,
+            radius_sm: 0.0,
+            gap: 1.0,
+            tab_h: 32.0,
+            gradients: false,
+            ..self
+        }
+    }
+
+    /// A corner radius: square on the wall, `r` elsewhere.
+    pub fn round(&self, r: f32) -> f32 {
+        if self.kind.wall().is_some() { 0.0 } else { r }
+    }
+
+    /// Colours for the shared pieces (notes, Step back). The older themes get the nearer wall.
+    pub fn palette(&self) -> Palette {
+        self.kind.wall().unwrap_or(if self.kind.is_light() { Wall::Bright } else { Wall::Dim }).palette()
+    }
+
     pub fn mono(size: f32) -> FontId {
         FontId::new(size, FontFamily::Monospace)
     }
@@ -220,7 +320,7 @@ impl Tokens {
             let [r, g, b] = p.label_rgb(*l);
             t.labels[i] = Color32::from_rgb(r, g, b);
         }
-        t.gradients = p.appearance.use_gradients;
+        t.gradients = p.appearance.use_gradients && kind.wall().is_none();
         t
     }
 
@@ -284,6 +384,13 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
     fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "jbmono".into());
     fonts.families.insert(FontFamily::Name("semibold".into()), vec!["inter-semibold".into(), "inter".into()]);
     fonts.families.insert(FontFamily::Name("medium".into()), vec!["inter-medium".into(), "inter".into()]);
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name("medium".into()), Weight::Medium),
+        (FontFamily::Name("semibold".into()), Weight::SemiBold),
+        (FontFamily::Monospace, Weight::Figures),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     // Reuse the text engine's script-aware system fallback (#84), without embedding a CJK font.
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -307,7 +414,7 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
 }
 
 pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
-    let mut v = if t.kind == ThemeKind::Light { Visuals::light() } else { Visuals::dark() };
+    let mut v = if t.kind.is_light() { Visuals::light() } else { Visuals::dark() };
     v.panel_fill = t.panel_bg;
     v.window_fill = t.panel_bg;
     v.extreme_bg_color = t.field_bg;
@@ -341,6 +448,10 @@ pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
     v.widgets.active.fg_stroke = Stroke::new(1.0, t.tab_text_active);
     v.widgets.open.bg_fill = t.hover;
     v.widgets.open.weak_bg_fill = t.hover;
+    if t.kind.wall().is_some() {
+        v = gallery_wall::style::visuals(&t.palette());
+        v.override_text_color = Some(t.text);
+    }
     ctx.set_visuals(v);
     ctx.global_style_mut(|s| {
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);

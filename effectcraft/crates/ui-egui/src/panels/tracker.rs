@@ -93,7 +93,7 @@ fn button(app: &mut EffectcraftApp, ui: &mut egui::Ui, r: Rect, text: &str, enab
 
 fn run(app: &mut EffectcraftApp, ctx: &egui::Context, cmd: &str, p: serde_json::Value) {
     if let Err(e) = crate::menus::invoke(app, ctx, cmd, p) {
-        app.ui.status = e;
+        app.failed(e);
     }
 }
 
@@ -297,8 +297,8 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let resp = ui.interact(r, egui::Id::new(("tracker-analyze", id)), Sense::click()).on_hover_text(tip);
         let stop = tracking && running_dir == Some(dir) && !frame;
         let on = enabled && (!tracking || stop);
-        p.rect_filled(r, 4.0, if resp.hovered() && on { t.hover } else { t.field_bg });
-        p.rect_stroke(r, 4.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+        p.rect_filled(r, t.round(4.0), if resp.hovered() && on { t.hover } else { t.field_bg });
+        p.rect_stroke(r, t.round(4.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
         analyze_glyph(&p, r, fwd, frame, stop, if on { t.text } else { t.text_faint });
         app.auto.add(&format!("tracker.analyze.{id}"), r, tip);
         if resp.clicked() && on {
@@ -331,9 +331,9 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     // Progress.
     if let Some(pr) = app.session.track_progress() {
         let bar = Rect::from_min_size(pos2(x0, y), vec2(w, 6.0));
-        p.rect_filled(bar, 3.0, t.field_bg);
+        p.rect_filled(bar, t.round(3.0), t.field_bg);
         let f = if pr.total > 0 { pr.done as f32 / pr.total as f32 } else { 0.0 };
-        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), 6.0)), 3.0, t.accent);
+        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), 6.0)), t.round(3.0), t.accent);
         app.auto.add("tracker.progress", bar, "Analysis progress");
         p.text(
             pos2(x0, y + 18.0),
@@ -390,8 +390,8 @@ fn mask_mode(app: &mut EffectcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p
         let resp = ui.interact(r, egui::Id::new(("tracker-mask-track", id)), Sense::click()).on_hover_text(tip);
         let stop = running && running_dir == Some(dir) && !frame;
         let on = !running || stop;
-        p.rect_filled(r, 4.0, if resp.hovered() && on { t.hover } else { t.field_bg });
-        p.rect_stroke(r, 4.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+        p.rect_filled(r, t.round(4.0), if resp.hovered() && on { t.hover } else { t.field_bg });
+        p.rect_stroke(r, t.round(4.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
         analyze_glyph(p, r, fwd, frame, stop, if on { t.text } else { t.text_faint });
         app.auto.add(&format!("tracker.mask.track.{id}"), r, tip);
         if resp.clicked() && on {
@@ -420,16 +420,16 @@ fn mask_mode(app: &mut EffectcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p
                         ctx.copy_text(text.to_string());
                     }
                 }
-                Err(e) => app.ui.status = e,
+                Err(e) => app.failed(e),
             }
         }
         y += 32.0;
     }
     if let Some(pr) = app.session.mask_track_progress() {
         let bar = Rect::from_min_size(pos2(x0, y), vec2(w, 6.0));
-        p.rect_filled(bar, 3.0, t.field_bg);
+        p.rect_filled(bar, t.round(3.0), t.field_bg);
         let f = if pr.total > 0 { pr.done as f32 / pr.total as f32 } else { 0.0 };
-        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), 6.0)), 3.0, t.accent);
+        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), 6.0)), t.round(3.0), t.accent);
         app.auto.add("tracker.mask.progress", bar, "Mask tracking progress");
         p.text(
             pos2(x0, y + 18.0),
@@ -476,7 +476,7 @@ fn ok_cancel(ui: &mut egui::Ui, app: &mut EffectcraftApp, t: &Tokens, prefix: &s
     let (mut ok, mut cancel) = (false, false);
     ui.add_space(14.0);
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+        let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
         app.auto.add(&format!("{prefix}.ok"), r.rect, "OK");
         ok = r.clicked();
         let r = ui.button("Cancel");
@@ -563,7 +563,7 @@ pub fn options_dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens)
             "subpixel": o.subpixel, "adaptEveryFrame": o.adapt_every_frame, "threshold": o.threshold, "action": action, "trackShape": o.track_shape,
         });
         if let Err(e) = app.session.execute("track.options", p) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }
@@ -599,7 +599,7 @@ pub fn target_dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) 
     app.dialog_state.track_target = d.clone();
     if ok || super::dialogs::ui_enter(ctx) {
         if let Err(e) = app.session.execute("track.setTarget", json!({"target": d.target})) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }
@@ -631,7 +631,7 @@ pub fn apply_dialog(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     if ok || super::dialogs::ui_enter(ctx) {
         let dims = ["xy", "x", "y"][d.dims.min(2)];
         if let Err(e) = app.session.execute("track.apply", json!({"dimensions": dims})) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         cancel = true;
     }

@@ -439,9 +439,9 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
                         let (r, resp) = ui.allocate_exact_size(vec2(176.0, 24.0), egui::Sense::click());
                         let sel = page == p.id;
                         if sel {
-                            ui.painter().rect_filled(r, 3.0, t.accent);
+                            ui.painter().rect_filled(r, t.round(3.0), t.accent);
                         } else if resp.hovered() {
-                            ui.painter().rect_filled(r, 3.0, t.hover);
+                            ui.painter().rect_filled(r, t.round(3.0), t.hover);
                         }
                         ui.painter().text(
                             r.left_center() + vec2(10.0, 0.0),
@@ -482,7 +482,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
                 page = all[idx + 1].id.to_string();
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let r = ui.add(egui::Button::new(RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+                let r = ui.add(egui::Button::new(RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
                 app.auto.add("settings.ok", r.rect, "OK");
                 ok |= r.clicked();
                 let r = ui.button("Cancel");
@@ -496,13 +496,13 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         match a {
             Act::Set(k, v) => {
                 if let Err(e) = app.session.prefs.set(&k, v) {
-                    app.ui.status = e;
+                    app.failed(e);
                 }
                 app.session.prefs_changed();
             }
             Act::Run(cmd, params) => {
                 if let Err(e) = crate::menus::invoke(app, ctx, &cmd, params) {
-                    app.ui.status = e;
+                    app.failed(e);
                 }
                 // Buttons such as Reset Settings change the baseline Cancel returns to.
                 if cmd.starts_with("prefs.") {
@@ -533,7 +533,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
                 if let Some(path) = picked.into_iter().next()
                     && let Err(e) = crate::menus::invoke(app, ctx, cmd, json!({"path": path}))
                 {
-                    app.ui.status = e;
+                    app.failed(e);
                 }
             }
         }
@@ -582,7 +582,7 @@ pub fn recovery(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         }
         ui.add_space(14.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let b = ui.add(egui::Button::new(RichText::new(" Open Auto-Save ").color(Color32::WHITE)).fill(t.accent));
+            let b = ui.add(egui::Button::new(RichText::new(" Open Auto-Save ").color(t.on_accent)).fill(t.accent));
             app.auto.add("recovery.openAutoSave", b.rect, "Open Auto-Save");
             if b.clicked() {
                 choice = Some("autosave");
@@ -612,6 +612,6 @@ pub fn recovery(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     if let Some(p) = path
         && let Err(e) = crate::menus::invoke(app, ctx, "file.open", json!({"path": p}))
     {
-        app.ui.status = e;
+        app.failed(e);
     }
 }

@@ -270,7 +270,7 @@ pub(crate) fn rulers(app: &mut EffectcraftApp, ui: &mut egui::Ui, map: &ViewerMa
             let pos = if vertical { c[0] } else { c[1] }.round();
             let r = app.session.execute("view.addGuide", json!({"orientation": if vertical { "vertical" } else { "horizontal" }, "position": pos}));
             if let Err(e) = r {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             app.ui.viewer.guides = true;
         }
@@ -580,7 +580,7 @@ pub(crate) fn bottom_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui, bar: Rect,
         let ctx = ui.ctx().clone();
         let id = ["view.res.full", "view.res.half", "view.res.third", "view.res.quarter", "view.res.custom", "", "view.res.auto"][i];
         if let Err(e) = crate::menus::invoke(app, &ctx, id, json!({})) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
     x = r.max.x + 6.0;
@@ -677,7 +677,7 @@ pub(crate) fn bottom_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui, bar: Rect,
         let scale = app.viewer_scale(zoom, ppp);
         match app.session.execute("view.takeSnapshot", json!({"scale": scale.clamp(0.05, 1.0)})) {
             Ok(_) => app.ui.status = "Snapshot taken".into(),
-            Err(e) => app.ui.status = e.to_string(),
+            Err(e) => app.failed(e.to_string()),
         }
     }
     let showing = showing_snapshot(app, ui.ctx());

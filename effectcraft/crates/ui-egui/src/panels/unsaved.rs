@@ -101,7 +101,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         ui.add_space(18.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (label, key) = if revert { ("  Revert  ", "dialog.unsaved.revert") } else { ("   Save   ", "dialog.unsaved.save") };
-            let r = ui.add(egui::Button::new(egui::RichText::new(label).color(Color32::WHITE)).fill(t.accent));
+            let r = ui.add(egui::Button::new(egui::RichText::new(label).color(t.on_accent)).fill(t.accent));
             app.auto.add(key, r.rect, label.trim());
             if r.clicked() {
                 answer = Some(if revert { Answer::Discard } else { Answer::Save });
@@ -138,7 +138,7 @@ fn answer_with(app: &mut EffectcraftApp, ctx: &egui::Context, a: Answer) {
         Answer::Save => {
             // An untitled project asks for a path; cancelling that dialog cancels the command.
             if let Err(e) = crate::menus::invoke(app, ctx, "file.save", json!({})) {
-                app.ui.status = e;
+                app.failed(e);
                 return;
             }
             if app.session.is_dirty() {
@@ -155,7 +155,7 @@ fn answer_with(app: &mut EffectcraftApp, ctx: &egui::Context, a: Answer) {
     app.dialog_state.unsaved.answered = true;
     let before = (app.session.path.clone(), app.session.revision);
     if let Err(e) = crate::menus::invoke(app, ctx, &id, params) {
-        app.ui.status = e;
+        app.failed(e);
     }
     // Leave Home once something opened from it (not when its file dialog was cancelled).
     if (app.session.path.clone(), app.session.revision) != before {

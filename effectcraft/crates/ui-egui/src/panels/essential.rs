@@ -45,12 +45,12 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let Some((actions, invoke)) = out else { return };
     for (id, p) in actions {
         if let Err(e) = app.session.execute(&id, p) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     for (id, p) in invoke {
         if let Err(e) = crate::menus::invoke(app, &ctx, &id, p) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }
@@ -117,7 +117,7 @@ fn body(app: &mut EffectcraftApp, ui: &mut egui::Ui) -> (Actions, Actions) {
         && let DragPayload::Property { layer, prop } = *payload
         && ui.rect_contains_pointer(drop_rect)
     {
-        ui.painter().rect_stroke(drop_rect, 2.0, egui::Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(drop_rect, t.round(2.0), egui::Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
         if ctx.input(|i| i.pointer.any_released()) {
             let comp = app.session.active_comp_id().map(|c| c.0);
             actions.push(("essential.addProperty".into(), json!({"comp": comp, "layer": layer, "prop": prop})));

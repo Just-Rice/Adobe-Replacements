@@ -782,7 +782,7 @@ fn convert_shape_menu(app: &mut DesignApp, resp: &egui::Response) {
         ] {
             if ui.button(crate::rtl::widget(ui, crate::i18n::tr(&app.ui.language, label))).clicked() {
                 if let Err(e) = app.run("object.convertShape", json!({"to": to})) {
-                    app.status(format!("Convert Shape: {e}"));
+                    app.failed(format!("Convert Shape: {e}"));
                 }
                 ui.close();
             }

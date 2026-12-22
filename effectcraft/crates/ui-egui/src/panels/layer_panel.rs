@@ -256,7 +256,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                 let pts: Vec<[f64; 2]> = d.points.clone();
                 let r = app.session.execute("paint.stroke", json!({"layer": d.layer, "kind": kind, "points": pts, "duration": (now - d.started).max(0.0)}));
                 if let Err(e) = r {
-                    app.ui.status = e.to_string();
+                    app.failed(e.to_string());
                 }
             }
         }
@@ -265,7 +265,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         {
             let r = app.session.execute("paint.stroke", json!({"layer": layer.id.0, "kind": kind, "points": [to_layer(pos)], "duration": 0.0}));
             if let Err(e) = r {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
         }
     }

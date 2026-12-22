@@ -77,7 +77,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
             && ui.input(|i| i.modifiers.command)
             && let Err(e) = crate::menus::invoke(app, ui.ctx(), "layer.centerAnchor", json!({}))
         {
-            app.ui.status = e;
+            app.failed(e);
         }
         if slot.len() > 1 {
             let held_for = resp.is_pointer_button_down_on().then(|| ui.input(|i| i.pointer.press_start_time().map(|s| i.time - s))).flatten();
@@ -178,10 +178,16 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let mut rx = rect.max.x - 10.0;
     let discord = Rect::from_min_max(pos2(rx - 104.0, cy - 13.0), pos2(rx, cy + 13.0));
     let dresp = ui.interact(discord, egui::Id::new("hdr-discord"), Sense::click());
-    let dc = Color32::from_rgb(0x58, 0x65, 0xf2);
-    p.rect_filled(discord, 13.0, if dresp.hovered() { dc.gamma_multiply(1.2) } else { dc });
-    icons::paint(&p, Rect::from_center_size(pos2(discord.min.x + 16.0, cy), vec2(14.0, 14.0)), Icon::Chat, Color32::WHITE);
-    p.text(pos2(discord.min.x + 28.0, cy), Align2::LEFT_CENTER, "Discord", Tokens::semibold(12.0), Color32::WHITE);
+    // On the wall it is one more quiet button; Discord's own colour stays in the older themes.
+    let (dc, hot, on) = if t.kind.wall().is_some() {
+        (Color32::TRANSPARENT, t.hover, t.text_dim)
+    } else {
+        let dc = Color32::from_rgb(0x58, 0x65, 0xf2);
+        (dc, dc.gamma_multiply(1.2), Color32::WHITE)
+    };
+    p.rect_filled(discord, t.round(13.0), if dresp.hovered() { hot } else { dc });
+    icons::paint(&p, Rect::from_center_size(pos2(discord.min.x + 16.0, cy), vec2(14.0, 14.0)), Icon::Chat, on);
+    p.text(pos2(discord.min.x + 28.0, cy), Align2::LEFT_CENTER, "Discord", Tokens::semibold(12.0), on);
     app.auto.add("header.discord", discord, "Join the ArtCraft Discord");
     if dresp.on_hover_text("Join the ArtCraft community on Discord").clicked() {
         let _ = app.session.execute("help.discord", json!({}));
@@ -278,14 +284,14 @@ fn snapping_options(app: &mut EffectcraftApp, ui: &mut egui::Ui, r: Rect) {
     if let Some(k) = widgets::popup_menu(ui, pop, r.left_bottom(), &items, None).and_then(|i| keys.get(i))
         && let Err(e) = app.session.execute("view.snappingOptions", json!({"toggle": k}))
     {
-        app.ui.status = e.to_string();
+        app.failed(e.to_string());
     }
 }
 
 /// Set the shape tools' options (`shape.toolOptions`).
 fn tool_options(app: &mut EffectcraftApp, v: serde_json::Value) {
     if let Err(e) = app.session.execute("shape.toolOptions", v) {
-        app.ui.status = e.to_string();
+        app.failed(e.to_string());
     }
 }
 
@@ -322,7 +328,7 @@ fn fill_stroke_options(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Pa
         }
         let merge = format!("tool-{key}");
         if let Err(e) = app.session.execute("shape.fillStroke", json!({"layers": shape_layers, key: v, "merge": merge})) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     };
     for (key, title) in [("fill", "Fill"), ("stroke", "Stroke")] {
@@ -399,7 +405,7 @@ fn paint_options_popup(app: &mut EffectcraftApp, ui: &mut egui::Ui, key: &str, t
                 let r = Rect::from_min_size(row(22.0) + vec2(i as f32 * 32.0, 0.0), vec2(28.0, 22.0));
                 let resp = ui.interact(r, id.with(k.id()), Sense::click()).on_hover_text(k.label());
                 if k == tp.kind {
-                    p.rect_stroke(r, 3.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
+                    p.rect_stroke(r, t.round(3.0), Stroke::new(1.5, t.accent), StrokeKind::Outside);
                 }
                 paint_swatch(&p, r.shrink(3.0), &ToolPaint { kind: k, ..tp.clone() }, resp.hovered(), &t);
                 app.auto.add(&format!("header.{key}Options.{}", k.id()), r, k.label());
@@ -477,7 +483,7 @@ fn paint_swatch(p: &egui::Painter, r: Rect, paint: &ToolPaint, hovered: bool, t:
             }
         }
     }
-    p.rect_stroke(r, 2.0, Stroke::new(1.0, if hovered { t.text } else { t.field_border }), StrokeKind::Inside);
+    p.rect_stroke(r, t.round(2.0), Stroke::new(1.0, if hovered { t.text } else { t.field_border }), StrokeKind::Inside);
 }
 
 /// Puppet tool options: Mesh: Show, Expansion, Density (for new meshes and the selected
@@ -509,13 +515,13 @@ fn puppet_options(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
     let w = 104.0;
     let r = Rect::from_min_size(pos2(x, cy - 10.0), vec2(w, 20.0));
     let resp = ui.interact(r, egui::Id::new("puppet-record-options"), egui::Sense::click()).on_hover_text("⌘/Ctrl-drag a pin to record its motion");
-    p.rect_stroke(r, 3.0, egui::Stroke::new(1.0, if resp.hovered() { t.accent } else { t.field_border }), egui::StrokeKind::Inside);
+    p.rect_stroke(r, t.round(3.0), egui::Stroke::new(1.0, if resp.hovered() { t.accent } else { t.field_border }), egui::StrokeKind::Inside);
     p.text(r.center(), Align2::CENTER_CENTER, label, Tokens::ui(11.5), t.text);
     app.auto.add("header.puppet.recordOptions", r, label);
     if resp.clicked() {
         let ctx = ui.ctx().clone();
         if let Err(e) = crate::menus::invoke(app, &ctx, "puppet.recordOptions", json!({})) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
     // Follow-Through… (select the leader pin, then Shift-click the pins that trail it).
@@ -524,13 +530,13 @@ fn puppet_options(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
     let resp = ui
         .interact(r, egui::Id::new("puppet-follow"), egui::Sense::click())
         .on_hover_text("Select the leader pin, then Shift-click the pins that should trail it (hair, cloth, tails)");
-    p.rect_stroke(r, 3.0, egui::Stroke::new(1.0, if resp.hovered() { t.accent } else { t.field_border }), egui::StrokeKind::Inside);
+    p.rect_stroke(r, t.round(3.0), egui::Stroke::new(1.0, if resp.hovered() { t.accent } else { t.field_border }), egui::StrokeKind::Inside);
     p.text(r.center(), Align2::CENTER_CENTER, label, Tokens::ui(11.5), t.text);
     app.auto.add("header.puppet.follow", r, label);
     if resp.clicked() {
         let ctx = ui.ctx().clone();
         if let Err(e) = crate::menus::invoke(app, &ctx, "puppet.follow", json!({})) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
     r.max.x + 16.0

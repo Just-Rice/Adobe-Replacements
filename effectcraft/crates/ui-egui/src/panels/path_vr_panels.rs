@@ -21,7 +21,7 @@ fn run(app: &mut EffectcraftApp, ctx: &egui::Context, actions: Vec<(&str, Value)
     for (id, p) in actions {
         match crate::menus::invoke(app, ctx, id, p) {
             Ok(_) => {}
-            Err(e) => app.ui.status = e,
+            Err(e) => app.failed(e),
         }
     }
 }

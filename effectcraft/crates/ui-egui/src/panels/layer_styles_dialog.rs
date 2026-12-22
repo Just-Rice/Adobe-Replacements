@@ -218,7 +218,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     });
     for (id, p) in actions {
         if let Err(e) = app.session.execute(&id, p) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     match close {

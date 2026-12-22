@@ -994,7 +994,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     });
     for (id, params) in context_actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, &id, params) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
     let gid = egui::Id::new("viewer-gesture");
@@ -1335,7 +1335,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                         _ => ("camera.dolly", json!({"amount": -dy * 2.0, "merge": merge})),
                     };
                     if let Err(e) = app.session.execute(id, params) {
-                        app.ui.status = e.to_string();
+                        app.failed(e.to_string());
                     }
                 }
             }
@@ -1406,7 +1406,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                 let deg = if mods.shift { (rotation / 15.0).round() * 15.0 } else { rotation };
                 ui.data_mut(|dd| dd.insert_temp(gid, Gesture::PuppetRotate { layer, pin, center, last: a, rotation }));
                 if let Err(e) = app.session.execute("puppet.setPin", json!({"layer": layer.0, "pin": pin, "rotation": deg, "merge": merge})) {
-                    app.ui.status = e.to_string();
+                    app.failed(e.to_string());
                 }
             }
             Gesture::PuppetScale { layer, pin, center, start, scale } => {
@@ -1414,13 +1414,13 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                 let pct = scale * (pos.distance(center) / start) as f64 * 100.0;
                 let pct = if mods.shift { (pct / 5.0).round() * 5.0 } else { pct }.max(1.0);
                 if let Err(e) = app.session.execute("puppet.setPin", json!({"layer": layer.0, "pin": pin, "scale": pct, "merge": merge})) {
-                    app.ui.status = e.to_string();
+                    app.failed(e.to_string());
                 }
             }
             Gesture::PuppetPin { layer, pin, inv } => {
                 let lp = inv.apply(gv2(cpt[0], cpt[1]));
                 if let Err(e) = app.session.execute("puppet.movePin", json!({"layer": layer.0, "pin": pin, "position": [lp.x, lp.y], "merge": merge})) {
-                    app.ui.status = e.to_string();
+                    app.failed(e.to_string());
                 }
             }
             Gesture::Pen { layer, mask, index, vertex, inv, press } => {
@@ -1475,7 +1475,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                                 super::puppet_tool::reveal_pin(app, layer, p);
                             }
                         }
-                        Err(e) => app.ui.status = e.to_string(),
+                        Err(e) => app.failed(e.to_string()),
                     }
                 }
                 Gesture::PuppetPin { layer, pin, .. } => super::puppet_tool::reveal_pin(app, layer, pin),
@@ -1580,7 +1580,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
                                 super::puppet_tool::reveal_pin(app, l.id, pin);
                             }
                         }
-                        Err(e) => app.ui.status = e.to_string(),
+                        Err(e) => app.failed(e.to_string()),
                     }
                 }
             }
@@ -1900,7 +1900,7 @@ fn create_shape(app: &mut EffectcraftApp, tool: Tool, a: [f64; 2], b: [f64; 2], 
             let p1 = inv.apply(gv2(cx + w / 2.0, cy + h / 2.0));
             let rect = [p0.x.min(p1.x), p0.y.min(p1.y), (p1.x - p0.x).abs(), (p1.y - p0.y).abs()];
             if let Err(e) = app.session.execute("layer.addMask", json!({"layer": l.id.0, "shape": kind, "rect": rect})) {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             return;
         }
@@ -1908,7 +1908,7 @@ fn create_shape(app: &mut EffectcraftApp, tool: Tool, a: [f64; 2], b: [f64; 2], 
     // Into the selected shape layer's Contents as a new group (as in After Effects), else a new
     // shape layer; painted with the Tools bar's Fill and Stroke.
     if let Err(e) = app.session.execute("shape.newShape", json!({"kind": kind, "size": [w, h], "position": [cx, cy]})) {
-        app.ui.status = e.to_string();
+        app.failed(e.to_string());
     }
 }
 
@@ -1990,6 +1990,34 @@ fn rect_of(map: &ViewerMap, r: Option<[f64; 4]>) -> Rect {
 
 /// Put a rendered frame on screen: CPU pixels go into an egui texture; GPU frames are drawn
 /// straight from their wgpu texture (registered with egui-wgpu, no readback).
+/// The composition's picture and nothing else, at `comp_rect`, playing if it was playing.
+pub(crate) fn picture_alone(app: &mut EffectcraftApp, ui: &egui::Ui, comp_rect: Rect) {
+    let ctx = ui.ctx().clone();
+    let Some(cid) = app.session.active_comp_id() else { return };
+    let Some(comp) = app.session.project.comp(cid).cloned() else { return };
+    let zoom = comp_rect.width() / comp.width.max(1) as f32;
+    app.ui.viewer.extended = None;
+    let scale = app.viewer_scale(zoom, ctx.pixels_per_point());
+    crate::tick_playback(app, &ctx, scale);
+    let time = app.session.time();
+    let frame = comp.frame_rate.frame_at(time);
+    let key = app.frame_key(cid, frame, scale);
+    app.request_frame_urgent(cid, frame, scale);
+    if app.viewer_shown.as_ref().is_none_or(|(_, k)| *k != key)
+        && let Some(img) = app.frames.get(&key)
+    {
+        show_frame(app, &ctx, key, img);
+    }
+    let bg = comp.background;
+    let bg = Color32::from_rgb((bg[0] * 255.0) as u8, (bg[1] * 255.0) as u8, (bg[2] * 255.0) as u8);
+    let painter = ui.painter_at(comp_rect);
+    painter.rect_filled(comp_rect, 0.0, bg);
+    let project = app.session.project.clone();
+    let expr = app.session.expr.clone();
+    let ectx = EvalCtx { project: &project, comp_id: cid, comp: &comp, time, expr: expr.as_deref(), footage: None };
+    vt::draw_frame(app, &ctx, &painter, comp_rect, cid, &ectx);
+}
+
 fn show_frame(app: &mut EffectcraftApp, ctx: &egui::Context, key: crate::frames::FrameKey, img: crate::frames::FrameImage) {
     use crate::frames::FrameImage;
     // Settings ▸ Previews ▸ Viewer Zoom Quality.

@@ -65,7 +65,7 @@ fn draw_children(app: &mut EffectcraftApp, ui: &mut egui::Ui, origin: egui::Pos2
             }
             x += tw + 2.0;
         }
-        ui.painter().rect_stroke(Rect::from_min_max(pos2(r.min.x, r.min.y + 22.0), r.max), 3.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+        ui.painter().rect_stroke(Rect::from_min_max(pos2(r.min.x, r.min.y + 22.0), r.max), t.round(3.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
         if let Some(tab) = w.children.get(w.active_tab) {
             draw_children(app, ui, origin, win, tab, acts);
         }
@@ -108,7 +108,7 @@ fn draw_widget(app: &mut EffectcraftApp, ui: &mut egui::Ui, origin: egui::Pos2, 
         WidgetKind::Group | WidgetKind::Tab | WidgetKind::Window | WidgetKind::TabbedPanel => draw_children(app, ui, origin, win, w, acts),
         WidgetKind::Panel => {
             let p = ui.painter();
-            p.rect_stroke(rect.shrink(1.0), 4.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+            p.rect_stroke(rect.shrink(1.0), t.round(4.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
             if !w.text.is_empty() {
                 let g = p.layout_no_wrap(w.text.clone(), Tokens::ui(11.5), t.text_dim);
                 let at = pos2(rect.min.x + 10.0, rect.min.y - 1.0);
@@ -223,7 +223,7 @@ fn draw_widget(app: &mut EffectcraftApp, ui: &mut egui::Ui, origin: egui::Pos2, 
         }
         WidgetKind::ListBox => {
             let mut pick: Option<usize> = None;
-            ui.painter().rect_filled(rect, 2.0, t.field_bg);
+            ui.painter().rect_filled(rect, t.round(2.0), t.field_bg);
             ui.add_enabled_ui(w.enabled, |ui| {
                 ui.scope_builder(UiBuilder::new().max_rect(rect.shrink(2.0)), |ui| {
                     egui::ScrollArea::vertical().id_salt(id).max_height(rect.height() - 4.0).show(ui, |ui| {
@@ -242,7 +242,7 @@ fn draw_widget(app: &mut EffectcraftApp, ui: &mut egui::Ui, origin: egui::Pos2, 
         }
         WidgetKind::Image | WidgetKind::Unknown => {
             if !w.image.as_ref().is_some_and(|img| paint_image(ui, rect, img, &*services)) {
-                ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+                ui.painter().rect_stroke(rect, t.round(2.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
             }
         }
     }
@@ -357,7 +357,7 @@ fn perform(app: &mut EffectcraftApp, ctx: &egui::Context, acts: Vec<Act>) {
                     app.ui.status = o.lines().last().unwrap_or_default().to_string();
                 }
             }
-            Err(e) => app.ui.status = e,
+            Err(e) => app.failed(e),
         }
     }
 }

@@ -25,6 +25,7 @@ pub mod panels;
 pub mod prefs_live;
 pub mod state;
 pub mod theme;
+mod wall_ui;
 pub mod widgets;
 
 use std::sync::Arc;
@@ -228,6 +229,7 @@ pub struct EffectcraftApp {
     /// When the project last changed, and its revision then (see [`Self::editing`]).
     last_edit: (f64, u64),
     pub(crate) toast: Option<(String, f64)>,
+    pub(crate) wall: wall_ui::WallState,
     /// Texture of the last CPU frame shown in the viewer and the key it came from.
     pub(crate) viewer_tex: Option<(egui::TextureHandle, FrameKey)>,
     /// The frames the other (passive) Composition viewers show, by viewer id.
@@ -310,6 +312,7 @@ impl EffectcraftApp {
             last_activity: (0.0, 0),
             last_edit: (0.0, 0),
             toast: None,
+            wall: Default::default(),
             viewer_tex: None,
             passive_tex: std::collections::HashMap::new(),
             viewer_native: None,
@@ -340,6 +343,12 @@ impl EffectcraftApp {
             template_list: None,
         }
         .with_ui_commands()
+    }
+
+    /// Say that something went wrong. The note waits to be read.
+    pub(crate) fn failed(&mut self, message: impl Into<String>) {
+        self.ui.status = message.into();
+        self.wall.failed = Some(self.ui.status.clone());
     }
 
     /// Offer the frontend's commands (tools, timeline navigation…) for keyboard shortcuts.
@@ -391,12 +400,7 @@ impl EffectcraftApp {
     }
 
     pub fn set_theme(&mut self, ctx: &egui::Context, k: theme::ThemeKind) {
-        let name = match k {
-            theme::ThemeKind::Dark => "dark",
-            theme::ThemeKind::Darker => "darker",
-            theme::ThemeKind::Light => "light",
-        };
-        let _ = self.set_pref("appearance.theme", json!(name));
+        let _ = self.set_pref("appearance.theme", json!(k.id()));
         self.apply_prefs(ctx);
     }
 
@@ -1370,13 +1374,14 @@ impl EffectcraftApp {
                     panels::viewers::on_open_comp(self, c);
                     self.ui.timeline.pps = None;
                 }
+                effectcraft_engine::Event::Toast { message, error: true } => self.failed(message),
                 effectcraft_engine::Event::Toast { message, .. } => self.toast = Some((message, ctx.input(|i| i.time))),
                 effectcraft_engine::Event::OpenUrl(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
                 // Frames are keyed by content: an edit keeps those of comps it doesn't touch.
                 effectcraft_engine::Event::ProjectChanged { .. } => {}
                 effectcraft_engine::Event::Frontend { command, params } => {
                     if let Err(e) = crate::menus::frontend(self, ctx, &command, params) {
-                        self.ui.status = e;
+                        self.failed(e);
                     }
                 }
                 effectcraft_engine::Event::PurgeCaches => self.frames.clear(),
@@ -1435,11 +1440,12 @@ impl EffectcraftApp {
         if let Some(rx) = self.command_inbox.take() {
             while let Ok(id) = rx.try_recv() {
                 if let Err(e) = menus::invoke(self, &ctx, &id, json!({})) {
-                    self.ui.status = e;
+                    self.failed(e);
                 }
             }
             self.command_inbox = Some(rx);
         }
+        wall_ui::follow_tab(self, &ctx);
         menus::handle_shortcuts(self, &ctx);
         if !ctx.input(|i| i.pointer.primary_down()) {
             self.ui.viewer.property_interacting = false;
@@ -1448,6 +1454,9 @@ impl EffectcraftApp {
         let full = ui.max_rect();
         if self.dialog.is_some() {
             ui.disable();
+        }
+        if wall_ui::show_step_back(self, ui, full) {
+            return;
         }
         ui.painter().rect_filled(full, 0.0, t.app_bg);
         let mut top = full.min.y;
@@ -1470,41 +1479,7 @@ impl EffectcraftApp {
         panels::scriptui_view::show_windows(self, &ctx);
         panels::learn::coach(self, &ctx);
         let lift = panels::media_panels::import_card(self, ui, full);
-        self.draw_toast(ui, full, lift);
-    }
-
-    /// The status message or the latest toast, bottom left (`lift` points higher while the
-    /// Importing card is there).
-    fn draw_toast(&mut self, ui: &mut egui::Ui, full: egui::Rect, lift: f32) {
-        let now = ui.input(|i| i.time);
-        let msg = if !self.ui.status.is_empty() {
-            Some(self.ui.status.clone())
-        } else {
-            self.toast.as_ref().filter(|(_, at)| now - at < 4.0).map(|(m, _)| m.clone())
-        };
-        if let Some(m) = msg {
-            let t = &self.tokens;
-            let galley = ui.painter().layout_no_wrap(m.clone(), Tokens::ui(12.0), t.text);
-            let r = egui::Rect::from_min_size(egui::pos2(full.min.x + 16.0, full.max.y - 44.0 - lift), galley.size() + egui::vec2(24.0, 14.0));
-            ui.painter().rect_filled(r, 6.0, t.panel_bg);
-            ui.painter().rect_stroke(r, 6.0, egui::Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
-            ui.painter().galley(r.min + egui::vec2(12.0, 7.0), galley, t.text);
-            self.auto.add("toast", r, &m);
-            let resp = ui.interact(r, egui::Id::new("toast"), egui::Sense::click());
-            if resp.clicked() {
-                self.ui.status.clear();
-                self.toast = None;
-            }
-            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
-            if !self.ui.status.is_empty() {
-                let since: f64 = ui.data(|d| d.get_temp(egui::Id::new("status-since")).unwrap_or(now));
-                ui.data_mut(|d| d.insert_temp(egui::Id::new("status-since"), since));
-                if now - since > 5.0 {
-                    self.ui.status.clear();
-                    ui.data_mut(|d| d.remove::<f64>(egui::Id::new("status-since")));
-                }
-            }
-        }
+        wall_ui::show_note(self, &ctx, full, lift);
     }
 }
 
@@ -1513,7 +1488,7 @@ impl EffectcraftApp {
     fn tick_autosave(&mut self, ctx: &egui::Context) {
         let now = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
         if let Some(Err(e)) = self.session.autosave_tick(now) {
-            self.ui.status = e.to_string();
+            self.failed(e.to_string());
         }
         if self.session.prefs.auto_save.enabled {
             ctx.request_repaint_after(std::time::Duration::from_secs(30));
@@ -1530,7 +1505,7 @@ impl EffectcraftApp {
                             self.ui.status = format!("Watch Folder: rendered {n} project(s)");
                         }
                     }
-                    Err(e) => self.ui.status = e.to_string(),
+                    Err(e) => self.failed(e.to_string()),
                 }
             }
             ctx.request_repaint_after(std::time::Duration::from_secs(10));

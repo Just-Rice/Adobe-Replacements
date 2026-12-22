@@ -1,6 +1,8 @@
 //! Original Brazilian Portuguese interface translations, written from the English source
 //! using ordinary Brazilian Portuguese computing vocabulary.
 pub(super) const TABLE: &[(&str, &str)] = &[
+    ("Gallery Wall", "Galeria"),
+    ("Gallery Wall (Dim)", "Galeria (luz baixa)"),
     ("File", "Arquivo"),
     ("Edit", "Editar"),
     ("Layout", "Layout"),

@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 /// Current settings layout version.
-pub const PREFS_VERSION: u32 = 2;
+pub const PREFS_VERSION: u32 = 3;
 /// Settings file name in the config store.
 pub const PREFS_FILE: &str = "prefs.json";
 
@@ -136,8 +136,9 @@ page!(Previews {
 });
 
 page!(Appearance {
-    /// `dark`, `darker` or `light`.
-    theme: String = "dark".into(),
+    /// `wallDim` (the Gallery wall every ArtCraft app shares, lights down), `wall`, `dark`, `darker` or
+    /// `light`.
+    theme: String = "wallDim".into(),
     /// User interface brightness, -1 (darker) … 1 (lighter).
     brightness: f64 = 0.0,
     use_label_color_for_handles: bool = true,
@@ -375,6 +376,7 @@ impl Default for Prefs {
 ///
 /// - version 0/1 (early builds) kept a flat object: `undoLevels`, `autoSaveEnabled`,
 ///   `autoSaveMinutes`, `autoSaveVersions`, `labelNames` (array) and `theme` at the top level.
+/// - version 2 had `dark` as its default theme; it moves to the new default once.
 pub fn migrate(mut v: Value) -> Value {
     let Some(obj) = v.as_object_mut() else { return json!({}) };
     let version = obj.get("version").and_then(Value::as_u64).unwrap_or(0);
@@ -401,6 +403,12 @@ pub fn migrate(mut v: Value) -> Value {
             }
             obj.insert("labels".into(), serde_json::to_value(labels).unwrap_or_default());
         }
+    }
+    if version < 3
+        && let Some(theme) = obj.get_mut("appearance").and_then(|a| a.get_mut("theme"))
+        && theme == "dark"
+    {
+        *theme = json!(Appearance::default().theme);
     }
     obj.insert("version".into(), json!(PREFS_VERSION));
     v
@@ -1007,7 +1015,7 @@ pub fn pages() -> Vec<Page> {
             id: "appearance",
             title: "Appearance",
             items: vec![
-                s("appearance.theme", "Theme", Kind::Choice(&[("Dark", "dark"), ("Darker", "darker"), ("Light", "light")]), true),
+                s("appearance.theme", "Theme", Kind::Choice(&[("Gallery Wall (Dim)", "wallDim"), ("Gallery Wall", "wall"), ("Dark", "dark"), ("Darker", "darker"), ("Light", "light")]), true),
                 s("appearance.brightness", "Brightness", Kind::Slider(-1.0, 1.0), true),
                 Section("Labels and Colors"),
                 s("appearance.useLabelColorForHandles", "Use Label Color for Layer Handles and Paths", B, true),

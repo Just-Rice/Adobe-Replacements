@@ -148,7 +148,7 @@ fn triangle_at(hits: &[Hit], hp: Pos2) -> Option<[u32; 3]> {
 
 fn run(app: &mut EffectcraftApp, ctx: &egui::Context, cmd: &str, p: serde_json::Value) {
     if let Err(e) = crate::menus::invoke(app, ctx, cmd, p) {
-        app.ui.status = e;
+        app.failed(e);
     }
 }
 

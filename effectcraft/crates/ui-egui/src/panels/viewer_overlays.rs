@@ -510,7 +510,7 @@ pub(crate) fn begin_feather(app: &mut EffectcraftApp, ectx: &EvalCtx, paths: &[P
     match r {
         Ok(v) => Some(Drag::Feather { layer, mask: uid, index: v["index"].as_u64()? as usize, inv }),
         Err(e) => {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
             None
         }
     }
@@ -540,7 +540,7 @@ pub(crate) fn update(
             let v = json!([p.x, p.y, start[2]]);
             let r = app.session.execute("keys.set", json!({"layer": layer.0, "prop": prop, "time": time.seconds(), "value": v, "merge": merge}));
             if let Err(e) = r {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             None
         }
@@ -589,7 +589,7 @@ pub(crate) fn update(
             let _ = (pos, zoom);
             let q = json!({"layer": layer.0, "mask": mask, "index": index, "toward": [p.x, p.y], "merge": merge});
             if let Err(e) = app.session.execute("mask.featherPoint.set", q) {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             None
         }

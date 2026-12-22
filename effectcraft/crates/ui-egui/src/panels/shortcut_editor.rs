@@ -343,7 +343,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
                 p.rect_filled(r, 4.0, PANEL_COLOR);
             }
             let sel = st.key.as_deref() == Some(name) && !name.is_empty();
-            p.rect_stroke(r, 4.0, Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { Color32::WHITE } else { t.field_border }), StrokeKind::Inside);
+            p.rect_stroke(r, t.round(4.0), Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { Color32::WHITE } else { t.field_border }), StrokeKind::Inside);
             p.text(
                 r.left_top() + vec2(5.0, 4.0),
                 Align2::LEFT_TOP,
@@ -393,7 +393,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         // Key details: everything bound to the selected key.
         let info_x = side_x + unit * 3.5;
         let info = Rect::from_min_max(pos2(info_x, area.min.y + 2.0), pos2(area.max.x - 2.0, area.max.y - 2.0));
-        p.rect_filled(info, 4.0, t.row);
+        p.rect_filled(info, t.round(4.0), t.row);
         let p = ui.painter_at(info.shrink(2.0));
         if let Some(k) = &st.key {
             p.text(info.left_top() + vec2(8.0, 6.0), Align2::LEFT_TOP, format!("Key: {k}"), Tokens::semibold(12.0), t.tab_text_active);
@@ -550,7 +550,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         });
         ui.add_space(6.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let r = ui.add(egui::Button::new(RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+            let r = ui.add(egui::Button::new(RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
             app.auto.add("shortcuts.close", r.rect, "OK");
             close |= r.clicked();
         });
@@ -558,7 +558,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     app.dialog_state.shortcuts = st;
     for (cmd, params) in run {
         if let Err(e) = app.session.execute(&cmd, params) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     if close {

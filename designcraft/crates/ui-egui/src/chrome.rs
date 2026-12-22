@@ -22,7 +22,9 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
             let mut menus_end = full.min.x;
             let mut tools_start = full.max.x;
             ui.horizontal_centered(|ui| {
-                if icons::button(ui, "home", 24.0, app.wall.home || app.session.active().is_none(), crate::i18n::tr(&app.ui.language, "Home")).clicked() {
+                if icons::button(ui, "home", 24.0, app.wall.home || app.session.active().is_none(), crate::i18n::tr(&app.ui.language, "Home"))
+                    .clicked()
+                {
                     app.wall.home = !app.wall.home && app.session.active().is_some();
                 }
                 ui.add_space(6.0);
@@ -549,11 +551,7 @@ pub fn status_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
                 // Preflight: overset text is an error.
                 let errors = panels::preflight_errors(app);
                 let (r, _) = ui.allocate_exact_size(vec2(9.0, 9.0), Sense::hover());
-                ui.painter().circle_filled(
-                    r.center(),
-                    4.0,
-                    if errors == 0 { t.palette().done } else { t.palette().mark },
-                );
+                ui.painter().circle_filled(r.center(), 4.0, if errors == 0 { t.palette().done } else { t.palette().mark });
                 crate::rtl::label(
                     ui,
                     egui::RichText::new(if errors == 0 {

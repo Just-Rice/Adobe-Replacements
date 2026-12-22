@@ -46,13 +46,21 @@ pub fn show(ui: &mut egui::Ui, rect: Rect, p: &Palette, start: &Start<'_>) -> (O
     let fixed = 190.0;
     let room = ((rect.height() - fixed - 2.0 * space::XL) / ROW).max(0.0) as usize;
     let recent = &start.recent[..start.recent.len().min(room)];
-    let list = if recent.is_empty() { 0.0 } else { recent.len() as f32 * ROW + space::L };
+    let list = if recent.is_empty() {
+        0.0
+    } else {
+        recent.len() as f32 * ROW + space::L
+    };
     let column = Align2::CENTER_CENTER.anchor_size(rect.center(), vec2(width, fixed + list));
     let mut picked = None;
     let mut y = column.top();
     let text = |ui: &egui::Ui, y: f32, s: &str, pt: f32, c| {
         let mut job = LayoutJob::simple(s.to_owned(), FontId::proportional(pt), c, width);
-        job.wrap = TextWrapping { max_width: width, max_rows: 2, ..Default::default() };
+        job.wrap = TextWrapping {
+            max_width: width,
+            max_rows: 2,
+            ..Default::default()
+        };
         let g = ui.painter().layout_job(job);
         let h = g.size().y;
         ui.painter().galley(pos2(column.left(), y), g, c);
@@ -102,24 +110,38 @@ pub fn show(ui: &mut egui::Ui, rect: Rect, p: &Palette, start: &Start<'_>) -> (O
 /// The one ink button on a screen.
 pub fn main_button(ui: &mut egui::Ui, p: &Palette, label: &str, keys: &str) -> egui::Response {
     let (fill, ink) = p.primary();
-    let text = ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(size::BODY), ink);
-    let keys = (!keys.is_empty())
-        .then(|| ui.painter().layout_no_wrap(keys.to_owned(), FontId::proportional(size::LABEL), ink.gamma_multiply(0.72)));
+    let text = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), FontId::proportional(size::BODY), ink);
+    let keys = (!keys.is_empty()).then(|| {
+        ui.painter().layout_no_wrap(
+            keys.to_owned(),
+            FontId::proportional(size::LABEL),
+            ink.gamma_multiply(0.72),
+        )
+    });
     let extra = keys.as_ref().map_or(0.0, |k| k.size().x + space::M);
     let (r, resp) = ui.allocate_exact_size(vec2(text.size().x + extra + 2.0 * space::L, 36.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
     let down = resp.is_pointer_button_down_on();
-    let fill = if down || resp.hovered() { fill.gamma_multiply(if down { 0.78 } else { 0.88 }) } else { fill };
+    let fill = if down || resp.hovered() {
+        fill.gamma_multiply(if down { 0.78 } else { 0.88 })
+    } else {
+        fill
+    };
     ui.painter().rect_filled(r, 0.0, fill);
     if resp.has_focus() {
         let line = egui::Stroke::new(1.5, p.ink);
-        ui.painter().rect_stroke(r.expand(2.0), 0.0, line, egui::StrokeKind::Outside);
+        ui.painter()
+            .rect_stroke(r.expand(2.0), 0.0, line, egui::StrokeKind::Outside);
     }
     let x = r.left() + space::L;
     let w = text.size().x;
-    ui.painter().galley(pos2(x, r.center().y - text.size().y / 2.0), text, ink);
+    ui.painter()
+        .galley(pos2(x, r.center().y - text.size().y / 2.0), text, ink);
     if let Some(k) = keys {
-        ui.painter().galley(pos2(x + w + space::M, r.center().y - k.size().y / 2.0), k, ink);
+        ui.painter()
+            .galley(pos2(x + w + space::M, r.center().y - k.size().y / 2.0), k, ink);
     }
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
@@ -130,7 +152,8 @@ fn row_of(ui: &mut egui::Ui, row: Rect, p: &Palette, name: &str, folder: &str) -
     if resp.hovered() || resp.has_focus() {
         ui.painter().rect_filled(row.expand2(vec2(space::S, 0.0)), 0.0, p.hover);
     }
-    ui.painter().hline(row.x_range(), row.bottom(), egui::Stroke::new(1.0, p.hairline));
+    ui.painter()
+        .hline(row.x_range(), row.bottom(), egui::Stroke::new(1.0, p.hairline));
     let line = |ui: &egui::Ui, s: &str, pt, c, w: f32| {
         let mut job = LayoutJob::simple_singleline(s.to_owned(), FontId::proportional(pt), c);
         job.wrap = TextWrapping::truncate_at_width(w.max(1.0));
@@ -138,10 +161,15 @@ fn row_of(ui: &mut egui::Ui, row: Rect, p: &Palette, name: &str, folder: &str) -
     };
     let n = line(ui, name, size::HEADING, p.ink, row.width() * 0.62);
     let left = row.width() - n.size().x - space::XL;
-    ui.painter().galley(pos2(row.left(), row.center().y - n.size().y / 2.0), n, p.ink);
+    ui.painter()
+        .galley(pos2(row.left(), row.center().y - n.size().y / 2.0), n, p.ink);
     if left > 40.0 && !folder.is_empty() {
         let f = line(ui, folder, size::LABEL, p.label, left);
-        ui.painter().galley(pos2(row.right() - f.size().x, row.center().y - f.size().y / 2.0), f, p.label);
+        ui.painter().galley(
+            pos2(row.right() - f.size().x, row.center().y - f.size().y / 2.0),
+            f,
+            p.label,
+        );
     }
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
@@ -172,7 +200,14 @@ mod tests {
                 });
             }
             let mut out = ctx.run_ui(input, |ui| {
-                let start = Start { lang: "en", app: "App", recent, new_keys: "Ctrl+N", open_keys: "", drop_hint: None };
+                let start = Start {
+                    lang: "en",
+                    app: "App",
+                    recent,
+                    new_keys: "Ctrl+N",
+                    open_keys: "",
+                    drop_hint: None,
+                };
                 let rect = ui.max_rect();
                 let (p, col) = show(ui, rect, &Wall::Bright.palette(), &start);
                 target = at(col);
@@ -185,7 +220,10 @@ mod tests {
 
     #[test]
     fn a_recent_file_opens_from_its_row_and_new_from_the_button() {
-        let files = [("a.psd".to_owned(), "/x".to_owned()), ("b.psd".to_owned(), String::new())];
+        let files = [
+            ("a.psd".to_owned(), "/x".to_owned()),
+            ("b.psd".to_owned(), String::new()),
+        ];
         let new = |col: Rect| pos2(col.left() + 30.0, col.bottom() - 14.0 - space::L - 18.0);
         assert_eq!(pick(&files, vec2(1200.0, 800.0), new), Some(Picked::New));
         assert_eq!(pick(&[], vec2(1200.0, 800.0), new), Some(Picked::New));

@@ -37,13 +37,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 if resp.hovered() {
                     ui.painter().rect_filled(rect, t.round(8), t.hover);
                 }
-                icons::paint(
-                    ui,
-                    Rect::from_min_size(rect.min + vec2(10.0, 11.0), vec2(24.0, 24.0)),
-                    "file-text",
-                    22.0,
-                    t.hue([0xE0, 0x3E, 0x3E]),
-                );
+                icons::paint(ui, Rect::from_min_size(rect.min + vec2(10.0, 11.0), vec2(24.0, 24.0)), "file-text", 22.0, t.hue([0xE0, 0x3E, 0x3E]));
                 ui.painter().text(rect.min + vec2(46.0, 15.0), Align2::LEFT_CENTER, crate::bidi::visual(&r.name), theme::medium(13.5), t.text);
                 ui.painter().text(rect.min + vec2(46.0, 32.0), Align2::LEFT_CENTER, crate::bidi::visual(&r.path), theme::regular(11.0), t.text_faint);
                 ui.painter().text(

@@ -124,7 +124,11 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
                                                             t.icon,
                                                         );
                                                         if tl.id == current {
-                                                            ui.painter().circle_filled(r.min + vec2(-2.0, 12.0), 2.0, if t.wall.is_some() { t.mark } else { t.accent });
+                                                            ui.painter().circle_filled(
+                                                                r.min + vec2(-2.0, 12.0),
+                                                                2.0,
+                                                                if t.wall.is_some() { t.mark } else { t.accent },
+                                                            );
                                                         }
                                                         ui.painter().text(
                                                             r.min + vec2(28.0, 12.0),

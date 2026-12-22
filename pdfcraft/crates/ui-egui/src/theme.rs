@@ -200,7 +200,15 @@ impl Tokens {
             return wall.palette();
         }
         let wall = if self.dark() { Wall::Dim } else { Wall::Bright };
-        Palette { ground: self.panel, hang: self.pasteboard, paper: self.card, ink: self.text, label: self.text_muted, edge: self.border, ..wall.palette() }
+        Palette {
+            ground: self.panel,
+            hang: self.pasteboard,
+            paper: self.card,
+            ink: self.text,
+            label: self.text_muted,
+            edge: self.border,
+            ..wall.palette()
+        }
     }
 
     /// A filled button under the pointer.

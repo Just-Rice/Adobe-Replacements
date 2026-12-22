@@ -119,8 +119,10 @@ pub fn icon_toggle(ui: &mut Ui, rect: Rect, icon: Icon, on: bool, t: &Tokens, id
 pub fn search_field(ui: &mut Ui, text: &mut String, hint: &str, width: f32, t: &Tokens) -> Response {
     let h = 22.0;
     let (rect, _) = ui.allocate_exact_size(vec2(width, h), Sense::hover());
-    ui.painter().rect_filled(rect, h / 2.0, t.field_bg);
-    ui.painter().rect_stroke(rect, h / 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    // The wall is made of straight lines; the older themes keep their pill.
+    let round = if t.kind.wall().is_some() { 0.0 } else { h / 2.0 };
+    ui.painter().rect_filled(rect, round, t.field_bg);
+    ui.painter().rect_stroke(rect, round, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.min.x + 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::Search, t.text_dim);
     let inner = Rect::from_min_max(pos2(rect.min.x + 22.0, rect.min.y + 2.0), pos2(rect.max.x - 8.0, rect.max.y - 2.0));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner));
@@ -137,8 +139,17 @@ pub fn dropdown_text(ui: &mut Ui, rect: Rect, text: &str, t: &Tokens, id: egui::
     ui.painter().rect_filled(rect, 0.0, t.field_bg);
     ui.painter().rect_stroke(
         rect,
-        4.0,
-        Stroke::new(1.0, if resp.hovered() { Color32::from_rgb(0x4b, 0x4b, 0x4b) } else { t.field_border }),
+        t.radius_sm,
+        Stroke::new(
+            1.0,
+            if !resp.hovered() {
+                t.field_border
+            } else if t.kind.wall().is_some() {
+                t.text_dim
+            } else {
+                Color32::from_rgb(0x4b, 0x4b, 0x4b)
+            },
+        ),
         StrokeKind::Inside,
     );
     ui.painter().text(pos2(rect.min.x + 9.0, rect.center().y), Align2::LEFT_CENTER, text, Tokens::ui(12.0), t.text);

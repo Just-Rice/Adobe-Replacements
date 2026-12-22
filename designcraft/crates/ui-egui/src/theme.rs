@@ -345,7 +345,15 @@ impl Tokens {
             return wall.palette();
         }
         let wall = if self.dark { Wall::Dim } else { Wall::Bright };
-        Palette { ground: self.panel, hang: self.pasteboard, paper: self.panel, ink: self.text, label: self.text_dim, edge: self.border, ..wall.palette() }
+        Palette {
+            ground: self.panel,
+            hang: self.pasteboard,
+            paper: self.panel,
+            ink: self.text,
+            label: self.text_dim,
+            edge: self.border,
+            ..wall.palette()
+        }
     }
 }
 

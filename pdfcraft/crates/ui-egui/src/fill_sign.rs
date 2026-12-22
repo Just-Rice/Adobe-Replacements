@@ -290,12 +290,7 @@ pub(crate) fn signature_entries(ui: &mut egui::Ui, app: &mut crate::PdfCraftApp,
             response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, use_label.clone()));
             let painter = ui.painter_at(rect);
             painter.rect_filled(rect, t.round(4), Color32::WHITE);
-            painter.rect_stroke(
-                rect,
-                t.round(4),
-                Stroke::new(1.0, if response.hovered() { t.accent } else { t.border }),
-                egui::StrokeKind::Inside,
-            );
+            painter.rect_stroke(rect, t.round(4), Stroke::new(1.0, if response.hovered() { t.accent } else { t.border }), egui::StrokeKind::Inside);
             let preview_rect = rect.shrink(8.0);
             match saved {
                 SavedSig::Typed(text) => {

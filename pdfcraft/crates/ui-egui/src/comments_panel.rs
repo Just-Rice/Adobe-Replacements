@@ -254,11 +254,9 @@ fn card(
     let fill = if selected { t.hover.gamma_multiply(0.7) } else { Color32::TRANSPARENT };
     let mut open_menu = false;
     let mut more_rect = None;
-    let frame = egui::Frame::NONE
-        .fill(fill)
-        .corner_radius(t.round(6))
-        .inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 10 })
-        .show(ui, |ui| {
+    let frame = egui::Frame::NONE.fill(fill).corner_radius(t.round(6)).inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 10 }).show(
+        ui,
+        |ui| {
             ui.set_width(ui.available_width());
             let mut buttons_left = f32::INFINITY;
             let head = ui.horizontal(|ui| {
@@ -373,7 +371,8 @@ fn card(
             let mut r = head.response.rect;
             r.max.x = r.max.x.min(buttons_left - 2.0);
             r
-        });
+        },
+    );
     let rect = frame.response.rect;
     if selected {
         let bar = egui::Rect::from_min_size(rect.min, vec2(4.0, rect.height()));

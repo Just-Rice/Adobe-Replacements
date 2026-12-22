@@ -71,13 +71,23 @@ impl Slip {
     /// Something finished; offers Undo.
     pub fn did(lang: &str, text: String, revision: u64) -> Slip {
         let undo = (UNDO.to_owned(), say(lang, Say::Undo).to_owned());
-        Slip { tone: Tone::Did, text, actions: vec![undo], revision }
+        Slip {
+            tone: Tone::Did,
+            text,
+            actions: vec![undo],
+            revision,
+        }
     }
 
     /// `step` was undone; offers Redo.
     pub fn undid(lang: &str, step: &str, revision: u64) -> Slip {
         let redo = (REDO.to_owned(), say(lang, Say::Redo).to_owned());
-        Slip { tone: Tone::Did, text: say_with(lang, Say::Undid, "step", step), actions: vec![redo], revision }
+        Slip {
+            tone: Tone::Did,
+            text: say_with(lang, Say::Undid, "step", step),
+            actions: vec![redo],
+            revision,
+        }
     }
 
     /// `step` was put back; offers Undo.
@@ -87,18 +97,38 @@ impl Slip {
 
     /// Something to know, with nothing to do about it.
     pub fn plain(text: String, revision: u64) -> Slip {
-        Slip { tone: Tone::Did, text, actions: Vec::new(), revision }
+        Slip {
+            tone: Tone::Did,
+            text,
+            actions: Vec::new(),
+            revision,
+        }
     }
 
     /// Something went wrong. `raw` is tidied into a [`sentence`].
     pub fn failed(raw: &str, revision: u64) -> Slip {
-        Slip { tone: Tone::Failed, text: sentence(raw), actions: Vec::new(), revision }
+        Slip {
+            tone: Tone::Failed,
+            text: sentence(raw),
+            actions: Vec::new(),
+            revision,
+        }
     }
 
     /// Draw it with [`show`].
     pub fn show(&self, ctx: &egui::Context, p: &Palette, area: Rect, lift: f32) -> Shown {
         let actions: Vec<Action<'_>> = self.actions.iter().map(|(id, label)| Action { id, label }).collect();
-        show(ctx, p, area, &Note { tone: self.tone, text: &self.text, actions: &actions, lift })
+        show(
+            ctx,
+            p,
+            area,
+            &Note {
+                tone: self.tone,
+                text: &self.text,
+                actions: &actions,
+                lift,
+            },
+        )
     }
 }
 

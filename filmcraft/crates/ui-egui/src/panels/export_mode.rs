@@ -1250,8 +1250,7 @@ pub fn quick_export(app: &mut FilmcraftApp, ctx: &egui::Context, anchor: egui::P
             ui.add_space(4.0);
             ui.label(egui::RichText::new(format!("Estimated file size: {}", est.as_deref().unwrap_or("–"))).color(t.text_dim).size(11.5));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let r = ui
-                    .add(egui::Button::new(egui::RichText::new("Export").color(t.on_accent)).fill(t.accent).corner_radius(0).min_size(vec2(90.0, 26.0)));
+                let r = ui.add(egui::Button::new(egui::RichText::new("Export").color(t.on_accent)).fill(t.accent).corner_radius(0).min_size(vec2(90.0, 26.0)));
                 reg.add("quickExport.go", r.rect, "Export");
                 go = r.clicked();
             });

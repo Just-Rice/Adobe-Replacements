@@ -94,9 +94,9 @@ mod recovery;
 mod system_fonts;
 pub mod theme;
 pub mod updates;
+mod wall_ui;
 mod wheel_pager;
 mod widgets;
-mod wall_ui;
 
 use pdfcraft_engine::{DocId, Session};
 

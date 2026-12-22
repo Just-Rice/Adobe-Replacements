@@ -1801,12 +1801,10 @@ fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
         open_keys: &open_keys,
         drop_hint: None,
     };
-    let (picked, _) = start::show(ui, rect, &t.palette(), &first);
-    // The project's links, out of the way at the foot of the wall.
-    if rect.height() > 480.0 {
-        let foot = egui::Rect::from_min_max(pos2(rect.left() + 24.0, rect.bottom() - 56.0), rect.max - vec2(24.0, 8.0));
-        ui.scope_builder(egui::UiBuilder::new().max_rect(foot), |ui| crate::community::links(app, ui));
-    }
+    let (picked, column) = start::show(ui, rect, &t.palette(), &first);
+    // The project's links, in small print under the column.
+    let foot = egui::Rect::from_min_max(pos2(column.left(), column.bottom() + 24.0), pos2(column.right(), rect.bottom()));
+    ui.scope_builder(egui::UiBuilder::new().max_rect(foot), |ui| crate::community::small_print(app, ui));
     match picked {
         Some(Picked::New) => {
             app.run("file.newDialog", json!({})).ok();

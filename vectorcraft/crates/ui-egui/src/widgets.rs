@@ -37,12 +37,7 @@ pub fn flat_button(ui: &mut Ui, text: &str, width: f32) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 24.0), Sense::click());
     let rect = rect.shrink2(vec2(0.0, 0.5));
     flat_fill(ui, rect, &resp);
-    ui.painter().rect_stroke(
-        rect,
-        t.round(2),
-        Stroke::new(1.0, if resp.hovered() { t.text } else { t.button_border }),
-        StrokeKind::Inside,
-    );
+    ui.painter().rect_stroke(rect, t.round(2), Stroke::new(1.0, if resp.hovered() { t.text } else { t.button_border }), StrokeKind::Inside);
     ui.painter().with_clip_rect(rect).text(rect.center(), egui::Align2::CENTER_CENTER, tl!(text), egui::FontId::proportional(12.5), t.text_strong);
     resp
 }
@@ -1659,11 +1654,7 @@ pub fn tab_bar(ui: &mut Ui, tabs: &[&str], current: usize) -> Option<usize> {
             let color = if sel || resp.hovered() { t.text_strong } else { t.text_dim };
             ui.painter().galley(pos2(rect.left(), rect.center().y - galley.size().y / 2.0 - 2.0), galley, color);
             if sel {
-                ui.painter().rect_filled(
-                    Rect::from_min_max(pos2(rect.left(), rect.bottom() - 2.0), rect.right_bottom()),
-                    t.round(1),
-                    t.accent,
-                );
+                ui.painter().rect_filled(Rect::from_min_max(pos2(rect.left(), rect.bottom() - 2.0), rect.right_bottom()), t.round(1), t.accent);
             }
             if resp.clicked() {
                 clicked = Some(i);

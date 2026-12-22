@@ -82,7 +82,8 @@ pub(crate) fn show_note(app: &mut PdfCraftApp, ctx: &egui::Context) {
 /// Follow the Tab key, before the shortcuts. Tab still moves between the fields of a form.
 pub(crate) fn follow_tab(app: &mut PdfCraftApp, ctx: &egui::Context) {
     let page = app.active.and_then(|i| app.views.get(i)).is_some_and(|v| v.forms.focus.is_none() && !v.organize);
-    let busy = ctx.egui_wants_keyboard_input() || app.dialog.is_some() || app.close_request.is_some() || app.palette_open || egui::Popup::is_any_open(ctx);
+    let busy =
+        ctx.egui_wants_keyboard_input() || app.dialog.is_some() || app.close_request.is_some() || app.palette_open || egui::Popup::is_any_open(ctx);
     app.wall.step = step_back::follow(ctx, page && !busy);
 }
 

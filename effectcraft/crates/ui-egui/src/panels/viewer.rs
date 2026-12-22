@@ -569,9 +569,9 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let active = oc == cid;
         p.rect_filled(
             r,
-            9.0,
+            t.round(9.0),
             if active {
-                Color32::from_rgb(0x34, 0x3c, 0x4e)
+                if t.kind.wall().is_some() { t.row_selected } else { Color32::from_rgb(0x34, 0x3c, 0x4e) }
             } else if resp.hovered() {
                 t.hover
             } else {

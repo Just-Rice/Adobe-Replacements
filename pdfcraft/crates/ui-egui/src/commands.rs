@@ -7,11 +7,7 @@
 use pdfcraft_engine::Edit;
 use pdfcraft_engine::commands::{self, COMMANDS, CommandSpec};
 
-use crate::{
-    Dialog, Mode, PdfCraftApp, PropsTab, RightPanel, SaveTarget,
-    theme::ThemePreference,
-    widgets,
-};
+use crate::{Dialog, Mode, PdfCraftApp, PropsTab, RightPanel, SaveTarget, theme::ThemePreference, widgets};
 
 impl PdfCraftApp {
     /// Whether a registered command can run now. The engine judges the document (security,

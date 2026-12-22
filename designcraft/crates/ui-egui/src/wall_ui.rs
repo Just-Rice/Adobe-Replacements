@@ -1,13 +1,13 @@
 //! DesignCraft's side of the shared Gallery wall pieces (`gallery-wall`, `DESIGN.md`): the note that
 //! says what just happened and how to take it back, and Step back (hold Tab to see only the pages).
 
+use designcraft_geom::{Point, format_measure};
+use designcraft_tools::CanvasLayout;
 use egui::vec2;
 use gallery_wall::note::{self, Slip};
 use gallery_wall::step_back::{self, Plaque, Step};
 use gallery_wall::words::{self, Say};
 use serde_json::json;
-use designcraft_geom::{Point, format_measure};
-use designcraft_tools::CanvasLayout;
 
 use crate::theme::Tokens;
 use crate::{DesignApp, ScreenMode, View};

@@ -86,7 +86,13 @@ fn toolbar_and_view_menu_share_the_same_choices() {
 
 #[test]
 fn saved_preferences_restore_with_legacy_light_dark_settings() {
-    for (value, preference) in [("wall", ThemePreference::Wall), ("wall-dim", ThemePreference::WallDim), ("light", ThemePreference::Light), ("dark", ThemePreference::Dark), ("system", ThemePreference::System)] {
+    for (value, preference) in [
+        ("wall", ThemePreference::Wall),
+        ("wall-dim", ThemePreference::WallDim),
+        ("light", ThemePreference::Light),
+        ("dark", ThemePreference::Dark),
+        ("system", ThemePreference::System),
+    ] {
         let mut app = PdfCraftApp::new();
         app.set_option("theme", value).unwrap();
         let saved = app.persist();

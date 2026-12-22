@@ -322,12 +322,12 @@ mod tests {
         app.ui.status = e.clone();
         app.ui.status_error = true;
         let mut h = Harness::builder().with_size(vec2(900.0, 200.0)).build_ui_state(
-                |ui, app| {
-                    status_bar_pro(app, ui);
-                    crate::wall_ui::show_note(app, ui.ctx());
-                },
-                app,
-            );
+            |ui, app| {
+                status_bar_pro(app, ui);
+                crate::wall_ui::show_note(app, ui.ctx());
+            },
+            app,
+        );
         h.run_steps(2);
         assert!(h.query_by_label("No document").is_some());
         let said = gallery_wall::note::sentence(&e);

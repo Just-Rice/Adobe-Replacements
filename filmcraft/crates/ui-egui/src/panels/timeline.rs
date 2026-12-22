@@ -905,8 +905,11 @@ fn patch_button(ui: &mut egui::Ui, r: Rect, clip: Rect, label: &str, on: bool, s
     let resp = ui.interact(r.intersect(clip), id, Sense::click());
     let p = ui.painter().with_clip_rect(clip);
     if on {
-        p.rect_filled(r, 0.0, Color32::from_rgb(0x26, 0x5b, 0xc1));
-        p.text(r.center(), Align2::CENTER_CENTER, label, Tokens::semibold(10.0), Color32::from_rgb(0xeb, 0xeb, 0xeb));
+        // On the wall a switch that is on is a filled square, not a colour: clips own the colours here.
+        let (fill, ink) =
+            if t.kind.wall().is_some() { (t.row_selected, t.icon_active) } else { (Color32::from_rgb(0x26, 0x5b, 0xc1), Color32::from_rgb(0xeb, 0xeb, 0xeb)) };
+        p.rect_filled(r, 0.0, fill);
+        p.text(r.center(), Align2::CENTER_CENTER, label, Tokens::semibold(10.0), ink);
     } else if show_off {
         if resp.hovered() {
             p.rect_filled(r, 0.0, t.hover);

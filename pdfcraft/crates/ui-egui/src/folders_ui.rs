@@ -284,7 +284,7 @@ impl PdfCraftApp {
 /// The Home view's Folders section (desktop only: the web build has no folders to read).
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn section(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
-    use egui::{Align2, CornerRadius, Rect, Sense, vec2};
+    use egui::{Align2, Rect, Sense, vec2};
 
     use crate::theme::{self, Tokens};
     use crate::{icons, widgets};

@@ -3,7 +3,7 @@
 //! (typewriter text, PdfCraft-drawn stamps, ink), so it can be moved, deleted and undone like
 //! any comment.
 
-use egui::{Color32, CornerRadius, Pos2, Sense, Stroke, pos2, vec2};
+use egui::{Color32, Pos2, Sense, Stroke, pos2, vec2};
 use pdfcraft_engine::{Edit, FillMark, NewAnnotation, Shape, SignatureImage, Style};
 use pdfcraft_render::DocInfo;
 

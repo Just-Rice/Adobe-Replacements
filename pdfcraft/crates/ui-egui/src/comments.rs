@@ -920,7 +920,7 @@ pub(crate) fn paint_page(ui: &egui::Ui, painter: &egui::Painter, cx: &PageCx<'_>
         && cv.selected != Some((cx.page, a.index))
     {
         for r in cx.screen_rects(a) {
-            painter.rect_stroke(r.expand(2.0), t.round(2), Stroke::new(1.0, SELECT_BLUE.gamma_multiply(0.7)), egui::StrokeKind::Outside);
+            painter.rect_stroke(r.expand(2.0), CornerRadius::same(2), Stroke::new(1.0, SELECT_BLUE.gamma_multiply(0.7)), egui::StrokeKind::Outside);
         }
     }
     if let Some((page, index)) = cv.selected

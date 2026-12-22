@@ -183,11 +183,13 @@ pub fn artcraft_mark(ui: &mut egui::Ui, size: f32) -> Response {
 /// Buttons for every community link (`pdfcraft_engine::links`), Discord first and prominent.
 /// Returns the registry command of the one clicked.
 pub fn community_links(ui: &mut egui::Ui) -> Option<&'static str> {
+    // The wall keeps its filled button for the one thing a screen is for.
+    let filled = Tokens::get(ui.ctx()).kind.wall().is_none();
     let mut clicked = None;
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         for (i, l) in pdfcraft_engine::links::LINKS.iter().enumerate() {
-            let resp = if i == 0 { icon_pill(ui, l.icon, tl!("Join our Discord"), true) } else { icon_pill(ui, l.icon, tl!(l.label), false) };
+            let resp = if i == 0 { icon_pill(ui, l.icon, tl!("Join our Discord"), filled) } else { icon_pill(ui, l.icon, tl!(l.label), false) };
             if resp.on_hover_text(l.url).clicked() {
                 clicked = Some(l.command);
             }
@@ -210,8 +212,8 @@ pub fn split_pill(ui: &mut egui::Ui, icon: &str, label: &str, more: &str) -> (Re
     arrow.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), more));
     let radius = t.round(15);
     ui.painter().rect(rect, radius, t.card, Stroke::new(1.2, t.text_muted), egui::StrokeKind::Inside);
-    let left = CornerRadius { nw: 15, sw: 15, ne: 0, se: 0 };
-    let right = CornerRadius { nw: 0, sw: 0, ne: 15, se: 15 };
+    let left = CornerRadius { ne: 0, se: 0, ..radius };
+    let right = CornerRadius { nw: 0, sw: 0, ..radius };
     for (r, resp, corners) in [(main_rect, &main, left), (more_rect, &arrow, right)] {
         if resp.hovered() {
             ui.painter().rect_filled(r.shrink(1.2), corners, t.hover);

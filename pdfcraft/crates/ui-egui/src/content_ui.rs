@@ -299,7 +299,7 @@ pub(crate) fn editor(ctx: &egui::Context, view: &mut DocView, info: &DocInfo, ad
             let buttons = egui::Frame::NONE
                 .fill(tokens.card)
                 .stroke(Stroke::new(1.0, tokens.border))
-                .corner_radius(t.round(6))
+                .corner_radius(crate::theme::Tokens::get(ui.ctx()).round(6))
                 .inner_margin(2)
                 .show(ui, |ui| {
                     ui.spacing_mut().item_spacing = egui::vec2(2.0, 2.0);

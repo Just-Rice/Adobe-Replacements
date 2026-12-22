@@ -1,7 +1,7 @@
 //! PdfCraft's side of the shared Gallery wall pieces (`gallery-wall`, `DESIGN.md`): the note that
 //! says what just happened and how to take it back, and Step back (hold Tab to see only the page).
 
-use egui::{Color32, Rect, vec2};
+use egui::{Color32, vec2};
 use gallery_wall::note::{self, Slip};
 use gallery_wall::step_back::{self, Plaque, Step};
 use gallery_wall::words::{self, Say};
@@ -32,7 +32,8 @@ fn revision(app: &PdfCraftApp) -> u64 {
 /// An edit was made. Say so when it took something away.
 pub(crate) fn after_edit(app: &mut PdfCraftApp, label: &str) {
     // The edit's name in English, as an id: "Delete 3 pages" removes, "Add text" does not.
-    if !note::needs_a_word(label) || app.session.get(app.active_ids().map_or_else(Default::default, |(_, id)| id)).is_none_or(|d| d.can_undo().is_none()) {
+    let undoable = app.active_ids().and_then(|(_, id)| app.session.get(id)).is_some_and(|d| d.can_undo().is_some());
+    if !undoable || !note::needs_a_word(label) {
         return;
     }
     let text = words::did(lang(app), &crate::i18n::action_label(label));
@@ -124,13 +125,14 @@ fn paper(w: f32, h: f32) -> String {
 
 /// Where the page would hang in `area`, for tests.
 #[cfg(test)]
-fn piece(area: Rect, w: f32, h: f32) -> Rect {
+fn piece(area: egui::Rect, w: f32, h: f32) -> egui::Rect {
     step_back::hang(area, vec2(w, h))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use egui::Rect;
 
     #[test]
     fn page_sizes_are_said_plainly() {

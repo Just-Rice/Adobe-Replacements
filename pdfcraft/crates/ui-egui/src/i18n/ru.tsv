@@ -1771,7 +1771,7 @@
 	JavaScript, e.g. getField("total").value	JavaScript, например getField("total").value
 	Font: Helvetica	Шрифт: Helvetica
 	e.g. en-US	например, en-US
-	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Рендеринг: hayro (bootstrap) · UI: egui · Иконки: Lucide (ISC) · Шрифты: Inter, JetBrains Mono, Dancing Script (OFL)
+	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)	Рендеринг: hayro (bootstrap) · UI: egui · Иконки: Lucide (ISC) · Шрифты: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)
 	CheckBox	Флажок
 	Radio	Переключатель
 	PushButton	Кнопка

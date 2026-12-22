@@ -24,7 +24,7 @@ impl ThemeKind {
     }
 
     /// The wall this look is painted from, if it is one.
-    fn wall(self) -> Option<Wall> {
+    pub fn wall(self) -> Option<Wall> {
         match self {
             ThemeKind::Wall => Some(Wall::Bright),
             ThemeKind::WallDim => Some(Wall::Dim),
@@ -206,6 +206,11 @@ impl Tokens {
     /// A filled button under the pointer.
     pub fn accent_hover(&self) -> Color32 {
         if self.kind.wall().is_some() { self.accent.lerp_to_gamma(self.panel, 0.18) } else { self.accent_text }
+    }
+
+    /// A tool's own colour. The wall has one icon colour, so nothing competes with the page.
+    pub fn hue(&self, [r, g, b]: [u8; 3]) -> Color32 {
+        if self.kind.wall().is_some() { self.icon } else { Color32::from_rgb(r, g, b) }
     }
 
     /// Corners: square on the wall, `r` elsewhere.

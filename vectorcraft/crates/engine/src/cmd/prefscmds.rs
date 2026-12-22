@@ -259,7 +259,14 @@ pub const PREF_SPECS: &[PrefSpec] = &[
         "User Interface",
         "",
         "Brightness",
-        choice(&[("dark", "Dark"), ("mediumDark", "Medium Dark"), ("mediumLight", "Medium Light"), ("light", "Light")])
+        choice(&[
+            ("wall", "Gallery Wall"),
+            ("wallDim", "Gallery Wall (Dim)"),
+            ("dark", "Dark"),
+            ("mediumDark", "Medium Dark"),
+            ("mediumLight", "Medium Light"),
+            ("light", "Light")
+        ])
     ),
     p!(
         "canvasColor",

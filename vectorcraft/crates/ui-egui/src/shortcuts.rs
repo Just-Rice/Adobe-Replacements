@@ -508,14 +508,16 @@ mod tests {
             out.textures_delta.clear();
         };
         let press = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+        let release = |key| egui::Event::Key { key, physical_key: None, pressed: false, repeat: false, modifiers: Modifiers::NONE };
         for _ in 0..3 {
             run(&mut app, vec![]);
         }
         assert!(app.ui.dock && app.ui.toolbar);
-        run(&mut app, vec![press(Key::Tab)]);
+        // A tap: held longer, Tab steps back instead.
+        run(&mut app, vec![press(Key::Tab), release(Key::Tab)]);
         run(&mut app, vec![]);
         assert!(!app.ui.dock && !app.ui.toolbar, "Tab hid the panels");
-        run(&mut app, vec![press(Key::Tab)]);
+        run(&mut app, vec![press(Key::Tab), release(Key::Tab)]);
         run(&mut app, vec![]);
         assert!(app.ui.dock && app.ui.toolbar, "a second Tab shows them again");
         run(&mut app, vec![press(Key::P), egui::Event::Text("p".into())]);

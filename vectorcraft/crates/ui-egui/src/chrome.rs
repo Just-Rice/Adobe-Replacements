@@ -55,7 +55,8 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
             let ws = ui.painter().layout_no_wrap(ws_name, egui::FontId::proportional(12.0), t.text);
             let ws_w = (ws.size().x + 36.0).clamp(112.0, 190.0);
             let gap = ui.spacing().item_spacing.x;
-            let with_search = ws_w + 8.0 + gap + 200.0;
+            const SEARCH_W: f32 = 184.0;
+            let with_search = ws_w + 8.0 + gap + SEARCH_W;
             let search_full = room >= with_search;
             let discord = room >= with_search + 10.0 + gap + crate::community::discord_width(ui, false);
             let ws_w = if search_full { ws_w } else { ws_w.min(room - 8.0 - gap - 24.0).max(64.0) };
@@ -71,7 +72,7 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
             ui.add_space(8.0);
             // Search box → command palette.
             let open_palette = if search_full {
-                let (r, resp) = ui.allocate_exact_size(vec2(200.0, 24.0), Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(SEARCH_W, 24.0), Sense::click());
                 ui.painter().rect_filled(r, t.round(12), t.input);
                 ui.painter().rect_stroke(
                     r,

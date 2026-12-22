@@ -168,7 +168,9 @@ fn the_status_bar_shows_progress() {
     gate.open();
     background::wait_all(&mut app);
     let done = status_bar_texts(&mut app);
-    assert!(done.iter().any(|t| t == "Exported /out/p.svg") && !done.iter().any(|t| t.contains('…')), "{done:?}");
+    assert!(!done.iter().any(|t| t.contains('…')), "{done:?}");
+    // What came of it is said in the note over the canvas, once, not in the status bar.
+    assert_eq!(app.ui.status, "Exported /out/p.svg");
 }
 
 #[test]

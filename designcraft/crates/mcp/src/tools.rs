@@ -364,7 +364,7 @@ pub fn tool_definitions() -> Vec<Value> {
             obj(
                 json!({
                     "panel": string("Panel: properties, pages, layers, swatches, paragraphStyles, characterStyles, stroke, character, paragraph, textWrap, links"),
-                    "brightness": {"type": "string", "enum": ["dark", "mediumDark", "mediumLight", "light"]},
+                    "brightness": {"type": "string", "enum": ["wall", "wallDim", "dark", "mediumDark", "mediumLight", "light"]},
                     "rulers": {"type": "boolean"}, "guides": {"type": "boolean"}, "frameEdges": {"type": "boolean"},
                     "baselineGrid": {"type": "boolean"}, "textThreads": {"type": "boolean"},
                     "screenMode": {"type": "string", "enum": ["normal", "preview", "bleed", "slug", "presentation"]},

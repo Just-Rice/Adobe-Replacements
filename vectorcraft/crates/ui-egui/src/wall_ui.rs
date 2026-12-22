@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn a_failure_is_marked_as_one() {
         let mut a = app();
-        assert!(a.run("file.open", json!({ "path": "/no/such/file.svg" })).is_err());
+        assert!(a.run("object.group", json!({})).is_err(), "nothing is selected");
         assert!(a.wall.failed && !a.ui.status.is_empty());
     }
 }

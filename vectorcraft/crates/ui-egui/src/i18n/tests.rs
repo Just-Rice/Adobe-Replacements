@@ -702,8 +702,9 @@ fn latin_script_glyphs_are_available_without_system_fonts() {
     });
 }
 
-/// Russian letters (and the punctuation the catalog uses) come from each family's own first font, not
-/// from a fallback further down the stack.
+/// Russian letters (and the punctuation the catalog uses) come from the fonts at the head of each
+/// family, not from a fallback further down the stack: Instrument Sans leads the interface and has no
+/// Cyrillic, so the family's own font right behind it draws those.
 #[test]
 fn russian_glyphs_are_available_without_system_fonts() {
     let ctx = egui::Context::default();
@@ -711,14 +712,14 @@ fn russian_glyphs_are_available_without_system_fonts() {
     let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
     output.textures_delta.clear();
     ctx.fonts_mut(|fonts| {
-        let families: Vec<_> = fonts.definitions().families.iter().map(|(f, stack)| (f.clone(), stack.first().cloned())).collect();
-        for (family, first) in families {
-            let first = first.unwrap();
+        let families: Vec<_> =
+            fonts.definitions().families.iter().map(|(f, stack)| (f.clone(), stack.iter().take(2).cloned().collect::<Vec<_>>())).collect();
+        for (family, head) in families {
             let mut font = fonts.fonts.font(&family);
             let chars = font.characters();
             for ch in "абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ«»„“…–’".chars()
             {
-                assert!(chars.get(&ch).is_some_and(|fonts| fonts.contains(&first)), "{first} ({family:?}) has no {ch}");
+                assert!(chars.get(&ch).is_some_and(|fonts| head.iter().any(|f| fonts.contains(f))), "{head:?} ({family:?}) have no {ch}");
             }
         }
     });

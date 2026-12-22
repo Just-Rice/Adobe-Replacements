@@ -11,6 +11,8 @@ stay out of its way, and one red dot says where you are.
 **Signature moment: Step back.** Hold Tab. Every tool leaves, the piece hangs alone with a museum
 label beside it, and it all comes back when you let go. It works the same in all seven apps.
 
+![The seven apps on the wall](docs/gallery-wall-all-apps.jpg)
+
 ## The rules
 
 1. **The work is the only thing with colour.** Greys everywhere else, and one icon colour. The single

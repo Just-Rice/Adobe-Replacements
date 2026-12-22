@@ -126,3 +126,24 @@ pub(crate) fn show_step_back(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Re
     ui.ctx().set_cursor_icon(egui::CursorIcon::None);
     true
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn clearing_clips_offers_undo_and_undoing_offers_redo() {
+        let mut session = filmcraft_engine::Session::default();
+        session.execute("file.openDemoProject", json!({})).unwrap();
+        let mut app = FilmcraftApp::new(session);
+        let ctx = egui::Context::default();
+        let run = |app: &mut FilmcraftApp, id: &str| crate::menus::invoke(app, &ctx, id, json!({})).unwrap();
+        run(&mut app, "edit.selectAll");
+        run(&mut app, "edit.clear");
+        assert_eq!(app.wall.slip.clone().expect("a note").actions[0].0, note::UNDO);
+        run(&mut app, "edit.undo");
+        assert_eq!(app.wall.slip.clone().expect("a note").actions[0].0, note::REDO);
+    }
+}

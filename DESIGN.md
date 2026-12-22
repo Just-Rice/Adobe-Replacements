@@ -13,16 +13,20 @@ label beside it, and it all comes back when you let go. It works the same in all
 
 ## The rules
 
-1. **The work is the only thing with colour.** Greys everywhere else. The single accent is the red
-   dot (`mark`): what is selected, what is live, what needs you. It is never decoration and never a
-   button. The main button is ink.
+1. **The work is the only thing with colour.** Greys everywhere else, and one icon colour. The single
+   accent is the red dot (`mark`): the tool in your hand, the layer you are on, the playhead, and what
+   went wrong. It is never decoration, never a button, and never on a switch: a switch that is on is
+   filled, a tab that is open is ink. Colours that mean something in the work (clip and layer labels,
+   levels) stay.
 2. **No boxes.** Hairlines and space separate things. Corners are square. Only paper laid over the
    wall (menus, dialogs, notes) and the work itself cast a shadow.
-3. **One family.** Instrument Sans: big values, small labels. Monospace only for code and timecode.
+3. **One family.** Instrument Sans: big values, small labels. Numbers that change use its even-width
+   figures (`fonts::Weight::Figures`), so they never jiggle. Monospace only for code.
 4. **One spacing scale.** 4, 8, 12, 16, 24, 40, 64.
 5. **Things settle.** A piece finds its place in 240 ms and never bounces. Tools fade in 120 ms and
    never slide.
-6. **One job per screen.** If a screen has two titles, it is two screens.
+6. **One job per screen.** If a screen has two titles, it is two screens. One filled button at most,
+   for that job; links out (Discord, GitHub) are small print.
 7. **Navigation never moves.** Same place, same order, in every mode of every app.
 
 ## Two walls
@@ -47,7 +51,8 @@ Text is at least 4.5:1 on every surface it can land on, and tests in the crate h
 ## Always say what happened
 
 A person should always know three things: what just happened, how to take it back, and what to do next.
-There is one pattern for this, the **note**: a slip of paper at the bottom centre of the window.
+There is one pattern for this, the **note**: a slip of paper at the bottom centre of the window. All
+messages go there and nowhere else. The status bar holds hints, facts and running jobs.
 
 | Situation | What the note says | What it offers | How long |
 | --- | --- | --- | --- |
@@ -57,6 +62,7 @@ There is one pattern for this, the **note**: a slip of paper at the bottom centr
 
 - A brush stroke needs no note. The work is the feedback. Deleting, flattening, merging, cropping and
   clearing do (`note::needs_a_word`).
+- Never offer Undo for something that did not happen. "Nothing to remove. Select something first."
 - **Nothing is never the answer.** A command that did nothing says why: "Nothing to paste. The
   clipboard has no image."
 - After Undo, say what was undone, and offer Redo.
@@ -65,7 +71,9 @@ There is one pattern for this, the **note**: a slip of paper at the bottom centr
 ## The moments people skip
 
 **Empty.** Say what goes here and how to put it there, with the button to do it. "Bare wall. Drop
-something here and we'll hang it." Never a blank panel, never just "No items". Use `empty::show`.
+something here and we'll hang it." Never a blank panel, never just "No items". Use `empty::show`, and
+`start::show` for an app's first screen: the same one in every app, with recent files once there are
+some.
 
 **Error.** Treat the worst moment with the most care. Say what happened in words a person would use,
 say that their work is safe if it is, and put the fix next to it. Never show a code on its own.
@@ -85,6 +93,9 @@ Like a person who works at the gallery: calm, specific, short.
 | Nothing to paste. The clipboard has no image. | *(nothing at all)* |
 
 Use counts, names and dates. No exclamation marks, no emoji, no "please", no blame.
+
+The shared sentences live in `gallery-wall/src/words.rs`, in 15 languages. Arabic and Telugu are still
+to be written there and fall back to English.
 
 ## Break it on purpose
 

@@ -39,6 +39,12 @@ pub(crate) fn after(app: &mut FilmcraftApp, id: &str, before: u64) {
     app.ui.status.clear();
 }
 
+/// A command that takes something away found nothing there. Say that, and offer no Undo.
+pub(crate) fn nothing_to_remove(app: &mut FilmcraftApp) {
+    app.wall.slip = Some(Slip::plain(words::say(lang(app), Say::NothingToRemove).into(), app.session.revision));
+    app.ui.status.clear();
+}
+
 /// An engine command failed: say so, in a sentence.
 pub(crate) fn failed(app: &mut FilmcraftApp, id: &str, error: &str) {
     let empty = match id {

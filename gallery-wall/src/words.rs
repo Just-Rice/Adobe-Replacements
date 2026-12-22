@@ -28,6 +28,8 @@ pub enum Say {
     NothingToUndo,
     /// Redo at the end of the history.
     NothingToRedo,
+    /// A command that takes something away, with nothing there to take.
+    NothingToRemove,
     /// Layers removed from a document.
     Deleted,
     /// Layers merged or flattened.
@@ -55,7 +57,7 @@ pub enum Say {
 }
 
 impl Say {
-    pub const ALL: [Say; 21] = [
+    pub const ALL: [Say; 22] = [
         Say::Undo,
         Say::Redo,
         Say::Cancel,
@@ -65,6 +67,7 @@ impl Say {
         Say::Redid,
         Say::NothingToUndo,
         Say::NothingToRedo,
+        Say::NothingToRemove,
         Say::Deleted,
         Say::Joined,
         Say::BareWall,
@@ -233,6 +236,23 @@ impl Say {
                 "Повторять нечего. Это последний шаг.",
                 "没有可重做的操作。这已是最新一步。",
                 "沒有可重做的操作。這已是最新一步。",
+            ],
+            Say::NothingToRemove => &[
+                "Nothing to remove. Select something first.",
+                "Není co odebrat. Nejdřív něco vyberte.",
+                "Nichts zu entfernen. Wählen Sie zuerst etwas aus.",
+                "Δεν υπάρχει κάτι για αφαίρεση. Επιλέξτε πρώτα κάτι.",
+                "No hay nada que quitar. Selecciona algo primero.",
+                "Rien à supprimer. Sélectionnez d’abord un élément.",
+                "Tidak ada yang dihapus. Pilih sesuatu dulu.",
+                "Niente da rimuovere. Seleziona prima qualcosa.",
+                "取り除くものがありません。先に何か選択してください。",
+                "제거할 항목이 없습니다. 먼저 항목을 선택하세요.",
+                "Nie ma nic do usunięcia. Najpierw coś zaznacz.",
+                "Nada para remover. Selecione algo primeiro.",
+                "Нечего удалять. Сначала выберите что-нибудь.",
+                "没有可移除的内容。请先选择对象。",
+                "沒有可移除的內容。請先選取物件。",
             ],
             Say::Deleted => &[
                 "Layers deleted: {n}.",

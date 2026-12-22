@@ -35,6 +35,12 @@ pub(crate) fn after(app: &mut EffectcraftApp, id: &str, before: u64) {
     app.ui.status.clear();
 }
 
+/// A command that takes something away found nothing there. Say that, and offer no Undo.
+pub(crate) fn nothing_to_remove(app: &mut EffectcraftApp) {
+    app.wall.slip = Some(Slip::plain(words::say(crate::i18n::language(app), Say::NothingToRemove).into(), app.session.revision));
+    app.ui.status.clear();
+}
+
 /// An engine command failed: say so. Nothing left to undo is not a failure.
 pub(crate) fn command_failed(app: &mut EffectcraftApp, id: &str, error: &str) {
     let empty = match id {

@@ -72,6 +72,13 @@ pub(crate) fn after(app: &mut DesignApp, id: &str, before: u64) {
     app.wall.failed = false;
 }
 
+/// A command that takes something away found nothing there. Say that, and offer no Undo.
+pub(crate) fn nothing_to_remove(app: &mut DesignApp) {
+    app.wall.slip = Some(Slip::plain(words::say(lang(app), Say::NothingToRemove).into(), revision(app)));
+    app.ui.status.clear();
+    app.wall.failed = false;
+}
+
 /// Command `id` failed: say so. Nothing left to undo is not a failure.
 pub(crate) fn command_failed(app: &mut DesignApp, id: &str, error: &str) {
     let nothing = app.session.active().is_some_and(|st| match id {
@@ -188,8 +195,9 @@ mod tests {
         let mut a = app();
         a.run("frame.create", json!({ "rect": [36, 36, 300, 200] })).unwrap();
         assert!(a.wall.slip.is_none(), "drawing shows for itself");
+        a.run("edit.deselectAll", json!({})).unwrap();
         a.run("edit.clear", json!({})).unwrap();
-        assert!(a.wall.slip.is_none(), "nothing was selected, so nothing was cleared");
+        assert!(a.wall.slip.clone().expect("a note").actions.is_empty(), "nothing was selected, so there is nothing to undo");
         a.run("edit.selectAll", json!({})).unwrap();
         a.run("edit.clear", json!({})).unwrap();
         assert_eq!(a.wall.slip.clone().expect("a note").actions[0].0, note::UNDO);

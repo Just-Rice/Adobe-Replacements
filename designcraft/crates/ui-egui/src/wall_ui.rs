@@ -188,7 +188,9 @@ mod tests {
         let mut a = app();
         a.run("frame.create", json!({ "rect": [36, 36, 300, 200] })).unwrap();
         assert!(a.wall.slip.is_none(), "drawing shows for itself");
-        a.run("select.all", json!({})).unwrap();
+        a.run("edit.clear", json!({})).unwrap();
+        assert!(a.wall.slip.is_none(), "nothing was selected, so nothing was cleared");
+        a.run("edit.selectAll", json!({})).unwrap();
         a.run("edit.clear", json!({})).unwrap();
         assert_eq!(a.wall.slip.clone().expect("a note").actions[0].0, note::UNDO);
         a.run("edit.undo", json!({})).unwrap();

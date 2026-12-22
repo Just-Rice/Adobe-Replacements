@@ -673,7 +673,8 @@ fn clipboard_note(s: &effectcraft_engine::Session) -> String {
 fn run_engine(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, params: Value) -> Result<Value, String> {
     let before = app.session.revision;
     let r = app.session.execute(id, params).map_err(|e| e.to_string());
-    if r.is_ok() {
+    // Where nothing was there to remove, there is nothing to say, or to take back.
+    if r.as_ref().is_ok_and(|v| v["deleted"] != 0 && v["removed"] != 0) {
         crate::wall_ui::after(app, id, before);
     }
     if let Err(e) = &r {

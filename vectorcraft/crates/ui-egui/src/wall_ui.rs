@@ -142,7 +142,7 @@ pub(crate) fn show_step_back(app: &mut VectorcraftApp, ui: &mut egui::Ui) -> boo
     lines.push(words::say_with(lang(), Say::MadeIn, "app", "VectorCraft"));
     let plaque = Plaque { title: title.rsplit_once('.').map_or(title.as_str(), |(stem, _)| stem).into(), lines };
     // The person's own view comes back as it was when Tab is let go.
-    let was = (app.ui.view, app.ui.screen_mode, app.canvas_rect);
+    let was = (app.ui.view.clone(), app.ui.screen_mode, app.canvas_rect);
     app.ui.screen_mode = 3;
     let v = &mut app.ui.view;
     (v.rulers, v.grid, v.guides, v.edges, v.outline, v.pixel_preview, v.hidden_chars) = (false, false, false, false, false, false, false);

@@ -52,12 +52,12 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let r = Rect::from_min_size(pos2(x, cy - 13.0), vec2(26.0, 26.0));
         let active = slot.contains(&app.ui.tool);
         let id = egui::Id::new(("tool-slot", si));
-        let resp = widgets::icon_button(ui, r, cur.icon(), active, &t, id);
+        let resp = widgets::tool_button(ui, r, cur.icon(), active, &t, id);
         if slot.len() > 1 {
             // Flyout corner triangle.
             p.add(egui::Shape::convex_polygon(
                 vec![pos2(r.max.x - 2.0, r.max.y - 6.0), pos2(r.max.x - 2.0, r.max.y - 2.0), pos2(r.max.x - 6.0, r.max.y - 2.0)],
-                if active { Color32::WHITE } else { t.text_dim },
+                if active { t.icon_active } else { t.text_dim },
                 Stroke::NONE,
             ));
         }

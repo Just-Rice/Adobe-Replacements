@@ -101,7 +101,7 @@ pub(crate) fn show_step_back(app: &mut FilmcraftApp, ui: &mut egui::Ui, area: Re
     }
     let Some(q) = app.session.active_sequence() else { return false };
     let set = &q.settings;
-    let length = format_time(q.duration(), set.frame_rate, set.drop_frame, TimeDisplay::Timecode, set.sample_rate);
+    let length = format_time(q.duration(), set.frame_rate, set.drop_frame, TimeDisplay::Timecode, i64::from(set.sample_rate));
     let size = vec2(set.width.max(1) as f32, set.height.max(1) as f32);
     let mut lines = vec![length, format!("{} × {} px", set.width, set.height)];
     let name = app.session.state.active_sequence.and_then(|id| app.session.project.item(id)).map(|i| i.name.clone());

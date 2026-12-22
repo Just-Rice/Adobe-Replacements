@@ -10,6 +10,7 @@
 //! Each script step is a control-channel request (`{"method":"engine.execute","params":{...}}`,
 //! see `docs/control-protocol.md`), run in order with the app settling in between. The extra
 //! method `{"method":"snap","params":{"path":"x.png"}}` writes an intermediate snapshot.
+//! `{"method":"holdTab"}` holds Tab down (Step back) for the rest of the run.
 //! Replies are printed to stdout as JSON lines.
 
 use std::sync::mpsc;
@@ -112,6 +113,13 @@ fn main() {
             if let Err(e) = snap(&mut harness, params["path"].as_str().unwrap_or("snap.png")) {
                 eprintln!("{e}");
             }
+            continue;
+        }
+        // Hold Tab down from here on: Step back, the composition alone on the wall.
+        if method == "holdTab" {
+            let key = egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+            harness.event(key);
+            settle(&mut harness, 1.0);
             continue;
         }
         // Pointer input straight into the harness (menus and popups need real input events):

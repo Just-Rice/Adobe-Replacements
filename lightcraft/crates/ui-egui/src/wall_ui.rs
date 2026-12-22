@@ -13,7 +13,7 @@ use crate::theme::Tokens;
 
 #[derive(Default)]
 pub(crate) struct WallState {
-    slip: Option<Slip>,
+    pub(crate) slip: Option<Slip>,
     /// The words of a message that reports a failure, while it is up.
     pub(crate) failed: Option<String>,
     pub(crate) step: Step,

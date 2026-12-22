@@ -8,7 +8,7 @@
 //! `orientation` (`page` | `path`), `preview`, and `__target` (`blend` or `defaults`, from
 //! `object.blend.info`).
 
-use egui::{CornerRadius, Sense, Stroke, Vec2, pos2, vec2};
+use egui::{Sense, Stroke, Vec2, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::{DialogSpec, form, run_and_close};

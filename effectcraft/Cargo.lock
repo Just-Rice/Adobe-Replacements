@@ -1619,6 +1619,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "exr",
+ "gallery-wall",
  "image",
  "kurbo",
  "log",
@@ -2408,6 +2409,13 @@ dependencies = [
  "futures-task",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gallery-wall"
+version = "0.1.0"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

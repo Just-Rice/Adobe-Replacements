@@ -179,8 +179,13 @@ pub fn icon_button(ui: &mut Ui, rect: Rect, icon: Icon, active: bool, t: &Tokens
         t.icon
     };
     icons::paint(ui.painter(), rect.shrink(rect.width() * 0.22), icon, col);
-    // The tool in hand. Small toggles do with the fill.
-    if active && wall && rect.width() >= 24.0 {
+    resp
+}
+
+/// An [`icon_button`] in the toolbar. On the wall, the tool in hand carries the one red dot.
+pub fn tool_button(ui: &mut Ui, rect: Rect, icon: Icon, active: bool, t: &Tokens, id: egui::Id) -> Response {
+    let resp = icon_button(ui, rect, icon, active, t, id);
+    if active && t.kind.wall().is_some() {
         ui.painter().circle_filled(pos2(rect.center().x, rect.max.y - 2.0), gallery_wall::size::DOT / 2.0, t.mark);
     }
     resp

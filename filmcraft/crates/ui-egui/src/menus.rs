@@ -396,6 +396,8 @@ pub fn invoke(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: Val
     let before = app.session.revision;
     let r = app.session.execute(id, params).map_err(|e| e.to_string());
     match &r {
+        // Nothing was there to remove: there is nothing to say, or to take back.
+        Ok(v) if v["deleted"] == 0 || v["removed"] == 0 => {}
         Ok(_) => crate::wall_ui::after(app, id, before),
         Err(e) => crate::wall_ui::failed(app, id, e),
     }

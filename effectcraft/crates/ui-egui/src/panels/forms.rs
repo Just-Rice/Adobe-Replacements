@@ -4,7 +4,7 @@
 //! Keyboard Shortcuts: `shortcut_editor`). Every form runs an engine command with the collected parameters, so whatever a
 //! dialog does an agent can do with one `engine.execute`.
 
-use egui::{Color32, vec2};
+use egui::vec2;
 use serde_json::{Map, Value, json};
 
 use crate::theme::Tokens;

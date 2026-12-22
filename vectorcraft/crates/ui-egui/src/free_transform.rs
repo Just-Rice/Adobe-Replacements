@@ -4,7 +4,7 @@
 //! Distort. It sets the tool's options through `tool.setOption` (`constrain`, `mode`), as agents
 //! do; the modifier keys keep working while dragging.
 
-use egui::{Color32, CornerRadius, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Color32, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use crate::VectorcraftApp;

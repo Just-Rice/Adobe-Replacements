@@ -579,7 +579,7 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let rect = ui.available_rect_before_wrap();
     ui.painter().rect_filled(rect, 0.0, t.pasteboard);
-    let keys = |id: &str| crate::menus::shortcut_of(app, id).unwrap_or_default();
+    let keys = |id: &str| crate::menus::shortcut_of(app, id).map(|s| crate::menus::shortcut_text(&s)).unwrap_or_default();
     let (new_keys, open_keys) = (keys("app.newDocumentDialog"), keys("app.openDialog"));
     let lang = app.ui.language.clone();
     let first = Start { lang: &lang, app: "DesignCraft", recent: &[], new_keys: &new_keys, open_keys: &open_keys, drop_hint: None };

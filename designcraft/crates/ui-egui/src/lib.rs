@@ -519,6 +519,8 @@ impl DesignApp {
         let r = self.session.execute(id, &params).map_err(|e| e.to_string());
         self.after_engine();
         match &r {
+            // Nothing was there to remove: there is nothing to say, or to take back.
+            Ok(v) if v["deleted"] == 0 || v["removed"] == 0 => {}
             Ok(_) => wall_ui::after(self, id, before),
             Err(e) => wall_ui::command_failed(self, id, e),
         }

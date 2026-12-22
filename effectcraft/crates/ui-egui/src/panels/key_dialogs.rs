@@ -1,7 +1,7 @@
 //! Animation dialogs: Keyframe Velocity, Keyframe Interpolation and Time Stretch. Each one is
 //! pre-filled from the engine (`keys.info`, the layer) and commits through one engine command.
 
-use egui::{Color32, vec2};
+use egui::vec2;
 use serde_json::{Value, json};
 
 use crate::theme::Tokens;

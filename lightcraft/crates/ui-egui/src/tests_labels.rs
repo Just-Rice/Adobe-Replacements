@@ -81,5 +81,17 @@ fn label_toast_has_pale_colour_and_rating_restores_neutral_style() {
     assert!(red.r() > 180 && red.r() > red.g() && red.r() > red.b(), "pale red toast: {red:?}");
     h.request("ui.key", json!({"key": "5"}), Duration::from_secs(20));
     let rating = pixel(&h.paint(), at);
-    assert!(rating.r() < 80 && rating.r() == rating.g() && rating.g() == rating.b(), "neutral rating toast: {rating:?}");
+    // The wall's darkest paper is a hair cool: neutral to the eye, within 2 levels.
+    let (lo, hi) = (rating.r().min(rating.g()).min(rating.b()), rating.r().max(rating.g()).max(rating.b()));
+    assert!(hi < 80 && hi - lo <= 2, "neutral rating toast: {rating:?}");
+}
+
+/// Deleting says so, with Undo beside it; undoing offers Redo.
+#[test]
+fn deleting_a_photo_offers_undo() {
+    let mut h = app(ViewMode::SquareGrid);
+    h.app.run("photo.delete", json!({"ids": [1]})).unwrap();
+    assert_eq!(h.app.wall.slip.clone().expect("a note").actions[0].0, gallery_wall::note::UNDO);
+    h.app.run("edit.undo", json!({})).unwrap();
+    assert_eq!(h.app.wall.slip.clone().expect("a note").actions[0].0, gallery_wall::note::REDO);
 }

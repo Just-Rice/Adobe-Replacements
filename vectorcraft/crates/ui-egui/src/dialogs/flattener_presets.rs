@@ -128,18 +128,18 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
         match fields {
             Ok(o) if o != preset.options => {
                 if let Err(e) = app.run("flattener.presets.save", json!({"name": preset.name, "options": o})) {
-                    app.status(e);
+                    app.failed(e);
                 }
             }
             Ok(_) => {}
-            Err(e) => app.status(e),
+            Err(e) => app.failed(e),
         }
         let name = d.str("name");
         if !renaming && name.trim() != preset.name {
             match app.run("flattener.presets.save", json!({"name": preset.name, "newName": name})) {
                 Ok(r) => select(d, r["name"].as_str().unwrap_or_default()),
                 Err(e) => {
-                    app.status(e);
+                    app.failed(e);
                     d.fields.insert("name".into(), json!(preset.name));
                 }
             }
@@ -154,7 +154,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
             run(app, d, a, &preset.name)
         };
         if let Err(e) = r {
-            app.status(e);
+            app.failed(e);
         }
     }
     false

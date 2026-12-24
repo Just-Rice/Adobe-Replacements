@@ -4,7 +4,7 @@
 //! tools out in one or two columns.
 //! Bottom: fill/stroke proxy, colour/gradient/none, drawing modes, screen mode, Edit Toolbar.
 
-use egui::{Color32, CornerRadius, Sense, Stroke, Ui, pos2, vec2};
+use egui::{Color32, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 use vectorcraft_color::Paint;
 use vectorcraft_tools::{TOOL_GROUPS, ToolInfo, tool_info};
@@ -151,7 +151,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, cols: usize, floating: Option<egu
         // It only fails on bad params, which this never sends; show it all the same.
         && let Err(e) = app.run("window.toolbarColumns", json!({ "double": cols == 1 }))
     {
-        app.ui.status = e;
+        app.failed(e);
     }
     let grip_tip = if floating.is_some() { tl!("Drag to the window's left edge to dock") } else { tl!("Drag to float the toolbar") };
     gresp.on_hover_cursor(egui::CursorIcon::Grab).on_hover_text(grip_tip);
@@ -205,12 +205,15 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, cols: usize, floating: Option<egu
                     let (rect, resp) = ui.allocate_exact_size(vec2(36.0, PITCH - 1.0), Sense::click_and_drag());
                     let well = egui::Rect::from_center_size(rect.center(), vec2(35.5, 27.5));
                     if is_active {
-                        ui.painter().rect_filled(well, CornerRadius::same(1), t.tool_active);
+                        ui.painter().rect_filled(well, t.round(1), t.tool_active);
                     } else if resp.hovered() {
-                        ui.painter().rect_filled(well, CornerRadius::same(1), t.hover);
+                        ui.painter().rect_filled(well, t.round(1), t.hover);
                     }
                     let ir = egui::Rect::from_center_size(rect.center(), vec2(18.0, 18.0));
                     icons::paint(ui, icons::tool_icon(shown.icon), ir, if is_active { t.text_strong } else { t.icon });
+                    if is_active {
+                        ui.painter().circle_filled(well.right_top() + vec2(-6.0, 6.0), gallery_wall::size::DOT / 2.0, t.mark);
+                    }
                     if slot.len() > 1 {
                         let c = rect.center() + vec2(12.5, 10.0);
                         ui.painter().add(egui::Shape::convex_polygon(vec![c, c + vec2(-3.5, 0.0), c + vec2(0.0, -3.5)], t.icon, Stroke::NONE));
@@ -565,9 +568,9 @@ fn tool_strip(ui: &mut Ui, t: &Tokens, active: &str, tools: &[String]) -> Option
         let (r, resp) = ui.allocate_exact_size(STRIP_BUTTON, Sense::click());
         let well = r.shrink(1.0);
         if active == tool.id {
-            ui.painter().rect_filled(well, CornerRadius::same(1), t.tool_active);
+            ui.painter().rect_filled(well, t.round(1), t.tool_active);
         } else if resp.hovered() {
-            ui.painter().rect_filled(well, CornerRadius::same(1), t.hover);
+            ui.painter().rect_filled(well, t.round(1), t.hover);
         }
         let ir = egui::Rect::from_center_size(r.center(), vec2(18.0, 18.0));
         icons::paint(ui, icons::tool_icon(tool.icon), ir, if active == tool.id { t.text_strong } else { t.icon });

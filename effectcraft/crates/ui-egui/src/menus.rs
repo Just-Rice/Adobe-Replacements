@@ -46,6 +46,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("view.safeMargins", "Title/Action Safe", [], None),
     uic!("view.transparencyGrid", "Transparency Grid", [], None),
     uic!("view.fastPreviews", "Fast Previews", [], None),
+    uic!("view.theme.wallDim", "Theme: Gallery Wall (Dim)", [], None),
+    uic!("view.theme.wall", "Theme: Gallery Wall", [], None),
     uic!("view.theme.dark", "Theme: Dark", [], None),
     uic!("view.theme.darker", "Theme: Darker", [], None),
     uic!("view.theme.light", "Theme: Light", [], None),
@@ -585,7 +587,7 @@ pub fn invoke(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, params: V
                 let r = app.session.execute(id, params).map_err(|e| e.to_string());
                 match &r {
                     Ok(_) => app.show_panel(PanelKind::RenderQueue),
-                    Err(e) => app.ui.status = e.clone(),
+                    Err(e) => app.failed(e.clone()),
                 }
                 return r;
             }
@@ -614,7 +616,7 @@ pub fn invoke(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, params: V
                 let r = app.session.execute(id, params).map_err(|e| e.to_string());
                 match &r {
                     Ok(_) => app.show_panel(PanelKind::RenderQueue),
-                    Err(e) => app.ui.status = e.clone(),
+                    Err(e) => app.failed(e.clone()),
                 }
                 return r;
             }
@@ -669,9 +671,17 @@ fn clipboard_note(s: &effectcraft_engine::Session) -> String {
 }
 
 fn run_engine(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, params: Value) -> Result<Value, String> {
+    let before = app.session.revision;
     let r = app.session.execute(id, params).map_err(|e| e.to_string());
+    if let Ok(v) = &r {
+        if v["deleted"] == 0 || v["removed"] == 0 {
+            crate::wall_ui::nothing_to_remove(app);
+        } else {
+            crate::wall_ui::after(app, id, before);
+        }
+    }
     if let Err(e) = &r {
-        app.ui.status = e.clone();
+        crate::wall_ui::command_failed(app, id, e);
     } else if COPY_COMMANDS.contains(&id) && app.session.state.text_edit.is_none() {
         ctx.copy_text(clipboard_note(&app.session));
     }
@@ -680,7 +690,7 @@ fn run_engine(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, params: V
         match ev {
             effectcraft_engine::Event::Frontend { command, params } => {
                 if let Err(e) = frontend(app, ctx, &command, params) {
-                    app.ui.status = e;
+                    app.failed(e);
                 }
             }
             other => app.session.events.push(other),
@@ -1208,7 +1218,7 @@ fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) -> Option<Res
     let id = if id == "file.save" { "file.saveAs" } else { id };
     let r = app.session.execute(id, Value::Object(p)).map_err(|e| e.to_string());
     if let Err(e) = &r {
-        app.ui.status = e.clone();
+        app.failed(e.clone());
     }
     Some(r)
 }
@@ -1556,7 +1566,7 @@ pub fn handle_shortcuts(app: &mut EffectcraftApp, ctx: &egui::Context) {
         if matches!(key, egui::Key::Delete | egui::Key::Backspace) && !mods.any() {
             if matches!(app.ui.focused, PanelKind::Composition | PanelKind::Viewer(_)) && !app.session.state.camera_points.is_empty() {
                 if let Err(e) = run_engine(app, ctx, "camera.deletePoints", json!({})) {
-                    app.ui.status = e;
+                    app.failed(e);
                 }
                 ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, key));
                 continue;
@@ -1571,7 +1581,7 @@ pub fn handle_shortcuts(app: &mut EffectcraftApp, ctx: &egui::Context) {
         if let Some((_, _, id, params)) = binds.iter().find(|(m, k, ..)| *k == key && mods_match(*m, mods)) {
             let (id, params) = (id.clone(), if params.is_null() { json!({}) } else { params.clone() });
             if let Err(e) = invoke(app, ctx, &id, params) {
-                app.ui.status = e;
+                app.failed(e);
             }
         }
     }
@@ -1598,7 +1608,7 @@ pub fn menu_bar(app: &mut EffectcraftApp, ui: &mut egui::Ui) {
     if let Some((id, params)) = clicked
         && let Err(e) = invoke(app, &ctx, &id, if params.is_null() { json!({}) } else { params })
     {
-        app.ui.status = e;
+        app.failed(e);
     }
 }
 

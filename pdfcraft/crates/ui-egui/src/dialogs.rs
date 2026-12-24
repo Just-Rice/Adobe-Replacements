@@ -924,7 +924,7 @@ pub fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
                 let boxed = |ui: &mut egui::Ui, add: &mut dyn FnMut(&mut egui::Ui) -> egui::Response| {
                     egui::Frame::new()
                         .stroke(egui::Stroke::new(1.0, t.border))
-                        .corner_radius(egui::CornerRadius::same(5))
+                        .corner_radius(t.round(5))
                         .inner_margin(egui::Margin::symmetric(4, 1))
                         .show(ui, |ui| add(ui))
                         .inner
@@ -1069,7 +1069,7 @@ pub fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
                         ui.label(tl!("A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0."));
                         ui.label(
                             egui::RichText::new(
-                                "Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)",
+                                "Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)",
                             )
                             .color(t.text_muted)
                             .small(),

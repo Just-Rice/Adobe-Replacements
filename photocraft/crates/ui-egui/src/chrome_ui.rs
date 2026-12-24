@@ -1,7 +1,7 @@
 //! Photoshop 2026 window chrome details: the status bar's info field and its "Show" menu, and the
 //! Home button at the start of the options bar.
 
-use egui::{RichText, Sense, Stroke, vec2};
+use egui::{RichText, Sense, vec2};
 use photocraft_doc::{Document, LayerContent};
 use serde::{Deserialize, Serialize};
 
@@ -119,13 +119,12 @@ fn profile_name(doc: &Document) -> String {
     name.to_owned()
 }
 
-/// Status bar body (Pro): zoom %, the chosen info field and its ">" menu, then status messages.
+/// Status bar body (Pro): zoom %, the chosen info field and its ">" menu, as text. What just happened is said by a note
+/// (`wall_ui::show_note`), not here.
 pub fn status_bar_pro(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let (Some(st), Some(i)) = (app.session.active(), app.session.active_index()) else {
         ui.label(RichText::new(tl!("No document")).color(t.text_dim));
-        // A command run with no document open still reports here (#1567: File › Automate › Batch).
-        status_message(app, ui, &t);
         return;
     };
     let text = status_info_text(&st.doc, &app.ui.chrome.status_info, tl!(app.ui.tool.label()), &profile_name(&st.doc));
@@ -152,18 +151,6 @@ pub fn status_bar_pro(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
             }
         }
     });
-    status_message(app, ui, &t);
-}
-
-/// The latest status message after a separator, in the warning colour when it is an error.
-fn status_message(app: &PhotocraftApp, ui: &mut egui::Ui, t: &Tokens) {
-    if app.ui.status.is_empty() {
-        return;
-    }
-    let (r, _) = ui.allocate_exact_size(vec2(17.0, 16.0), Sense::hover());
-    ui.painter().line_segment([r.center_top(), r.center_bottom()], Stroke::new(1.0, t.separator));
-    let is_err = app.ui.status_error || app.ui.status.starts_with("Couldn");
-    ui.label(RichText::new(&app.ui.status).color(if is_err { t.warning } else { t.text_faint }));
 }
 
 /// Home button at the very start of Photoshop 2026's options bar: toggles the Home (start)
@@ -326,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn status_message_shows_with_no_document_open() {
+    fn a_failure_is_shown_with_no_document_open() {
         // #1567: File › Automate › Batch with no recorded action and no document answered nothing.
         use egui_kittest::{Harness, kittest::Queryable};
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
@@ -334,10 +321,17 @@ mod tests {
         let e = crate::menus::invoke(&mut app, &egui::Context::default(), "file.automate.batch", json!({})).unwrap_err();
         app.ui.status = e.clone();
         app.ui.status_error = true;
-        let mut h = Harness::builder().with_size(vec2(900.0, 40.0)).build_ui_state(|ui, app| status_bar_pro(app, ui), app);
+        let mut h = Harness::builder().with_size(vec2(900.0, 200.0)).build_ui_state(
+            |ui, app| {
+                status_bar_pro(app, ui);
+                crate::wall_ui::show_note(app, ui.ctx());
+            },
+            app,
+        );
         h.run_steps(2);
         assert!(h.query_by_label("No document").is_some());
-        assert!(h.query_by_label(&e).is_some(), "status bar shows {e:?}");
+        let said = gallery_wall::note::sentence(&e);
+        assert!(h.query_by_label(&said).is_some(), "a note says {said:?}");
     }
 
     #[test]

@@ -402,7 +402,7 @@ fn rows(app: &VectorcraftApp, ui: &mut Ui, s: &Shown, sel: &[String], row: (f32,
 /// Run `cmd`, reporting a failure in the status bar.
 fn run(app: &mut VectorcraftApp, cmd: &str, params: Value) {
     if let Err(e) = app.run(cmd, params) {
-        app.status(e);
+        app.failed(e);
     }
 }
 
@@ -733,7 +733,7 @@ impl LibraryKind for GraphicStyleLibraries {
         if menu_item(ui, tl!("Other Library…"), true, false)
             && let Err(e) = other_library(app, None)
         {
-            app.status(e);
+            app.failed(e);
         }
         let doc = app.session.active().map(|st| st.doc.clone());
         if menu_item(ui, tl!("Save Graphic Style Library…"), doc.is_some(), false) {

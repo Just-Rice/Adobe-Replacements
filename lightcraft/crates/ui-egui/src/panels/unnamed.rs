@@ -238,22 +238,22 @@ pub fn tile(app: &mut LightcraftApp, ui: &mut egui::Ui, list: &Unnamed, i: usize
     }
     let hovered = resp.hovered() || accept.as_ref().is_some_and(|a| a.hovered());
     let p = ui.painter();
-    p.rect_filled(r, 3.0, t.canvas);
+    p.rect_filled(r, 0.0, t.canvas);
     if let Some(job) = app.session.face_job(lightcraft_catalog::PhotoId(f.photo), f.view, (r.width() * ppp).ceil() as usize)
         && let Some(tex) = app.renderer.variant(job)
     {
         p.image(tex.tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
     }
     if selected {
-        p.rect_filled(r, 3.0, Color32::from_rgba_unmultiplied(70, 130, 255, 55));
-        p.rect_stroke(r, 3.0, Stroke::new(2.0, Color32::from_rgb(110, 160, 255)), StrokeKind::Inside);
+        p.rect_filled(r, 0.0, Color32::from_rgba_unmultiplied(70, 130, 255, 55));
+        p.rect_stroke(r, 0.0, Stroke::new(2.0, Color32::from_rgb(110, 160, 255)), StrokeKind::Inside);
         // a check at the top left
         let c = pos2(r.left() + 13.0, r.top() + 13.0);
         p.circle_filled(c, 9.0, Color32::from_rgb(70, 130, 255));
         p.line_segment([pos2(c.x - 4.0, c.y), pos2(c.x - 1.0, c.y + 3.5)], Stroke::new(1.8, Color32::WHITE));
         p.line_segment([pos2(c.x - 1.0, c.y + 3.5), pos2(c.x + 4.5, c.y - 3.5)], Stroke::new(1.8, Color32::WHITE));
     } else if hovered {
-        p.rect_stroke(r, 3.0, Stroke::new(1.0, Color32::WHITE), StrokeKind::Inside);
+        p.rect_stroke(r, 0.0, Stroke::new(1.0, Color32::WHITE), StrokeKind::Inside);
     }
     if let Some(name) = &f.suggestion {
         p.rect_filled(strip, 0.0, Color32::from_black_alpha(165));

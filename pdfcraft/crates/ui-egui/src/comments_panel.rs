@@ -254,11 +254,9 @@ fn card(
     let fill = if selected { t.hover.gamma_multiply(0.7) } else { Color32::TRANSPARENT };
     let mut open_menu = false;
     let mut more_rect = None;
-    let frame = egui::Frame::NONE
-        .fill(fill)
-        .corner_radius(CornerRadius::same(6))
-        .inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 10 })
-        .show(ui, |ui| {
+    let frame = egui::Frame::NONE.fill(fill).corner_radius(t.round(6)).inner_margin(egui::Margin { left: 10, right: 8, top: 10, bottom: 10 }).show(
+        ui,
+        |ui| {
             ui.set_width(ui.available_width());
             let mut buttons_left = f32::INFINITY;
             let head = ui.horizontal(|ui| {
@@ -297,7 +295,7 @@ fn card(
                     }
                     ui.horizontal(|ui| {
                         if ui
-                            .add(egui::Button::new(egui::RichText::new(tl!("Save")).color(Color32::WHITE)).fill(t.accent).corner_radius(12))
+                            .add(egui::Button::new(egui::RichText::new(tl!("Save")).color(t.on_accent)).fill(t.accent).corner_radius(t.round(12)))
                             .clicked()
                             && let Some((page, index, text)) = view.comments.editing.take()
                         {
@@ -362,7 +360,7 @@ fn card(
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let ok = !view.comments.reply.trim().is_empty();
-                        if (ui.add_enabled(ok, egui::Button::new(tl!("Post")).corner_radius(12)).clicked() || enter) && ok {
+                        if (ui.add_enabled(ok, egui::Button::new(tl!("Post")).corner_radius(t.round(12))).clicked() || enter) && ok {
                             let text = std::mem::take(&mut view.comments.reply).trim().to_string();
                             edit = Some(Edit::ReplyToAnnotation { page: a.page, index: a.index, text, author: prefs.author.clone() });
                         }
@@ -373,7 +371,8 @@ fn card(
             let mut r = head.response.rect;
             r.max.x = r.max.x.min(buttons_left - 2.0);
             r
-        });
+        },
+    );
     let rect = frame.response.rect;
     if selected {
         let bar = egui::Rect::from_min_size(rect.min, vec2(4.0, rect.height()));

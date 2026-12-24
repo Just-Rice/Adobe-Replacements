@@ -659,6 +659,8 @@
 	Pro Theme	Thème Pro
 	Pro Medium Gray Theme	Thème Pro gris moyen
 	Studio Theme	Thème Studio
+	Gallery Wall Theme	Thème Galerie
+	Gallery Wall (Dim) Theme	Thème Galerie (tamisée)
 	Studio Light Theme	Thème Studio clair
 	Classic Theme	Thème Classique
 	Next Theme	Thème suivant
@@ -1839,6 +1841,8 @@
 	Srgb	sRVB
 	Standard	Standard
 	Studio	Studio
+	Wall	Galerie
+	Wall dim	Galerie (tamisée)
 	Studio light	Studio clair
 	Subdivisions	Subdivisions
 	System	Système

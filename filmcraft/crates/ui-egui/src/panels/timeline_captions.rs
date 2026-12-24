@@ -81,7 +81,7 @@ pub fn paint(app: &mut FilmcraftApp, ui: &mut egui::Ui, seq: &Sequence, area: Re
         painter.rect_filled(hrect, 0.0, t.tl_header_bg);
         painter.line_segment([pos2(hrect.min.x, hrect.max.y - 0.5), pos2(hrect.max.x, hrect.max.y - 0.5)], Stroke::new(1.0, t.separator));
         let badge = Rect::from_min_size(pos2(hrect.min.x + 13.0, row.min.y + 3.0), vec2(24.0, ROW_H - 6.0));
-        painter.rect_filled(badge, 3.0, if tr.enabled { FILL } else { t.field_bg });
+        painter.rect_filled(badge, 0.0, if tr.enabled { FILL } else { t.field_bg });
         painter.text(badge.center(), Align2::CENTER_CENTER, &label, Tokens::semibold(10.5), Color32::WHITE);
         app.auto.add(&format!("timeline.captionTrack.{label}"), badge, &tr.name);
         let lock_r = Rect::from_center_size(pos2(hrect.min.x + 49.0, row.center().y), vec2(18.0, 18.0));
@@ -126,9 +126,9 @@ pub fn paint(app: &mut FilmcraftApp, ui: &mut egui::Ui, seq: &Sequence, area: Re
         for c in tr.captions.iter().filter(|c| c.end() >= v0 && c.start <= v1) {
             let r = block_rect(c, row, layout, drag);
             let selected = sel.contains(&c.id);
-            p.rect_filled(r, 3.0, if selected { FILL_SEL } else { FILL });
+            p.rect_filled(r, 0.0, if selected { FILL_SEL } else { FILL });
             if selected {
-                p.rect_stroke(r, 3.0, Stroke::new(1.0, t.clip_selected_border), StrokeKind::Inside);
+                p.rect_stroke(r, 0.0, Stroke::new(1.0, t.clip_selected_border), StrokeKind::Inside);
             }
             if r.width() > 14.0 {
                 let text = filmcraft_project::plain_text(&c.text).replace('\n', " ");

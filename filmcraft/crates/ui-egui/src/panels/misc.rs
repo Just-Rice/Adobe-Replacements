@@ -77,9 +77,9 @@ pub fn markers(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
             let (r, resp) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::click());
             let col = Color32::from_rgb(c[0], c[1], c[2]);
             if on {
-                ui.painter().rect_filled(r.shrink(2.0), 3.0, col);
+                ui.painter().rect_filled(r.shrink(2.0), 0.0, col);
             } else {
-                ui.painter().rect_stroke(r.shrink(2.5), 3.0, egui::Stroke::new(1.0, col), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(r.shrink(2.5), 0.0, egui::Stroke::new(1.0, col), egui::StrokeKind::Inside);
             }
             elems.push((format!("markers.filter.{}", l.name()), r, format!("{} markers {}", l.name(), if on { "shown" } else { "hidden" })));
             if resp.on_hover_text(format!("Show or hide {} markers", l.name())).clicked() {
@@ -94,7 +94,7 @@ pub fn markers(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
             shown += 1;
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
             if resp.hovered() {
-                ui.painter().rect_filled(r, 3.0, t.hover);
+                ui.painter().rect_filled(r, 0.0, t.hover);
             }
             let c = m.color.marker_rgb();
             ui.painter().rect_filled(Rect::from_min_size(r.min + vec2(4.0, 6.0), vec2(4.0, 26.0)), 2.0, Color32::from_rgb(c[0], c[1], c[2]));

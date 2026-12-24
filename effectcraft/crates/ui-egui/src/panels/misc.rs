@@ -206,7 +206,7 @@ pub fn preview(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     yy += 24.0;
     for c in changes {
         if let Err(e) = app.session.execute("playback.settings.set", c) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
 
@@ -220,9 +220,9 @@ pub fn preview(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let total = pl.frames().count();
         let cached = pl.frames().filter(|f| cached_set.binary_search(f).is_ok()).count();
         let bar = Rect::from_min_size(pos2(rect.min.x + 12.0, yy), vec2(rect.width() - 24.0, 6.0));
-        p.rect_filled(bar, 3.0, t.field_bg);
+        p.rect_filled(bar, t.round(3.0), t.field_bg);
         let f = (cached as f32 / total.max(1) as f32).min(1.0);
-        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f, bar.height())), 3.0, t.cache_green);
+        p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f, bar.height())), t.round(3.0), t.cache_green);
         let status = if app.playback.playing && app.playback.caching { " — caching before playback" } else { "" };
         p.text(pos2(bar.min.x, bar.max.y + 12.0), Align2::LEFT_CENTER, format!("{cached} / {total} frames cached{status}"), Tokens::ui(11.0), t.text_faint);
     }
@@ -300,7 +300,7 @@ pub fn audio(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     for c in 0..2 {
         let x = rect.min.x + 18.0 + c as f32 * 16.0;
         let bar = Rect::from_min_max(pos2(x, top), pos2(x + 12.0, bottom));
-        p.rect_filled(bar, 1.0, t.field_bg);
+        p.rect_filled(bar, t.round(1.0), t.field_bg);
         // Lit segments, 1.5 dB each, coloured by their level.
         let lvl = m.level_db[c];
         let mut db = METER_FLOOR;
@@ -315,7 +315,7 @@ pub fn audio(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         }
         // Clip indicator (click to reset).
         let clip = Rect::from_min_max(pos2(bar.min.x, top - 14.0), pos2(bar.max.x, top - 4.0));
-        p.rect_filled(clip, 1.0, if m.clipped[c] { red } else { t.field_bg });
+        p.rect_filled(clip, t.round(1.0), if m.clipped[c] { red } else { t.field_bg });
         let id = if c == 0 { "audio.clipLeft" } else { "audio.clipRight" };
         if ui.interact(clip, egui::Id::new(id), Sense::click()).clicked() {
             app.meter.clipped[c] = false;
@@ -413,7 +413,7 @@ pub fn history(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     if let Some(i) = jump {
         let ctx = ui.ctx().clone();
         if let Err(e) = crate::menus::invoke(app, &ctx, "edit.history.goto", serde_json::json!({"index": i})) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }

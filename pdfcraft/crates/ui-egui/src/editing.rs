@@ -66,6 +66,7 @@ impl PdfCraftApp {
                 }
                 let out = self.session.take_js_output(id);
                 self.handle_js(id, out);
+                crate::wall_ui::after_edit(self, &label);
                 true
             }
             Err(e) => {
@@ -101,12 +102,7 @@ impl PdfCraftApp {
                     self.views[i].document_changed(&doc.info);
                 }
                 self.views[i].comments.selected = None;
-                let label = crate::i18n::action_label(&label);
-                if undo {
-                    self.notify_fmt("Undid {label}", &[("label", &label)]);
-                } else {
-                    self.notify_fmt("Redid {label}", &[("label", &label)]);
-                }
+                crate::wall_ui::after_history_step(self, &crate::i18n::action_label(&label), undo);
             }
             Err(e) => self.notify_error(e),
         }

@@ -1,14 +1,21 @@
-//! Design tokens (InDesign's four interface brightness levels), fonts and egui style.
+//! Design tokens, fonts and egui style. The default look is the Gallery wall all seven apps share
+//! (`gallery-wall`, `DESIGN.md` at the repository root); InDesign's four brightness levels and High
+//! Contrast stay in Window › Interface Color Theme.
 
 use std::sync::Arc;
 
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Stroke, TextStyle, Visuals};
+use gallery_wall::{Palette, Wall, fonts::Weight};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Brightness {
-    Dark,
+    /// The shared look: the page on a plain bright wall, one red dot (default).
     #[default]
+    Wall,
+    /// The same wall with the lights down.
+    WallDim,
+    Dark,
     MediumDark,
     MediumLight,
     Light,
@@ -17,9 +24,27 @@ pub enum Brightness {
 }
 
 impl Brightness {
-    pub const ALL: [Brightness; 5] = [Brightness::Dark, Brightness::MediumDark, Brightness::MediumLight, Brightness::Light, Brightness::HighContrast];
+    pub const ALL: [Brightness; 7] = [
+        Brightness::Wall,
+        Brightness::WallDim,
+        Brightness::Dark,
+        Brightness::MediumDark,
+        Brightness::MediumLight,
+        Brightness::Light,
+        Brightness::HighContrast,
+    ];
+    /// The wall this look is painted from, if it is one.
+    fn wall(self) -> Option<Wall> {
+        match self {
+            Brightness::Wall => Some(Wall::Bright),
+            Brightness::WallDim => Some(Wall::Dim),
+            _ => None,
+        }
+    }
     pub fn label(self) -> &'static str {
         match self {
+            Brightness::Wall => "Gallery Wall",
+            Brightness::WallDim => "Gallery Wall (Dim)",
             Brightness::Dark => "Dark",
             Brightness::MediumDark => "Medium Dark",
             Brightness::MediumLight => "Medium Light",
@@ -29,6 +54,8 @@ impl Brightness {
     }
     pub fn id(self) -> &'static str {
         match self {
+            Brightness::Wall => "wall",
+            Brightness::WallDim => "wallDim",
             Brightness::Dark => "dark",
             Brightness::MediumDark => "mediumDark",
             Brightness::MediumLight => "mediumLight",
@@ -44,6 +71,8 @@ impl Brightness {
 /// Every colour the UI uses. Widgets never hard-code colours.
 #[derive(Clone, Copy, Debug)]
 pub struct Tokens {
+    /// The wall these colours come from; `None` for the older looks.
+    pub wall: Option<Wall>,
     pub dark: bool,
     pub app_bar: Color32,
     pub panel: Color32,
@@ -60,6 +89,10 @@ pub struct Tokens {
     pub tool_active: Color32,
     pub accent: Color32,
     pub accent_strong: Color32,
+    /// Text on [`Tokens::accent_strong`].
+    pub on_accent: Color32,
+    /// The red dot: the tool in hand, and what failed. Invisible in the older looks.
+    pub mark: Color32,
     pub row_selected: Color32,
     pub pasteboard: Color32,
     pub ruler: Color32,
@@ -92,6 +125,7 @@ fn hex(s: u32) -> Color32 {
 impl Tokens {
     pub fn for_brightness(b: Brightness) -> Self {
         let dark = Tokens {
+            wall: None,
             dark: true,
             app_bar: hex(0x262626),
             panel: hex(0x323232),
@@ -108,6 +142,8 @@ impl Tokens {
             tool_active: hex(0x1b1b1b),
             accent: hex(0x378ef0),
             accent_strong: hex(0x1473e6),
+            on_accent: Color32::WHITE,
+            mark: Color32::TRANSPARENT,
             row_selected: hex(0x2d4f7c),
             pasteboard: hex(0x232323),
             ruler: hex(0x2e2e2e),
@@ -127,6 +163,7 @@ impl Tokens {
             measure_text: Color32::WHITE,
         };
         match b {
+            Brightness::Wall | Brightness::WallDim => dark.hung_on(b.wall().unwrap_or_default()),
             Brightness::Dark => dark,
             // Measured from InDesign 2026 (plan/indesign/11-observed-ui.md §1).
             Brightness::MediumDark => Tokens {
@@ -234,6 +271,7 @@ impl Tokens {
                 tool_active: hex(0x5c5c00),
                 accent: hex(0xffeb3b),
                 accent_strong: hex(0xffd600),
+                on_accent: hex(0x000000),
                 row_selected: hex(0x5c5c00),
                 pasteboard: hex(0x1a1a1a),
                 ruler: hex(0x000000),
@@ -249,6 +287,72 @@ impl Tokens {
                 tab_strip: hex(0x000000),
                 ..dark
             },
+        }
+    }
+
+    /// DesignCraft's surfaces, painted from the shared wall.
+    fn hung_on(self, wall: Wall) -> Self {
+        let p = wall.palette();
+        let (fill, text) = p.primary();
+        Tokens {
+            wall: Some(wall),
+            dark: wall == Wall::Dim,
+            app_bar: p.ground,
+            panel: p.ground,
+            panel_darker: p.hang,
+            input: p.paper,
+            input_border: p.edge,
+            divider: p.hairline,
+            text: p.ink,
+            text_strong: p.ink,
+            text_dim: p.label,
+            text_disabled: p.faint,
+            icon: p.ink.lerp_to_gamma(p.label, 0.45),
+            hover: p.hover,
+            tool_active: p.selected,
+            accent: p.ink,
+            accent_strong: fill,
+            on_accent: text,
+            mark: p.mark,
+            row_selected: p.selected,
+            pasteboard: p.hang,
+            ruler: p.ground,
+            ruler_tick: p.label,
+            tab_inactive: p.ground,
+            button: p.ground,
+            radius: 0,
+            border: p.hairline,
+            field_border: p.edge,
+            well: p.selected,
+            well_rim: p.selected,
+            ruler_text: p.label,
+            section_divider: p.hairline,
+            tab_strip: p.ground,
+            smart_guide: p.mark,
+            ..self
+        }
+    }
+
+    /// A corner radius: square on the wall, `r` elsewhere.
+    pub fn round(&self, r: f32) -> f32 {
+        if self.wall.is_some() { 0.0 } else { r }
+    }
+
+    /// The palette behind these tokens, for the shared pieces (notes, Step back). The older looks
+    /// borrow the wall of the same brightness, in their own colours.
+    pub fn palette(&self) -> Palette {
+        if let Some(wall) = self.wall {
+            return wall.palette();
+        }
+        let wall = if self.dark { Wall::Dim } else { Wall::Bright };
+        Palette {
+            ground: self.panel,
+            hang: self.pasteboard,
+            paper: self.panel,
+            ink: self.text,
+            label: self.text_dim,
+            edge: self.border,
+            ..wall.palette()
         }
     }
 }
@@ -274,6 +378,12 @@ fn font_definitions(craft: &'static [designcraft_fonts::CraftFont], lang: &str) 
     fonts.families.entry(FontFamily::Proportional).or_default().insert(0, "ui".into());
     fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "mono".into());
     fonts.families.insert(FontFamily::Name("semibold".into()), vec!["ui-semibold".into(), "ui".into()]);
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name("semibold".into()), Weight::SemiBold),
+        (FontFamily::Monospace, Weight::Figures),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     let pick = |script: &str| -> Vec<&designcraft_fonts::CraftFont> { craft.iter().filter(|f| f.scripts.contains(&script)).collect() };
     let mut japanese = pick("Jpan");
     // BIZ UDPGothic (the UI face) first, Regular before Bold; the semibold family prefers Bold.
@@ -352,6 +462,10 @@ pub fn apply(ctx: &egui::Context, t: &Tokens) {
     v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
     v.widgets.inactive.bg_fill = t.input;
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 12, spread: 0, color: Color32::from_black_alpha(90) };
+    if t.wall.is_some() {
+        v = gallery_wall::style::visuals(&t.palette());
+        v.override_text_color = Some(t.text);
+    }
     ctx.set_visuals(v);
     ctx.global_style_mut(|s| {
         s.text_styles = text_styles.clone();
@@ -366,7 +480,22 @@ pub fn apply(ctx: &egui::Context, t: &Tokens) {
 impl Tokens {
     /// Tokens stored by [`apply`].
     pub fn get(ctx: &egui::Context) -> Tokens {
-        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::NULL)).unwrap_or_else(|| Tokens::for_brightness(Brightness::Dark))
+        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::NULL)).unwrap_or_else(|| Tokens::for_brightness(Brightness::default()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_look_is_named_and_the_wall_is_the_default() {
+        for b in Brightness::ALL {
+            assert_eq!(Brightness::parse(b.id()), Some(b));
+            assert_eq!(Brightness::parse(b.label()), Some(b));
+        }
+        assert_eq!(crate::UiState::default().brightness, Brightness::Wall);
+        assert!(!Tokens::for_brightness(Brightness::Wall).dark && Tokens::for_brightness(Brightness::WallDim).dark);
     }
 }
 

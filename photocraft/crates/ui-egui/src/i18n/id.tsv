@@ -652,6 +652,8 @@
 	Pro Theme	Tema Pro
 	Pro Medium Gray Theme	Tema Pro Abu-abu Sedang
 	Studio Theme	Tema Studio
+	Gallery Wall Theme	Tema Galeri
+	Gallery Wall (Dim) Theme	Tema Galeri (Redup)
 	Studio Light Theme	Tema Studio Terang
 	Classic Theme	Tema Klasik
 	Next Theme	Tema Berikutnya
@@ -1833,6 +1835,8 @@
 	Srgb	sRGB
 	Standard	Standar
 	Studio	Studio
+	Wall	Galeri
+	Wall dim	Galeri (Redup)
 	Studio light	Studio terang
 	Subdivisions	Subdivisi
 	System	Sistem

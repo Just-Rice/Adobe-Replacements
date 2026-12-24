@@ -397,7 +397,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
     app.ui.dialog = Some(d);
     if let Some((id, p)) = action {
         match run_command(app, id, &p) {
-            Some(Err(e)) => app.status(e),
+            Some(Err(e)) => app.failed(e),
             _ => {
                 if let Some(d) = app.ui.dialog.as_mut() {
                     d.fields.insert("selected".into(), json!(""));
@@ -408,7 +408,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if cancel {
         app.ui.dialog = None;
     } else if ok && let Err(e) = confirm(app) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

@@ -5,7 +5,7 @@
 //!
 //! The script is JSON lines. Each line is a control-channel request (`{"method": …, "params": …}`,
 //! see `docs/control-protocol.md`), or `{"shot": "/abs/out.png"}` to save the window as PNG, or
-//! `{"steps": n}` to run extra frames. The window is 1440×900 pt at 2× and opens `file.newSample`
+//! `{"steps": n}` to run extra frames, or `{"holdTab": true}` to hold Tab down (Step back). The window is 1440×900 pt at 2× and opens `file.newSample`
 //! (unless the first line is `{"empty": true}`).
 
 use designcraft_engine::Session;
@@ -62,6 +62,10 @@ fn main() {
                 }
                 Err(e) => eprintln!("render failed: {e}"),
             }
+        } else if l.get("holdTab").is_some() {
+            let key = egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+            harness.event(key);
+            step_n(&mut harness, 40);
         } else if let Some(n) = l.get("steps").and_then(|v| v.as_u64()) {
             step_n(&mut harness, n as usize);
         } else if let Some(m) = l.get("method").and_then(|v| v.as_str()) {

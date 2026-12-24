@@ -1144,7 +1144,7 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
                         );
                         app.ui.last_find_missing = Some(v);
                     }
-                    Err(e) => app.toast(ctx, e),
+                    Err(e) => app.toast_error(ctx, e),
                 }
             };
             app.ui.last_find_missing = None;

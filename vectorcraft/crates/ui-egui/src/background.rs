@@ -155,6 +155,6 @@ fn finish(app: &mut VectorcraftApp, (id, r): Done) {
 /// Hand a job its result; a failure goes to the status bar (the call that started it returned).
 fn apply(app: &mut VectorcraftApp, job: Job, r: Result<Value, String>) {
     if let Err(e) = (job.then)(app, r) {
-        app.status(format!("{} failed: {e}", job.label));
+        app.failed(format!("{} failed: {e}", job.label));
     }
 }

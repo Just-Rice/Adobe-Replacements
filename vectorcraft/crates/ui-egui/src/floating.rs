@@ -235,7 +235,7 @@ fn drop_target(app: &VectorcraftApp, ctx: &egui::Context, what: Moving, at: Pos2
 fn highlight(ctx: &egui::Context, zone: Rect) {
     let t = Tokens::get(ctx);
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Background, Id::new("floating-drop-zone")));
-    painter.rect(zone.shrink(1.0), CornerRadius::same(2), t.accent.gamma_multiply(0.2), Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
+    painter.rect(zone.shrink(1.0), t.round(2), t.accent.gamma_multiply(0.2), Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
 }
 
 /// Carry a move on (at the start of a frame, before the panels are drawn): the group or Tools panel
@@ -322,7 +322,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
         let tall = (screen.bottom() - pos.y - TITLE - STRIP - 60.0).clamp(120.0, 560.0);
         let lone = ids.len() == 1;
         egui::Area::new(area).order(egui::Order::Middle).fixed_pos(pos).show(ctx, |ui| {
-            let frame = egui::Frame::popup(ui.style()).fill(t.panel).corner_radius(CornerRadius::same(4)).inner_margin(egui::Margin::ZERO);
+            let frame = egui::Frame::popup(ui.style()).fill(t.panel).corner_radius(t.round(4)).inner_margin(egui::Margin::ZERO);
             frame.show(ui, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::ZERO;
                 let tabs: Vec<_> = ids

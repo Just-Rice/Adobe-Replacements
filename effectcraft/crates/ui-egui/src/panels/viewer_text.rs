@@ -129,7 +129,7 @@ fn exec(app: &mut EffectcraftApp, id: &str, p: Value) -> Option<Value> {
     match app.session.execute(id, p) {
         Ok(v) => Some(v),
         Err(e) => {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
             None
         }
     }

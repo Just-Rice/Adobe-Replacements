@@ -171,7 +171,7 @@ impl Buttons {
         if self.close {
             app.ui.dialog = None;
         } else if create && let Err(e) = super::confirm(app) {
-            app.status(e);
+            app.failed(e);
         }
     }
 }
@@ -266,9 +266,9 @@ pub fn preset_card(ui: &mut egui::Ui, s: &DocSettings, selected: bool) -> egui::
     let label = preset_name(&s.name);
     let (r, resp) = ui.allocate_exact_size(egui::vec2(146.0, 150.0), egui::Sense::click());
     let p = ui.painter();
-    p.rect_filled(r, egui::CornerRadius::same(6), if resp.hovered() || selected { t.hover } else { t.panel_darker });
+    p.rect_filled(r, t.round(6), if resp.hovered() || selected { t.hover } else { t.panel_darker });
     if selected {
-        p.rect_stroke(r, egui::CornerRadius::same(6), egui::Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
+        p.rect_stroke(r, t.round(6), egui::Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
     }
     let k = (60.0 / s.width.max(s.height).max(1e-9)) as f32;
     let page = egui::Rect::from_center_size(
@@ -373,7 +373,7 @@ fn save_row(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
                     d.fields.insert("preset".into(), r["name"].clone());
                     d.fields.remove(APPLIED);
                 }
-                Err(e) => app.status(e),
+                Err(e) => app.failed(e),
             }
         }
         if widgets::flat_button(ui, tl!("Cancel"), 60.0).clicked() {
@@ -427,7 +427,7 @@ fn background(ui: &mut egui::Ui, d: &mut Dialog, width: f32) {
         if cur != "white" {
             ui.painter().line_segment([chip.left_bottom(), chip.right_top()], egui::Stroke::new(1.5, t.bleed));
         }
-        ui.painter().rect_stroke(chip, 2.0, egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(chip, t.round(2), egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
     });
 }
 
@@ -575,7 +575,7 @@ fn show_more(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if templates {
         app.ui.dialog = None;
         if let Err(e) = app.run("file.newFromTemplate", json!({})) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }

@@ -350,7 +350,7 @@ pub fn activate(app: &mut EffectcraftApp, ctx: &egui::Context, menu: &NativeMenu
     let params = if params.is_null() { json!({}) } else { params };
     let r = crate::menus::invoke(app, ctx, &command, params);
     if let Err(e) = &r {
-        app.ui.status = e.clone();
+        app.failed(e.clone());
     }
     ctx.request_repaint();
     r

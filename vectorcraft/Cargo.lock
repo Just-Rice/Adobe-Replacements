@@ -1419,6 +1419,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "gallery-wall"
+version = "0.1.0"
+dependencies = [
+ "egui",
+]
+
+[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4721,6 +4728,7 @@ version = "0.7.0"
 dependencies = [
  "egui",
  "egui_extras",
+ "gallery-wall",
  "image",
  "log",
  "serde",

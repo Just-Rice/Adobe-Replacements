@@ -60,6 +60,11 @@ pub fn restore(app: &mut VectorcraftApp) {
         // Older preference files: keep the saved brightness.
         p.ui_brightness = app.ui.brightness.id().into();
     }
+    // Files from before the Gallery wall say Medium Dark whether or not anyone chose it.
+    if app.ui.look < crate::state::LOOK && p.ui_brightness == Brightness::MediumDark.id() {
+        p.ui_brightness = Brightness::default().id().into();
+    }
+    app.ui.look = crate::state::LOOK;
     // Older preference files kept the interface language with the UI state; English was the
     // default there, so only another language is carried over (onto an unset preference).
     if let Some(code) = app.ui.legacy_language.take()
@@ -158,7 +163,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
         ui.add_space(12.0);
         ui.horizontal_top(|ui| {
             // Category list.
-            egui::Frame::NONE.fill(t.panel_darker).corner_radius(egui::CornerRadius::same(4)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+            egui::Frame::NONE.fill(t.panel_darker).corner_radius(t.round(4)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
                 ui.set_width(196.0);
                 ui.set_min_height(430.0);
                 ui.vertical(|ui| {
@@ -220,7 +225,7 @@ pub fn show(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if cancel {
         app.ui.dialog = None;
     } else if ok && let Err(e) = confirm(app) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

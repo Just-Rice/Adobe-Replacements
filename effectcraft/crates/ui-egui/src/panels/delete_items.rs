@@ -80,7 +80,7 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     if delete {
         app.dialog_state.delete_items.answered = true;
         if let Err(e) = crate::menus::invoke(app, ctx, "project.delete", params) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }

@@ -215,7 +215,7 @@ fn confirm(app: &mut VectorcraftApp, d: &Dialog) -> Result<Value, String> {
 fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
     let t = Tokens::get(ui.ctx());
     if let Err(e) = sync_preset(app, d) {
-        app.status(e);
+        app.failed(e);
     }
     if d.kind == PRESET_KIND {
         row_with(ui, tl!("Preset name:"), TOP_LABEL_WIDTH, |ui| {
@@ -275,7 +275,7 @@ fn preset_rows(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
         d.fields.insert(LOADED.into(), json!(""));
         d.fields.insert("preset".into(), json!(n));
         if let Err(e) = sync_preset(app, d) {
-            app.status(e);
+            app.failed(e);
         }
     }
     if ask {
@@ -287,7 +287,7 @@ fn preset_rows(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
             if widgets::flat_button(ui, tl!("Save"), 52.0).clicked()
                 && let Err(e) = save_preset(app, d)
             {
-                app.status(e);
+                app.failed(e);
             }
             if widgets::flat_button(ui, tl!("Cancel"), 60.0).clicked() {
                 d.fields.remove(SAVE_AS);
@@ -355,7 +355,7 @@ fn printer_row(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
         if ui.add_enabled_ui(setup && !to_file, |ui| widgets::flat_button(ui, tl!("Setup…"), 72.0)).inner.on_hover_text(tip).clicked()
             && let Err(e) = app.run("print.printerSetup", json!({ "printer": d.str("printer") }))
         {
-            app.status(e);
+            app.failed(e);
         }
     });
 }
@@ -394,7 +394,7 @@ fn current_sheet<'a>(d: &Dialog, pv: &'a Value) -> Option<(usize, usize, &'a Val
 fn page_preview(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog, pv: &Result<Value, String>) {
     let t = Tokens::get(ui.ctx());
     let (rect, resp) = ui.allocate_exact_size(PREVIEW, egui::Sense::drag());
-    ui.painter().rect_filled(rect, 3.0, t.pasteboard);
+    ui.painter().rect_filled(rect, t.round(3), t.pasteboard);
     let sheet = pv.as_ref().ok().and_then(|v| current_sheet(d, v));
     let Some((index, count, sheet)) = sheet else {
         let text = match pv {

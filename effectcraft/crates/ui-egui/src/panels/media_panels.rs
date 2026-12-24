@@ -172,7 +172,7 @@ pub fn media_browser(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         }
         let resp = ui.interact(r.intersect(list), egui::Id::new(("mb-entry", &e.path)), Sense::click_and_drag());
         app.auto.add(&format!("mediaBrowser.entry.{}", e.name), r, &e.name);
-        lp.rect_filled(r, 4.0, if resp.hovered() { t.hover } else { t.row });
+        lp.rect_filled(r, t.round(4.0), if resp.hovered() { t.hover } else { t.row });
         let thumb = Rect::from_min_max(r.min + vec2(6.0, 6.0), pos2(r.max.x - 6.0, r.max.y - 26.0));
         lp.rect_filled(thumb, 3.0, Color32::from_rgb(0x18, 0x18, 0x18));
         let kind = if e.is_dir { "Folder" } else { e.kind.unwrap_or("File") };
@@ -375,8 +375,8 @@ pub fn progress(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
 
 /// A job's progress bar (`frac` 0…1).
 fn progress_bar(p: &egui::Painter, bar: Rect, frac: f32, t: &Tokens) {
-    p.rect_filled(bar, 3.0, t.field_bg);
-    p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * frac.clamp(0.0, 1.0), bar.height())), 3.0, t.accent);
+    p.rect_filled(bar, t.round(3.0), t.field_bg);
+    p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * frac.clamp(0.0, 1.0), bar.height())), t.round(3.0), t.accent);
 }
 
 /// The Importing card, bottom left over the panels while files import in the background (dropped
@@ -392,8 +392,8 @@ pub fn import_card(app: &mut EffectcraftApp, ui: &mut egui::Ui, full: Rect) -> f
     for j in app.session.jobs().into_iter().filter(|j| j.kind == "import" && j.running) {
         let r = Rect::from_min_max(pos2(full.min.x + 16.0, bottom - 56.0), pos2(full.min.x + 16.0 + w, bottom));
         let p = ui.painter();
-        p.rect_filled(r, 6.0, t.panel_bg);
-        p.rect_stroke(r, 6.0, Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
+        p.rect_filled(r, t.round(6.0), t.panel_bg);
+        p.rect_stroke(r, t.round(6.0), Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
         let x0 = r.min.x + 12.0;
         let inner = w - 24.0;
         widgets::text_fit(p, pos2(x0, r.min.y + 15.0), Align2::LEFT_CENTER, &j.label, Tokens::medium(12.0), inner - 64.0, t.text);

@@ -191,7 +191,9 @@ fn a_right_click_on_a_tab_shows_it_and_opens_its_menu() {
     // a right-click on another tab while the menu is open moves the menu to that tab
     d.ok("ui.click", json!({"id": format!("timeline.tab.{b}"), "button": "right"}));
     d.frames(3);
-    d.ok("ui.click", json!({"id": format!("timeline.tab.{main}"), "button": "right"}));
+    // (its top edge: the open menu can cover the middle of the tab beside it)
+    let [x, y, w, _] = d.rect(&format!("timeline.tab.{main}")).unwrap();
+    d.ok("ui.click", json!({"x": x + w / 2.0, "y": y + 5.0, "button": "right"}));
     d.frames(3);
     assert!(d.has("panel.menu.Timeline.close") && d.active() == main);
     d.click("panel.Program");

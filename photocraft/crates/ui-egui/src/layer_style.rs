@@ -686,11 +686,11 @@ fn fx_checkbox_rect(row: egui::Rect) -> egui::Rect {
 /// An effect row's checkbox: an accent box with a tick when on, an outline when off.
 fn fx_checkbox(p: &egui::Painter, cb: egui::Rect, on: bool, t: &Tokens) {
     if on {
-        p.rect_filled(cb, 2.0, t.accent);
-        p.line_segment([cb.left_center() + vec2(3.0, 0.5), cb.center_bottom() + vec2(-1.0, -3.5)], Stroke::new(1.8, Color32::WHITE));
-        p.line_segment([cb.center_bottom() + vec2(-1.0, -3.5), cb.right_top() + vec2(-3.0, 3.5)], Stroke::new(1.8, Color32::WHITE));
+        p.rect_filled(cb, t.corner(2.0), t.accent);
+        p.line_segment([cb.left_center() + vec2(3.0, 0.5), cb.center_bottom() + vec2(-1.0, -3.5)], Stroke::new(1.8, t.on_accent()));
+        p.line_segment([cb.center_bottom() + vec2(-1.0, -3.5), cb.right_top() + vec2(-3.0, 3.5)], Stroke::new(1.8, t.on_accent()));
     } else {
-        p.rect_stroke(cb, 2.0, Stroke::new(1.5, t.text_faint), StrokeKind::Inside);
+        p.rect_stroke(cb, t.corner(2.0), Stroke::new(1.5, t.text_faint), StrokeKind::Inside);
     }
 }
 

@@ -110,20 +110,20 @@ fn home_texts(app: &mut VectorcraftApp, ctx: &egui::Context, events: Vec<egui::E
 }
 
 /// The Home screen lists the first recent files (#663), each by name and folder; a click opens it,
-/// and one that can't be opened says so. With none, there is no Recent Files section.
+/// and one that can't be opened says so. With none, it doesn't say "Where you left off".
 #[test]
 fn home_lists_recent_files_and_a_click_opens_one() {
     let mut app = VectorcraftApp::new(vectorcraft_engine::Session::new(), crate::Services::default());
     let ctx = egui::Context::default();
     crate::theme::install_fonts(&ctx);
     let has = |texts: &[(String, egui::Rect)], s: &str| texts.iter().any(|(t, _)| t == s);
-    assert!(!has(&home_texts(&mut app, &ctx, vec![]), "Recent Files"), "none: no section");
+    assert!(!has(&home_texts(&mut app, &ctx, vec![]), "Where you left off"), "none: no section");
     let dir = std::env::temp_dir().join("vectorcraft-home-recent");
     let missing = dir.join("Gone.svg").to_string_lossy().into_owned();
     app.ui.recent_files = (0..9).map(|i| dir.join(format!("Drawing {i}.svg")).to_string_lossy().into_owned()).collect();
     app.ui.recent_files.insert(0, missing);
     let texts = home_texts(&mut app, &ctx, vec![]);
-    assert!(has(&texts, "Recent Files") && has(&texts, "Gone.svg") && has(&texts, "Drawing 4.svg"), "{texts:?}");
+    assert!(has(&texts, "Where you left off") && has(&texts, "Gone.svg") && has(&texts, "Drawing 4.svg"), "{texts:?}");
     assert!(!has(&texts, "Drawing 5.svg"), "the first six only");
     assert!(has(&texts, &dir.to_string_lossy()), "with its folder");
     let at = texts.iter().find(|(t, _)| t == "Gone.svg").map(|(_, r)| r.center()).unwrap();

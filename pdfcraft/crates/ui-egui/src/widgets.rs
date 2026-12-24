@@ -13,12 +13,12 @@ pub fn mode_tab(ui: &mut egui::Ui, label: &str, active: bool) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(w + 22.0, 48.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, ui.is_enabled(), active, label));
     if resp.hovered() && !active {
-        ui.painter().rect_filled(rect.shrink2(vec2(2.0, 9.0)), CornerRadius::same(6), t.hover);
+        ui.painter().rect_filled(rect.shrink2(vec2(2.0, 9.0)), t.round(6), t.hover);
     }
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, if active { t.text } else { t.text_muted });
     if active {
         let r = Rect::from_min_max(rect.left_bottom() + vec2(11.0, -3.0), rect.right_bottom() - vec2(11.0, 0.0));
-        ui.painter().rect_filled(r, CornerRadius::same(1), t.text);
+        ui.painter().rect_filled(r, t.round(1), t.text);
     }
     resp
 }
@@ -31,11 +31,11 @@ pub fn pill_button(ui: &mut egui::Ui, label: &str, primary: bool) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(w + 26.0, 28.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
     let (fill, stroke, text) = if primary {
-        (if resp.hovered() { t.accent_text } else { t.accent }, Stroke::NONE, Color32::WHITE)
+        (if resp.hovered() { t.accent_hover() } else { t.accent }, Stroke::NONE, t.on_accent)
     } else {
         (if resp.hovered() { t.hover } else { t.card }, Stroke::new(1.2, t.text_muted), t.text)
     };
-    ui.painter().rect(rect, CornerRadius::same(14), fill, stroke, egui::StrokeKind::Inside);
+    ui.painter().rect(rect, t.round(14), fill, stroke, egui::StrokeKind::Inside);
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, text);
     resp
 }
@@ -48,7 +48,7 @@ pub fn ghost_button(ui: &mut egui::Ui, icon: &str, label: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(w + 38.0, 30.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
     if resp.hovered() {
-        ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+        ui.painter().rect_filled(rect, t.round(6), t.hover);
     }
     icons::paint(ui, Rect::from_min_size(rect.min + vec2(6.0, 6.0), vec2(18.0, 18.0)), icon, 17.0, t.icon);
     ui.painter().text(rect.left_center() + vec2(30.0, 0.0), Align2::LEFT_CENTER, label, font, t.text);
@@ -61,7 +61,7 @@ pub fn search_box(ui: &mut egui::Ui, placeholder: &str, width: f32) -> Response 
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 32.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), placeholder));
     let fill = if resp.hovered() { t.hover } else { t.field };
-    ui.painter().rect(rect, CornerRadius::same(16), fill, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    ui.painter().rect(rect, t.round(16), fill, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
     icons::paint(ui, Rect::from_min_size(rect.min + vec2(10.0, 8.0), vec2(16.0, 16.0)), "search", 15.0, t.text_muted);
     ui.painter().text(rect.left_center() + vec2(34.0, 0.0), Align2::LEFT_CENTER, placeholder, theme::regular(13.0), t.text_faint);
     let shortcut = ui.ctx().format_shortcut(&egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::K));
@@ -81,45 +81,6 @@ pub fn section_title(ui: &mut egui::Ui, text: &str) {
     ui.add_space(2.0);
 }
 
-/// Transient message at the bottom centre.
-pub fn toast(app: &mut PdfCraftApp, ctx: &egui::Context) {
-    let Some((msg, start)) = app.toast.clone() else { return };
-    let now = ctx.input(|i| i.time);
-    let start = if start == 0.0 { now } else { start };
-    app.toast = Some((msg.clone(), start));
-    if now - start > 3.5 {
-        app.toast = None;
-        return;
-    }
-    let t = Tokens::get(ctx);
-    let screen = ctx.content_rect();
-    // Above the progress notice while a job runs.
-    let card = if app.progress_notice.is_some() { ctx.data(|d| d.get_temp::<f32>(egui::Id::new(PROGRESS_HEIGHT))).unwrap_or(0.0) } else { 0.0 };
-    let lift = if card > 0.0 { 28.0 + card + 10.0 } else { 28.0 };
-    egui::Area::new(egui::Id::new("toast"))
-        .order(egui::Order::Tooltip)
-        .pivot(Align2::CENTER_BOTTOM)
-        .fixed_pos(screen.center_bottom() - vec2(0.0, lift))
-        .show(ctx, |ui| {
-            egui::Frame::NONE
-                .fill(if t.dark() { Color32::from_rgb(0xEC, 0xEC, 0xEF) } else { Color32::from_rgb(0x2A, 0x2A, 0x2F) })
-                .corner_radius(CornerRadius::same(8))
-                .inner_margin(egui::Margin::symmetric(16, 10))
-                .show(ui, |ui| {
-                    // An Area remembers its previous content width. A short notice
-                    // must not force the next validation message into a narrow column.
-                    // Allow natural short labels; wrap longer ones within the viewport,
-                    // including the frame's 32 points and 16-point outside margins.
-                    ui.set_max_width((screen.width() - 64.0).clamp(1.0, 560.0));
-                    ui.add(
-                        egui::Label::new(egui::RichText::new(msg).color(if t.dark() { Color32::from_rgb(0x22, 0x22, 0x26) } else { Color32::WHITE }))
-                            .wrap(),
-                    );
-                });
-        });
-    ctx.request_repaint_after(std::time::Duration::from_millis(100));
-}
-
 /// A background job's progress, shown at the bottom centre until the job is done.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProgressNotice {
@@ -132,7 +93,7 @@ pub struct ProgressNotice {
 }
 
 /// Where the progress notice keeps its height this frame, for placing the toast above it.
-const PROGRESS_HEIGHT: &str = "progress-notice-height";
+pub(crate) const PROGRESS_HEIGHT: &str = "progress-notice-height";
 
 /// Draw [`PdfCraftApp::progress_notice`]: the label, a bar that eases towards the fraction with
 /// a light sweeping across it, the percentage and Cancel. Returns true when Cancel was clicked.
@@ -140,12 +101,9 @@ pub fn progress_notice(app: &PdfCraftApp, ctx: &egui::Context) -> bool {
     let Some(p) = &app.progress_notice else { return false };
     let t = Tokens::get(ctx);
     let screen = ctx.content_rect();
-    // The same inverted card as the toast.
-    let (fill, text) = if t.dark() {
-        (Color32::from_rgb(0xEC, 0xEC, 0xEF), Color32::from_rgb(0x22, 0x22, 0x26))
-    } else {
-        (Color32::from_rgb(0x2A, 0x2A, 0x2F), Color32::WHITE)
-    };
+    // The same slip of paper as the note.
+    let p_wall = t.palette();
+    let text = p_wall.ink;
     let fraction = if p.fraction.is_finite() { p.fraction.clamp(0.0, 1.0) } else { 0.0 };
     let shown = ctx.animate_value_with_time(egui::Id::new("progress-notice-bar"), fraction, 0.3);
     let now = ctx.input(|i| i.time);
@@ -155,7 +113,8 @@ pub fn progress_notice(app: &PdfCraftApp, ctx: &egui::Context) -> bool {
         .pivot(Align2::CENTER_BOTTOM)
         .fixed_pos(screen.center_bottom() - vec2(0.0, 28.0))
         .show(ctx, |ui| {
-            egui::Frame::NONE.fill(fill).corner_radius(CornerRadius::same(10)).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
+            let paper = egui::Frame::NONE.fill(p_wall.paper).stroke(Stroke::new(1.0, p_wall.edge)).shadow(gallery_wall::style::lifted(&p_wall));
+            paper.inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
                 let width = 340.0_f32.min(screen.width() - 64.0).max(160.0);
                 ui.set_width(width);
                 ui.horizontal(|ui| {
@@ -165,7 +124,7 @@ pub fn progress_notice(app: &PdfCraftApp, ctx: &egui::Context) -> bool {
                     });
                 });
                 ui.add_space(6.0);
-                let (track, resp) = ui.allocate_exact_size(vec2(width, 6.0), Sense::hover());
+                let (track, resp) = ui.allocate_exact_size(vec2(width, 2.0), Sense::hover());
                 // The label above names the job; the bar carries the percentage.
                 resp.widget_info(|| {
                     let mut info = egui::WidgetInfo::new(egui::WidgetType::ProgressIndicator);
@@ -173,10 +132,10 @@ pub fn progress_notice(app: &PdfCraftApp, ctx: &egui::Context) -> bool {
                     info
                 });
                 let painter = ui.painter();
-                painter.rect_filled(track, CornerRadius::same(3), text.gamma_multiply(0.18));
+                painter.rect_filled(track, t.round(3), text.gamma_multiply(0.18));
                 let done = Rect::from_min_size(track.min, vec2(track.width() * shown, track.height()));
                 if done.width() > 0.5 {
-                    painter.rect_filled(done, CornerRadius::same(3), t.accent);
+                    painter.rect_filled(done, t.round(3), t.accent);
                     // A soft light sweeping along the filled part says the job is alive between
                     // updates.
                     let band = 48.0;
@@ -224,11 +183,13 @@ pub fn artcraft_mark(ui: &mut egui::Ui, size: f32) -> Response {
 /// Buttons for every community link (`pdfcraft_engine::links`), Discord first and prominent.
 /// Returns the registry command of the one clicked.
 pub fn community_links(ui: &mut egui::Ui) -> Option<&'static str> {
+    // The wall keeps its filled button for the one thing a screen is for.
+    let filled = Tokens::get(ui.ctx()).kind.wall().is_none();
     let mut clicked = None;
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         for (i, l) in pdfcraft_engine::links::LINKS.iter().enumerate() {
-            let resp = if i == 0 { icon_pill(ui, l.icon, tl!("Join our Discord"), true) } else { icon_pill(ui, l.icon, tl!(l.label), false) };
+            let resp = if i == 0 { icon_pill(ui, l.icon, tl!("Join our Discord"), filled) } else { icon_pill(ui, l.icon, tl!(l.label), false) };
             if resp.on_hover_text(l.url).clicked() {
                 clicked = Some(l.command);
             }
@@ -249,10 +210,10 @@ pub fn split_pill(ui: &mut egui::Ui, icon: &str, label: &str, more: &str) -> (Re
     let arrow = ui.interact(more_rect, ui.id().with(("split-pill-more", label)), Sense::click());
     main.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
     arrow.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), more));
-    let radius = CornerRadius::same(15);
+    let radius = t.round(15);
     ui.painter().rect(rect, radius, t.card, Stroke::new(1.2, t.text_muted), egui::StrokeKind::Inside);
-    let left = CornerRadius { nw: 15, sw: 15, ne: 0, se: 0 };
-    let right = CornerRadius { nw: 0, sw: 0, ne: 15, se: 15 };
+    let left = CornerRadius { ne: 0, se: 0, ..radius };
+    let right = CornerRadius { nw: 0, sw: 0, ..radius };
     for (r, resp, corners) in [(main_rect, &main, left), (more_rect, &arrow, right)] {
         if resp.hovered() {
             ui.painter().rect_filled(r.shrink(1.2), corners, t.hover);
@@ -273,11 +234,11 @@ pub fn icon_pill(ui: &mut egui::Ui, icon: &str, label: &str, primary: bool) -> R
     let (rect, resp) = ui.allocate_exact_size(vec2(w + 46.0, 30.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label));
     let (fill, stroke, text) = if primary {
-        (if resp.hovered() { t.accent_text } else { t.accent }, Stroke::NONE, Color32::WHITE)
+        (if resp.hovered() { t.accent_hover() } else { t.accent }, Stroke::NONE, t.on_accent)
     } else {
         (if resp.hovered() { t.hover } else { t.card }, Stroke::new(1.2, t.text_muted), t.text)
     };
-    ui.painter().rect(rect, CornerRadius::same(15), fill, stroke, egui::StrokeKind::Inside);
+    ui.painter().rect(rect, t.round(15), fill, stroke, egui::StrokeKind::Inside);
     crate::icons::paint(ui, Rect::from_min_size(rect.min + vec2(12.0, 7.0), vec2(16.0, 16.0)), icon, 15.0, text);
     ui.painter().text(rect.left_center() + vec2(34.0, 0.0), Align2::LEFT_CENTER, label, font, text);
     resp
@@ -295,11 +256,11 @@ mod tests {
             *now += 0.016;
             let output = ctx.run_ui(
                 egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(width, 900.0))), time: Some(*now), ..Default::default() },
-                |ui| toast(app, ui.ctx()),
+                |ui| crate::wall_ui::show_note(app, ui.ctx()),
             );
             output.drop_without_applying_deltas();
         }
-        ctx.memory(|memory| memory.area_rect(egui::Id::new("toast")).unwrap())
+        ctx.memory(|memory| memory.area_rect(egui::Id::new("gallery-wall.note")).unwrap())
     }
 
     #[test]

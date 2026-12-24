@@ -31,7 +31,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
             break;
         }
         let resp = ui.interact(r, egui::Id::new(("learn-card", &tut.id)), Sense::click());
-        p.rect_filled(r, 8.0, if resp.hovered() { Color32::from_rgb(0x2c, 0x2e, 0x37) } else { Color32::from_rgb(0x24, 0x26, 0x2e) });
+        p.rect_filled(r, t.round(8.0), if resp.hovered() { Color32::from_rgb(0x2c, 0x2e, 0x37) } else { Color32::from_rgb(0x24, 0x26, 0x2e) });
         // A small original badge: the step count in a circle.
         let badge = Rect::from_min_size(pos2(r.min.x + 16.0, r.min.y + 16.0), vec2(44.0, 44.0));
         p.circle_filled(badge.center(), 22.0, t.accent.gamma_multiply(0.25));
@@ -56,7 +56,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
             if running.as_deref() != Some(tut.id.as_str())
                 && let Err(e) = app.session.execute("learn.start", json!({"id": tut.id}))
             {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             app.ui.start_screen = false;
         }
@@ -93,7 +93,7 @@ pub fn coach(app: &mut EffectcraftApp, ctx: &egui::Context) {
         let pulse = (0.5 + 0.5 * (time * 4.0).sin()) as f32;
         let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("learn-highlight")));
         let hr = r.expand(3.0 + 2.0 * pulse);
-        p.rect_stroke(hr, 5.0, Stroke::new(2.0, t.accent.gamma_multiply(0.6 + 0.4 * pulse)), StrokeKind::Outside);
+        p.rect_stroke(hr, t.round(5.0), Stroke::new(2.0, t.accent.gamma_multiply(0.6 + 0.4 * pulse)), StrokeKind::Outside);
         app.auto.add("learn.highlight", hr, tp);
         ctx.request_repaint_after(std::time::Duration::from_millis(33));
     }
@@ -192,7 +192,7 @@ pub fn coach(app: &mut EffectcraftApp, ctx: &egui::Context) {
         }
         Some(a) => {
             if let Err(e) = app.session.execute("learn.step", json!({"action": a})) {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
         }
         None => {}

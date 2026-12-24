@@ -333,8 +333,8 @@ fn section(ui: &mut egui::Ui, app: &mut FilmcraftApp, name: &str, on: bool) -> (
     // enable switch (section bypass)
     let sw = Rect::from_center_size(pos2(r.max.x - 18.0, r.center().y), vec2(26.0, 14.0));
     let sw_resp = ui.interact(sw.expand(3.0), egui::Id::new(("lumetri-switch", name)), Sense::click());
-    ui.painter().rect_filled(sw, 7.0, if on { t.accent } else { Color32::from_rgb(0x55, 0x55, 0x55) });
-    ui.painter().circle_filled(pos2(if on { sw.max.x - 7.0 } else { sw.min.x + 7.0 }, sw.center().y), 5.0, Color32::WHITE);
+    ui.painter().rect_filled(sw, 0.0, if on { t.accent } else { Color32::from_rgb(0x55, 0x55, 0x55) });
+    ui.painter().circle_filled(pos2(if on { sw.max.x - 7.0 } else { sw.min.x + 7.0 }, sw.center().y), 5.0, t.on_accent);
     app.auto.add(&format!("lumetri.switch.{name}"), sw.expand(3.0), &format!("{name} on/off"));
     app.auto.add(&format!("lumetri.section.{name}"), r, name);
     if sw_resp.clicked() {
@@ -451,7 +451,7 @@ fn curve_editor(ui: &mut egui::Ui, e: &EffectInstance, id: &str, hue: bool, col:
     let h = if hue { w * 0.45 } else { w };
     let (area, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
     let p = ui.painter();
-    p.rect_filled(area, 2.0, Color32::from_rgb(0x16, 0x16, 0x16));
+    p.rect_filled(area, 0.0, Color32::from_rgb(0x16, 0x16, 0x16));
     for i in 1..4 {
         let f = i as f32 / 4.0;
         p.line_segment(
@@ -596,7 +596,7 @@ fn color_wheel(ui: &mut egui::Ui, e: &EffectInstance, mt: Tick, id: &str, lid: &
     // lightness slider (vertical) at the wheel's left edge
     let l = e.param(lid).map(|p| p.f64_at(mt)).unwrap_or(0.0) as f32;
     let track = Rect::from_min_max(pos2(area.min.x, area.min.y + 8.0), pos2(area.min.x + 4.0, area.max.y - 8.0));
-    p.rect_filled(track, 2.0, Color32::from_rgb(0x4b, 0x4b, 0x4b));
+    p.rect_filled(track, 0.0, Color32::from_rgb(0x4b, 0x4b, 0x4b));
     let ky = track.center().y - l / 100.0 * track.height() / 2.0;
     p.circle_stroke(pos2(track.center().x, ky), 4.0, Stroke::new(1.5, Color32::from_rgb(0xb0, 0xb0, 0xb0)));
     let lr = ui.interact(track.expand2(vec2(6.0, 0.0)), egui::Id::new(("wl", clip.0, lid)), Sense::click_and_drag());

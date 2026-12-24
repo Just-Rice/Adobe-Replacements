@@ -34,7 +34,7 @@ fn dropped_files(app: &mut EffectcraftApp, ctx: &egui::Context) {
     if let Some(p) = proj.first()
         && let Err(e) = crate::menus::invoke(app, ctx, "file.open", json!({"path": p}))
     {
-        app.ui.status = e;
+        app.failed(e);
     }
     if !rest.is_empty() {
         let viewer = app.auto.find("viewer.area").map(|e| Rect::from_min_size(egui::pos2(e.rect[0], e.rect[1]), egui::vec2(e.rect[2], e.rect[3])));
@@ -43,7 +43,7 @@ fn dropped_files(app: &mut EffectcraftApp, ctx: &egui::Context) {
         let params =
             json!({"paths": rest, "drag": true, "importAs": app.session.prefs.drag_import_as(), "addToComp": at.is_some(), "position": at, "background": true});
         if let Err(e) = crate::menus::invoke(app, ctx, "file.import", params) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }
@@ -144,6 +144,6 @@ fn video_preview(app: &mut EffectcraftApp, ctx: &egui::Context) {
         }
     });
     if closed && let Err(e) = app.set_pref("video.enableOutput", Value::Bool(false)) {
-        app.ui.status = e;
+        app.failed(e);
     }
 }

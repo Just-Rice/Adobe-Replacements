@@ -112,9 +112,9 @@ fn tiles(ui: &mut Ui, st: &DocState, sel: &[u64], ev: &mut Events) {
             let (r, resp) = ui.allocate_exact_size(TILE, Sense::click());
             let on = sel.contains(&a.id);
             if on {
-                ui.painter().rect_filled(r, 2.0, t.row_selected);
+                ui.painter().rect_filled(r, t.round(2), t.row_selected);
             } else if resp.hovered() {
-                ui.painter().rect_filled(r, 2.0, t.hover);
+                ui.painter().rect_filled(r, t.round(2), t.hover);
             }
             let th = Rect::from_min_size(egui::pos2(r.center().x - THUMB / 2.0, r.top() + 4.0), vec2(THUMB, THUMB));
             paint_thumb(ui, st, a, th);
@@ -165,7 +165,7 @@ fn drop_zone(ui: &Ui, zone: &egui::Response, ev: &mut Events) {
 
 /// Run `cmd`, reporting a failure in the status bar.
 fn run(app: &mut VectorcraftApp, cmd: &str, params: Value) -> Option<Value> {
-    app.run(cmd, params).map_err(|e| app.status(e)).ok()
+    app.run(cmd, params).map_err(|e| app.failed(e)).ok()
 }
 
 /// Collect `ids` (else the selection) as assets (one of them all with `single`), and select them
@@ -216,7 +216,7 @@ fn export_now(app: &mut VectorcraftApp, ids: Vec<u64>, files_each: usize) {
         p["openLocation"] = json!(saved.get("openLocation").and_then(Value::as_bool).unwrap_or(true));
     }
     if let Err(e) = io::export_files(app, "assets.export", p) {
-        app.status(e);
+        app.failed(e);
     }
 }
 

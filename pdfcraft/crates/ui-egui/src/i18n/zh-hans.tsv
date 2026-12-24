@@ -892,6 +892,8 @@
 	Use system setting	跟随系统设置
 	Light gray	浅灰色
 	Dark gray	深灰色
+	Gallery wall	画廊
+	Gallery wall (dim)	画廊(暗)
 	Current page	当前页
 	Selected pages	选定的页面
 	Document language	文档语言
@@ -1934,7 +1936,7 @@
 	Radio	单选按钮
 	Remove redaction marks	移除密文标记
 	Rename bookmark	重命名书签
-	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	渲染：hayro（初期实现） · 界面：egui · 图标：Lucide（ISC） · 字体：Inter、JetBrains Mono、Dancing Script（OFL）
+	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)	渲染：hayro（初期实现） · 界面：egui · 图标：Lucide（ISC） · 字体：Instrument Sans、Inter、JetBrains Mono、Dancing Script（OFL）
 	Replace page	替换页面
 	Resize comment	调整注释大小
 	Rotate image	旋转图像

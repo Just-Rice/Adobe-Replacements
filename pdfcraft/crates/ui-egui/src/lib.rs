@@ -94,6 +94,7 @@ mod recovery;
 mod system_fonts;
 pub mod theme;
 pub mod updates;
+mod wall_ui;
 mod wheel_pager;
 mod widgets;
 
@@ -339,6 +340,9 @@ pub struct RecentFile {
     pub size: usize,
 }
 
+/// Raised when the default look changes, so settings that only recorded the old default follow it.
+const THEME_VERSION: u64 = 2;
+
 pub struct PdfCraftApp {
     pub session: Session,
     pub views: Vec<DocView>,
@@ -464,6 +468,7 @@ pub struct PdfCraftApp {
     pub optimize_run: Option<optimize_ui::OptimizeRun>,
     /// A background job's progress card (see [`widgets::progress_notice`]).
     pub progress_notice: Option<widgets::ProgressNotice>,
+    wall: wall_ui::WallState,
     /// Pages copied or cut in Organize Pages, ready to paste (into any document).
     pub page_clipboard: Option<PageClip>,
     /// Files dropped on the page grid, waiting for the pointer to say which gap they go to.
@@ -605,8 +610,8 @@ impl PdfCraftApp {
             quick_tool: QuickTool::Select,
             space_hand: None,
             comment_prefs: Default::default(),
-            theme: ThemeKind::Light,
-            theme_preference: ThemePreference::Light,
+            theme: ThemeKind::default(),
+            theme_preference: ThemePreference::default(),
             language: i18n::AUTO.to_string(),
             dialog: None,
             update_source: None,
@@ -669,6 +674,7 @@ impl PdfCraftApp {
             optimize_draft: OptimizeDraft::default(),
             optimize_run: None,
             progress_notice: None,
+            wall: Default::default(),
             page_clipboard: None,
             grid_drop: None,
             last_snapshot: None,
@@ -1092,6 +1098,8 @@ impl PdfCraftApp {
 
     pub fn notify(&mut self, msg: impl Into<String>) {
         self.toast = Some((msg.into(), 0.0));
+        self.wall.failed = false;
+        self.wall.slip = None;
     }
 
     /// Notify with a static message in the UI language.
@@ -1103,11 +1111,14 @@ impl PdfCraftApp {
     /// English wording would break silently whenever it changes.
     pub fn notify_error(&mut self, error: impl std::fmt::Display) {
         self.notify(error.to_string());
+        self.wall.failed = true;
     }
 
     /// Notify with a `{name}`-style template in the UI language (placeholders filled once).
     pub fn notify_fmt(&mut self, template: &str, args: &[(&str, &str)]) {
         self.notify(i18n::fmt(tl!(template), args));
+        // Templates that carry an error's own text report a failure.
+        self.wall.failed = args.iter().any(|(name, _)| *name == "e");
     }
 
     pub fn set_theme_preference(&mut self, preference: ThemePreference) {
@@ -1172,6 +1183,8 @@ impl PdfCraftApp {
             "recent": self.recent,
             "pinned_folders": self.pinned.folders,
             "theme": self.theme_preference,
+            // Written since the Gallery wall became the default look.
+            "theme_version": THEME_VERSION,
             "default_mode": self.default_mode,
             "default_layout": self.view_defaults.layout.as_str(),
             "default_zoom": self.view_defaults.zoom_name(),
@@ -1205,7 +1218,11 @@ impl PdfCraftApp {
             self.recent = r;
         }
         self.pinned.restore(&v["pinned_folders"]);
-        if let Ok(preference) = serde_json::from_value::<ThemePreference>(v["theme"].clone()) {
+        if let Ok(mut preference) = serde_json::from_value::<ThemePreference>(v["theme"].clone()) {
+            // Settings from before the wall say "Light" whether or not anyone chose it.
+            if v["theme_version"].as_u64().unwrap_or(0) < THEME_VERSION && preference == ThemePreference::Light {
+                preference = ThemePreference::default();
+            }
             self.set_theme_preference(preference);
         }
         if let Ok(mode) = serde_json::from_value::<Mode>(v["default_mode"].clone()) {
@@ -1276,10 +1293,12 @@ impl PdfCraftApp {
             }
             ("theme", _) => {
                 let preference = match value {
+                    "wall" => ThemePreference::Wall,
+                    "wall-dim" => ThemePreference::WallDim,
                     "system" => ThemePreference::System,
                     "light" => ThemePreference::Light,
                     "dark" => ThemePreference::Dark,
-                    _ => return Err("theme must be light, dark, or system".into()),
+                    _ => return Err("theme must be wall, wall-dim, light, dark, or system".into()),
                 };
                 self.set_theme_preference(preference);
             }
@@ -1587,6 +1606,7 @@ impl eframe::App for PdfCraftApp {
             }
         }
         self.sync_theme(ctx);
+        wall_ui::follow_tab(self, ctx);
         // Before taking this frame's drop: the grid must be drawn once with the pointer where
         // the files were let go before the gap is read.
         self.finish_grid_drop(ctx);
@@ -1705,7 +1725,10 @@ impl eframe::App for PdfCraftApp {
             dialogs::show(self, &ctx);
             // Notices too: a refused field value or a failed save must be seen in full screen.
             self.show_progress(&ctx);
-            widgets::toast(self, &ctx);
+            wall_ui::show_note(self, &ctx);
+            return;
+        }
+        if wall_ui::show_step_back(self, ui) {
             return;
         }
         chrome::tab_strip(self, ui);
@@ -1729,6 +1752,6 @@ impl eframe::App for PdfCraftApp {
         palette::show(self, &ctx);
         dialogs::show(self, &ctx);
         self.show_progress(&ctx);
-        widgets::toast(self, &ctx);
+        wall_ui::show_note(self, &ctx);
     }
 }

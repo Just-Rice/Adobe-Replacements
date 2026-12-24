@@ -29,7 +29,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let r = Rect::from_min_size(rect.min + vec2(24.0 + i as f32 * (cw + 16.0), 90.0), vec2(cw, 150.0));
         let resp = ui.interact(r, egui::Id::new(("imp", *cmd)), Sense::click());
         app.auto.add(&format!("import.{cmd}"), r, title);
-        ui.painter().rect_filled(r, 8.0, if resp.hovered() { t.hover } else { t.tl_header_bg });
+        ui.painter().rect_filled(r, 0.0, if resp.hovered() { t.hover } else { t.tl_header_bg });
         ui.painter().text(r.min + vec2(16.0, 110.0), Align2::LEFT_CENTER, *title, Tokens::semibold(14.0), t.text);
         ui.painter().text(r.min + vec2(16.0, 132.0), Align2::LEFT_CENTER, *sub, Tokens::ui(11.5), t.text_dim);
         crate::icons::paint(
@@ -58,11 +58,11 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let resp = ui.interact(r, egui::Id::new(("imp-link", *id)), Sense::click()).on_hover_text(*url);
         app.auto.add(&format!("import.link.{}", id.trim_start_matches("help.")), r, label);
         let (bg, fg) = if primary {
-            (if resp.hovered() { t.accent_hover } else { t.accent }, Color32::WHITE)
+            (if resp.hovered() { t.accent_hover } else { t.accent }, t.on_accent)
         } else {
             (if resp.hovered() { t.hover } else { t.tl_header_bg }, t.text)
         };
-        ui.painter().rect_filled(r, 8.0, bg);
+        ui.painter().rect_filled(r, 0.0, bg);
         let icon = [crate::icons::Icon::Chat, crate::icons::Icon::Globe, crate::icons::Icon::Globe, crate::icons::Icon::Code][i];
         crate::icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 20.0, r.center().y), vec2(16.0, 16.0)), icon, fg);
         ui.painter().galley(pos2(r.min.x + 34.0, r.center().y - g.size().y / 2.0), g, fg);

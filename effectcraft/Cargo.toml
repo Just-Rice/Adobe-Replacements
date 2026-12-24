@@ -12,6 +12,7 @@ repository = "https://github.com/storytold/effectcraft"
 
 [workspace.dependencies]
 # internal
+gallery-wall = { path = "../gallery-wall" }
 effectcraft-time = { path = "crates/time" }
 effectcraft-geom = { path = "crates/geom" }
 effectcraft-color = { path = "crates/color" }

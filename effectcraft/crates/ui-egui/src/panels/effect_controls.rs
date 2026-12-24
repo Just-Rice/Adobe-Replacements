@@ -54,7 +54,7 @@ pub fn reveal_applied(app: &mut EffectcraftApp, params: &serde_json::Value) {
         let props = app.session.state.selected_props.clone();
         match app.session.execute("layer.select", json!({"layers": [l.0]})) {
             Ok(_) => app.session.state.selected_props = props,
-            Err(e) => app.ui.status = e.to_string(),
+            Err(e) => app.failed(e.to_string()),
         }
     }
     app.raise_panel(crate::dock::PanelKind::EffectControls);
@@ -395,7 +395,7 @@ fn prop_row(
                 let x1 = gr.min.x + gr.width() * (k + 1) as f32 / n as f32;
                 p.rect_filled(Rect::from_min_max(pos2(x0, gr.min.y), pos2(x1, gr.max.y)), 0.0, c);
             }
-            p.rect_stroke(gr, 2.0, Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
+            p.rect_stroke(gr, t.round(2.0), Stroke::new(1.0, t.field_border), egui::StrokeKind::Inside);
             app.auto.add(&format!("effectControls.prop.{uid}.value"), gr, &prop.name);
         }
         _ => {}
@@ -447,9 +447,9 @@ fn slider_row(
     if tr.width() < 40.0 {
         return;
     }
-    p.rect_filled(tr, 2.0, t.field_bg);
+    p.rect_filled(tr, t.round(2.0), t.field_bg);
     let f = ((v - slider_min) / (slider_max - slider_min)).clamp(0.0, 1.0) as f32;
-    p.rect_filled(Rect::from_min_max(tr.min, pos2(tr.min.x + tr.width() * f, tr.max.y)), 2.0, t.accent.gamma_multiply(0.7));
+    p.rect_filled(Rect::from_min_max(tr.min, pos2(tr.min.x + tr.width() * f, tr.max.y)), t.round(2.0), t.accent.gamma_multiply(0.7));
     p.circle_filled(pos2(tr.min.x + tr.width() * f, tr.center().y), 5.0, t.text);
     let dec = decimals as usize;
     p.text(pos2(tr.min.x, tr.max.y + 4.0), Align2::LEFT_TOP, format!("{slider_min:.dec$}"), Tokens::ui(10.5), t.text_dim);
@@ -1117,7 +1117,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     }
     for (id, params) in actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, &id, params) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }
@@ -1176,7 +1176,7 @@ pub fn viewer_hook(
             {
                 let sw = Rect::from_min_size(hp + vec2(14.0, 14.0), vec2(26.0, 18.0));
                 painter.rect_filled(sw, 2.0, Color32::from_rgb((s[0] * 255.0) as u8, (s[1] * 255.0) as u8, (s[2] * 255.0) as u8));
-                painter.rect_stroke(sw, 2.0, Stroke::new(1.0, Color32::WHITE), egui::StrokeKind::Outside);
+                painter.rect_stroke(sw, t.round(2.0), Stroke::new(1.0, Color32::WHITE), egui::StrokeKind::Outside);
             }
         }
         if resp.clicked()
@@ -1256,7 +1256,7 @@ pub fn viewer_hook(
     }
     for (id, params) in actions {
         if let Err(e) = crate::menus::invoke(app, &ctx, &id, params) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }

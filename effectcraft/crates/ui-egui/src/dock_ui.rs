@@ -127,7 +127,7 @@ impl EffectcraftApp {
             && self.session.script_ui.window(id).is_some()
             && let Err(e) = self.session.execute("scriptui.close", serde_json::json!({"window": id}))
         {
-            self.ui.status = e.to_string();
+            self.failed(e.to_string());
         }
         self.ui.dock.close(p);
         self.edit_layout(|l| l.unfloat(p));
@@ -406,7 +406,7 @@ impl EffectcraftApp {
         // Ghost of the dragged tab.
         let g = painter.layout_no_wrap(p.title().to_string(), crate::theme::Tokens::ui(12.0), Color32::WHITE);
         let gr = Rect::from_min_size(pos + vec2(12.0, 10.0), g.size() + vec2(16.0, 8.0));
-        painter.rect_filled(gr, 4.0, t.focus.gamma_multiply(0.85));
+        painter.rect_filled(gr, t.round(4.0), t.focus.gamma_multiply(0.85));
         painter.galley(gr.min + vec2(8.0, 4.0), g, Color32::WHITE);
         ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
         ctx.request_repaint();

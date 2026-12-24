@@ -1,6 +1,8 @@
 //! Design system: themes, colour tokens, radii, typography.
 //!
-//! - **Studio** (default): near-black surfaces, rounded cards, Inter + JetBrains Mono, soft violet
+//! - **Gallery Wall** (default) and **Gallery Wall (Dim)**: the look all seven apps share. Colours,
+//!   type and timings come from the `gallery-wall` crate; the rules are in `DESIGN.md` at the root.
+//! - **Studio**: near-black surfaces, rounded cards, Inter + JetBrains Mono, soft violet
 //!   accent. Modelled on the look of modern pro editors (such as Photoshop 2025).
 //! - **Studio Light**: the same system on light surfaces.
 //! - **Classic**: a deliberately Windows-2000-era look (grey bevels, square corners, navy selection)
@@ -15,10 +17,14 @@ use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
+    /// The shared look: the work on a plain bright wall, one red dot (default).
+    #[default]
+    Wall,
+    /// The same wall with the lights down.
+    WallDim,
     /// Photoshop-style Spectrum dark: flat charcoal panels, tab strips, blue accents (darkest brightness).
     Pro,
-    /// Photoshop's default (second) interface brightness: #535353 panels, #282828 canvas (default).
-    #[default]
+    /// Photoshop's default (second) interface brightness: #535353 panels, #282828 canvas.
     ProMedium,
     Studio,
     StudioLight,
@@ -26,9 +32,12 @@ pub enum ThemeKind {
 }
 
 impl ThemeKind {
-    pub const ALL: [ThemeKind; 5] = [ThemeKind::Pro, ThemeKind::ProMedium, ThemeKind::Studio, ThemeKind::StudioLight, ThemeKind::Classic];
+    pub const ALL: [ThemeKind; 7] =
+        [ThemeKind::Wall, ThemeKind::WallDim, ThemeKind::Pro, ThemeKind::ProMedium, ThemeKind::Studio, ThemeKind::StudioLight, ThemeKind::Classic];
     pub fn label(self) -> &'static str {
         match self {
+            ThemeKind::Wall => "Gallery Wall",
+            ThemeKind::WallDim => "Gallery Wall (Dim)",
             ThemeKind::Pro => "Pro (Dark)",
             ThemeKind::ProMedium => "Pro (Medium Gray)",
             ThemeKind::Studio => "Studio (Dark)",
@@ -40,11 +49,21 @@ impl ThemeKind {
     /// `window.theme.<id>`.
     pub fn id(self) -> &'static str {
         match self {
+            ThemeKind::Wall => "wall",
+            ThemeKind::WallDim => "wallDim",
             ThemeKind::Pro => "pro",
             ThemeKind::ProMedium => "proMedium",
             ThemeKind::Studio => "studio",
             ThemeKind::StudioLight => "studioLight",
             ThemeKind::Classic => "classic",
+        }
+    }
+    /// The shared wall this theme hangs on, if it is one of the two.
+    pub fn wall(self) -> Option<gallery_wall::Wall> {
+        match self {
+            ThemeKind::Wall => Some(gallery_wall::Wall::Bright),
+            ThemeKind::WallDim => Some(gallery_wall::Wall::Dim),
+            _ => None,
         }
     }
     pub fn next(self) -> Self {
@@ -53,6 +72,8 @@ impl ThemeKind {
     }
     pub fn from_name(s: &str) -> Option<Self> {
         match s.to_ascii_lowercase().replace([' ', '_', '-', '(', ')'], "").as_str() {
+            "wall" | "gallerywall" => Some(ThemeKind::Wall),
+            "walldim" | "gallerywalldim" => Some(ThemeKind::WallDim),
             "pro" | "prodark" | "photoshop" | "dark" => Some(ThemeKind::Pro),
             "promedium" | "promediumgray" | "medium" | "mediumgray" => Some(ThemeKind::ProMedium),
             "studio" | "studiodark" => Some(ThemeKind::Studio),
@@ -88,6 +109,9 @@ pub struct Tokens {
     pub text_faint: Color32,
     pub icon: Color32,
     pub accent: Color32,
+    /// The red dot: what is selected or live, on the canvas and in lists. Other themes use their
+    /// accent.
+    pub mark: Color32,
     pub accent_soft: Color32,
     pub accent_border: Color32,
     pub accent_text: Color32,
@@ -125,8 +149,83 @@ impl Tokens {
         [Color32::from_black_alpha(160), Color32::from_white_alpha(235)]
     }
 
+    /// PhotoCraft's tokens on the shared wall. Controls are ink; only `mark` is red.
+    fn hung_on(kind: ThemeKind, p: &gallery_wall::Palette) -> Self {
+        Tokens {
+            kind,
+            chrome: p.ground,
+            canvas: p.hang,
+            canvas_dot: p.hang,
+            dock: p.ground,
+            card: p.ground,
+            card_border: p.hairline,
+            field: p.paper,
+            field_border: p.edge,
+            hover: p.hover,
+            pressed: p.pressed,
+            text: p.ink,
+            text_dim: p.label,
+            text_faint: p.faint,
+            icon: p.label,
+            accent: p.ink,
+            mark: p.mark,
+            accent_soft: p.selected,
+            accent_border: p.selected,
+            accent_text: p.ink,
+            separator: p.hairline,
+            shadow: p.shadow,
+            primary_bg: p.primary().0,
+            primary_text: p.primary().1,
+            danger: p.mark,
+            warning: p.caution,
+            radius_sm: 0.0,
+            radius: 0.0,
+            radius_lg: 0.0,
+            bevel: false,
+            pro: true,
+            tab_strip: p.ground,
+            row_selected: p.selected,
+            histogram_bg: p.hang,
+            histogram_level: if p.is_dim() { 225 } else { 140 },
+            caption_close: p.mark,
+            caption_close_text: p.on_mark,
+            scrim: p.scrim,
+        }
+    }
+
+    /// Ticks and text on an `accent` fill (`accent_text` is for `accent_soft`).
+    pub fn on_accent(&self) -> Color32 {
+        self.kind.wall().map_or(Color32::WHITE, |w| w.palette().primary().1)
+    }
+
+    /// Handles drawn over the document, inside a `mark` outline.
+    pub fn handle(&self) -> Color32 {
+        self.kind.wall().map_or(self.accent_text, |w| w.palette().on_mark)
+    }
+
+    /// A corner radius that is `r` in the older themes. On the wall every corner is square.
+    pub fn corner(&self, r: f32) -> f32 {
+        if self.kind.wall().is_some() { 0.0 } else { r }
+    }
+
+    /// The red dot beside something selected or live (Gallery Wall only; the older themes have
+    /// their own ways of showing it).
+    pub fn paint_mark(&self, painter: &egui::Painter, at: egui::Pos2) {
+        if self.kind.wall().is_some() {
+            painter.circle_filled(at, 2.5, self.mark);
+        }
+    }
+
+    /// The shared palette behind these tokens. The older themes borrow the wall nearest to them, so
+    /// notes and empty states read the same everywhere.
+    pub fn palette(&self) -> gallery_wall::Palette {
+        self.kind.wall().unwrap_or(if self.dark() { gallery_wall::Wall::Dim } else { gallery_wall::Wall::Bright }).palette()
+    }
+
     pub fn for_kind(kind: ThemeKind) -> Self {
         match kind {
+            ThemeKind::Wall => Tokens::hung_on(kind, &gallery_wall::Wall::Bright.palette()),
+            ThemeKind::WallDim => Tokens::hung_on(kind, &gallery_wall::Wall::Dim.palette()),
             // Sampled from Photoshop 2026's default brightness (raw display values).
             ThemeKind::ProMedium => Tokens {
                 kind,
@@ -165,6 +264,7 @@ impl Tokens {
                 text_faint: Color32::from_rgb(128, 128, 128),
                 icon: Color32::from_rgb(200, 200, 200),
                 accent: Color32::from_rgb(55, 142, 240),
+                mark: Color32::from_rgb(55, 142, 240),
                 accent_soft: Color32::from_rgb(78, 78, 78),
                 accent_border: Color32::from_rgb(55, 142, 240),
                 accent_text: Color32::WHITE,
@@ -204,6 +304,7 @@ impl Tokens {
                 text_faint: Color32::from_rgb(96, 96, 104),
                 icon: Color32::from_rgb(196, 196, 204),
                 accent: Color32::from_rgb(139, 124, 246),
+                mark: Color32::from_rgb(139, 124, 246),
                 accent_soft: Color32::from_rgba_unmultiplied(139, 124, 246, 46),
                 accent_border: Color32::from_rgba_unmultiplied(160, 148, 255, 110),
                 accent_text: Color32::from_rgb(214, 208, 255),
@@ -243,6 +344,7 @@ impl Tokens {
                 text_faint: Color32::from_rgb(150, 150, 160),
                 icon: Color32::from_rgb(60, 60, 68),
                 accent: Color32::from_rgb(108, 92, 231),
+                mark: Color32::from_rgb(108, 92, 231),
                 accent_soft: Color32::from_rgba_unmultiplied(108, 92, 231, 36),
                 accent_border: Color32::from_rgba_unmultiplied(108, 92, 231, 120),
                 accent_text: Color32::from_rgb(80, 64, 200),
@@ -282,6 +384,7 @@ impl Tokens {
                 text_faint: Color32::from_rgb(128, 128, 128),
                 icon: Color32::BLACK,
                 accent: Color32::from_rgb(10, 36, 106),
+                mark: Color32::from_rgb(10, 36, 106),
                 accent_soft: Color32::from_rgb(10, 36, 106),
                 accent_border: Color32::from_rgb(10, 36, 106),
                 accent_text: Color32::WHITE,
@@ -362,11 +465,11 @@ impl Tokens {
     }
 
     pub fn dark(&self) -> bool {
-        matches!(self.kind, ThemeKind::Studio | ThemeKind::Pro | ThemeKind::ProMedium)
+        matches!(self.kind, ThemeKind::WallDim | ThemeKind::Studio | ThemeKind::Pro | ThemeKind::ProMedium)
     }
 }
 
-/// Register Inter (UI) and JetBrains Mono (numbers) plus named weights.
+/// Register Instrument Sans (UI, with Inter behind it) and JetBrains Mono (numbers) plus named weights.
 pub fn install_fonts(ctx: &egui::Context) {
     install_fonts_with(ctx, crate::cjk_fonts::Sources::system());
 }
@@ -390,6 +493,16 @@ pub fn install_fonts_with(ctx: &egui::Context, cjk: crate::cjk_fonts::Sources) {
         stack.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(fam.into()), stack);
     }
+    use gallery_wall::fonts::Weight;
+    gallery_wall::fonts::lead(
+        &mut fonts,
+        &[
+            (FontFamily::Proportional, Weight::Regular),
+            (FontFamily::Monospace, Weight::Figures),
+            (FontFamily::Name("medium".into()), Weight::Medium),
+            (FontFamily::Name("semibold".into()), Weight::SemiBold),
+        ],
+    );
     let size = ui_font_size(ctx);
     for (name, data) in &mut fonts.font_data {
         size_ui_font(ctx, name, Arc::make_mut(data));
@@ -523,6 +636,13 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     v.popup_shadow = egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: t.shadow };
     v.selection.bg_fill = if t.bevel || t.pro { t.accent } else { t.accent_soft };
     v.selection.stroke = Stroke::new(1.0, t.accent_text);
+    if let Some(wall) = kind.wall() {
+        let p = wall.palette();
+        v.selection.bg_fill = p.text_selection;
+        v.selection.stroke = Stroke::new(1.0, p.ink);
+        v.window_fill = p.paper;
+        v.window_stroke = Stroke::new(1.0, p.edge);
+    }
     v.slider_trailing_fill = true;
     v.handle_shape = egui::style::HandleShape::Circle;
     v.striped = false;
@@ -566,6 +686,7 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
         s.spacing.icon_width = 14.0;
         s.visuals.indent_has_left_vline = false;
         s.interaction.tooltip_delay = TOOLTIP_DELAY;
+        s.animation_time = gallery_wall::motion::FADE;
         // Thin overlay scrollbars that appear on hover (Photoshop/macOS style).
         s.spacing.scroll = if t.bevel { egui::style::ScrollStyle::solid() } else { egui::style::ScrollStyle::thin() };
         s.spacing.tooltip_width = 280.0;
@@ -683,6 +804,24 @@ mod tests {
         let m = Tokens::for_kind(ThemeKind::ProMedium);
         assert!(m.pro && m.dark() && m.kind == ThemeKind::ProMedium && m.card == Color32::from_rgb(83, 83, 83));
         assert_eq!(ThemeKind::from_name("neon"), None);
+        for wall in gallery_wall::Wall::ALL {
+            let kind = ThemeKind::from_name(wall.id()).unwrap();
+            assert_eq!((kind.wall(), kind.label()), (Some(wall), wall.label()));
+            assert_eq!(Tokens::for_kind(kind).dark(), wall == gallery_wall::Wall::Dim);
+        }
+    }
+
+    /// The red is for what is selected or live, so no control may be filled with it.
+    #[test]
+    fn on_the_wall_controls_are_ink() {
+        for kind in [ThemeKind::Wall, ThemeKind::WallDim] {
+            let t = Tokens::for_kind(kind);
+            for c in [t.accent, t.accent_soft, t.accent_border, t.primary_bg, t.row_selected] {
+                assert_ne!(c, t.mark);
+            }
+            assert!(gallery_wall::palette::contrast(t.accent, t.on_accent()) > 9.0);
+            assert!(gallery_wall::palette::contrast(t.accent_soft, t.accent_text) > 9.0);
+        }
     }
 
     #[test]
@@ -799,6 +938,7 @@ pub mod live {
                 text_faint,
                 icon,
                 accent,
+                mark,
                 accent_soft,
                 accent_border,
                 accent_text,

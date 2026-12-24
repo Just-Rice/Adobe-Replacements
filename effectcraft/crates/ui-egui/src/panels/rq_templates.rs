@@ -7,7 +7,7 @@
 //! `templates.newName`, `templates.saveFromItem`, `templates.ok`.
 
 use effectcraft_engine::project::render_templates::{RenderTemplates, TemplateKind, TemplateSlot};
-use egui::{Color32, vec2};
+use egui::vec2;
 use serde_json::{Value, json};
 
 use crate::theme::Tokens;
@@ -149,14 +149,14 @@ pub fn show(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         });
         ui.add_space(12.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
             app.auto.add("templates.ok", r.rect, "OK");
             close = r.clicked();
         });
     });
     for (id, p) in actions {
         if let Err(e) = app.session.execute(id, p) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     ctx.data_mut(|d| d.insert_temp(state_id(), st));

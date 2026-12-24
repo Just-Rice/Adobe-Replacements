@@ -161,7 +161,7 @@ fn cell_ui(
     let thumb = Rect::from_min_size(cell.min, vec2(cell.width(), th));
     let s = with_profile_id(d, p_id);
     let painter = ui.painter();
-    painter.rect_filled(thumb, 3.0, t.canvas);
+    painter.rect_filled(thumb, 0.0, t.canvas);
     if let Some(job) = app.session.variant_job(id, &s, THUMB_EDGE)
         && let Some(tex) = app.renderer.variant(job)
     {
@@ -169,9 +169,9 @@ fn cell_ui(
     }
     let applied = d.profile.id == p_id;
     if applied {
-        painter.rect_stroke(thumb.expand(1.0), 4.0, Stroke::new(2.0, t.pick), egui::StrokeKind::Outside);
+        painter.rect_stroke(thumb.expand(1.0), 0.0, Stroke::new(2.0, t.pick), egui::StrokeKind::Outside);
     } else if resp.hovered() {
-        painter.rect_stroke(thumb, 3.0, Stroke::new(1.0, t.text_dim), egui::StrokeKind::Outside);
+        painter.rect_stroke(thumb, 0.0, Stroke::new(1.0, t.text_dim), egui::StrokeKind::Outside);
     }
     let name_color = if applied { t.text } else { t.text_label };
     painter.text(

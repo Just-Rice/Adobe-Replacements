@@ -159,8 +159,8 @@ fn apply(app: &mut EffectcraftApp, params: serde_json::Value, pairs: usize, what
 fn graph(app: &mut EffectcraftApp, ui: &mut egui::Ui, g: Rect, curve: &mut EaseCurve) {
     let t = app.tokens;
     let p = ui.painter().with_clip_rect(g);
-    p.rect_filled(g, 3.0, t.field_bg);
-    p.rect_stroke(g, 3.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    p.rect_filled(g, t.round(3.0), t.field_bg);
+    p.rect_stroke(g, t.round(3.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     app.auto.add("easePresets.graph", g, "Ease curve");
     let plot = g.shrink2(vec2(16.0, 6.0));
     let at = |x: f64, v: f64| to_screen(plot, V_MIN, V_MAX, x, v);
@@ -173,7 +173,7 @@ fn graph(app: &mut EffectcraftApp, ui: &mut egui::Ui, g: Rect, curve: &mut EaseC
     let mut next = None;
     for (out, key, h) in [(true, at(0.0, 0.0), at(x1, y1)), (false, at(1.0, 1.0), at(x2, y2))] {
         p.line_segment([key, h], Stroke::new(1.0, t.text_dim));
-        p.rect_filled(Rect::from_center_size(key, vec2(7.0, 7.0)), 1.0, t.keyframe);
+        p.rect_filled(Rect::from_center_size(key, vec2(7.0, 7.0)), t.round(1.0), t.keyframe);
         let r = Rect::from_center_size(h, vec2(14.0, 14.0));
         let resp = ui.interact(r, egui::Id::new(("easePresets.handle", out)), Sense::drag());
         app.auto.add(if out { "easePresets.handle.out" } else { "easePresets.handle.in" }, r, if out { "Out handle" } else { "In handle" });

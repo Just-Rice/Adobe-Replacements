@@ -136,7 +136,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     if let Some(ids) = widgets::art_drop(ui, &zone)
         && let Err(e) = app.run("brush.new", json!({ "type": "art", "ids": ids }))
     {
-        app.status(e);
+        app.failed(e);
     }
     if let Some(name) = clicked {
         let has_sel = app.session.active().is_some_and(|d| !d.selection.is_empty());

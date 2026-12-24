@@ -111,7 +111,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) -> bool {
             run(app, d, a, &preset.name)
         };
         if let Err(e) = r {
-            app.status(e);
+            app.failed(e);
         }
     }
     false

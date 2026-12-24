@@ -123,7 +123,7 @@ fn insert(app: &mut VectorcraftApp, ch: char) {
     if app.session.tool_wants_text() {
         let v = app.view_info();
         if let Err(e) = app.session.tool_text(&s, v) {
-            app.status(e.to_string());
+            app.failed(e.to_string());
         }
         app.sync_views();
     } else if super::character::text_style(app).is_some() {

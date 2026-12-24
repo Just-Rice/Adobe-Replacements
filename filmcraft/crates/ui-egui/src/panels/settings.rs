@@ -125,15 +125,15 @@ fn diff(prefix: &str, old: &Value, new: &Value, out: &mut Map<String, Value>) {
 }
 
 fn modal_frame(t: &Tokens) -> Frame {
-    Frame::new().fill(t.panel_bg).stroke(Stroke::new(1.0, t.separator)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::same(0))
+    Frame::new().fill(t.panel_bg).stroke(Stroke::new(1.0, t.separator)).corner_radius(CornerRadius::ZERO).inner_margin(Margin::same(0))
 }
 
 fn button(app: &mut FilmcraftApp, ui: &mut Ui, id: &str, label: &str, primary: bool) -> bool {
     let t = app.tokens;
-    let text = RichText::new(label).size(13.0).color(if primary { Color32::WHITE } else { t.text });
+    let text = RichText::new(label).size(13.0).color(if primary { t.on_accent } else { t.text });
     let b = egui::Button::new(text)
         .min_size(vec2(82.0, 30.0))
-        .corner_radius(CornerRadius::same(15))
+        .corner_radius(CornerRadius::ZERO)
         .fill(if primary { t.accent } else { Color32::TRANSPARENT })
         .stroke(if primary { Stroke::NONE } else { Stroke::new(1.5, t.text_faint) });
     let r = ui.add(b);
@@ -146,7 +146,7 @@ fn group(ui: &mut Ui, t: &Tokens, title: &str, add: impl FnOnce(&mut Ui)) {
     ui.add_space(10.0);
     let r = Frame::new()
         .stroke(Stroke::new(1.0, t.field_border))
-        .corner_radius(CornerRadius::same(4))
+        .corner_radius(CornerRadius::ZERO)
         .inner_margin(Margin { left: 14, right: 14, top: 16, bottom: 10 })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -298,7 +298,7 @@ fn draw_field(app: &mut FilmcraftApp, ui: &mut Ui, d: &mut SettingsDraft, f: &Fi
                     if let Some(l) = Label::from_name(&cur_s) {
                         let (sw, _) = ui.allocate_exact_size(vec2(14.0, 14.0), Sense::hover());
                         let c = settings::parse_hex(&choice_text(get(&d.values, &format!("labels.colors.{}.color", settings::label_id(l))))).unwrap_or(l.rgb());
-                        ui.painter().rect_filled(sw, 2.0, Color32::from_rgb(c[0], c[1], c[2]));
+                        ui.painter().rect_filled(sw, 0.0, Color32::from_rgb(c[0], c[1], c[2]));
                     }
                     if let Some(v) = combo(app, ui, f.key, &cur_s, &opts, 160.0) {
                         put(&mut d.values, f.key, json!(v));
@@ -500,7 +500,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) -> bool {
             ui.add_space(20.0);
             // category list
             let (list, _) = ui.allocate_exact_size(vec2(LIST_W, BODY_H), Sense::hover());
-            ui.painter().rect(list, 2.0, t.field_bg, Stroke::new(1.0, t.separator), egui::StrokeKind::Inside);
+            ui.painter().rect(list, 0.0, t.field_bg, Stroke::new(1.0, t.separator), egui::StrokeKind::Inside);
             for (i, c) in settings::categories().iter().enumerate() {
                 let row = Rect::from_min_size(list.min + vec2(1.0, 1.0 + i as f32 * ROW_H), vec2(LIST_W - 2.0, ROW_H));
                 let r = ui.interact(row, egui::Id::new(("settings-cat", c.id)), Sense::click());

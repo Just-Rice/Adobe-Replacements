@@ -116,8 +116,8 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         Some(j) => {
             let frac = j.fraction.unwrap_or(0.0) as f32;
             let bar = Rect::from_min_size(pos2(x0, y + 7.0), vec2((rect.width() - 110.0).max(60.0), 6.0));
-            p.rect_filled(bar, 3.0, t.field_bg);
-            p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * frac, 6.0)), 3.0, t.accent);
+            p.rect_filled(bar, t.round(3.0), t.field_bg);
+            p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * frac, 6.0)), t.round(3.0), t.accent);
             p.text(pos2(x0, y + 24.0), Align2::LEFT_CENTER, format!("{} {:.0} %", j.message, frac * 100.0), Tokens::ui(11.0), t.text_dim);
             if kit::button(app, ui, Rect::from_min_size(pos2(bar.max.x + 10.0, y), vec2(70.0, 20.0)), "contentFill.cancel", "Cancel", false) {
                 kit::exec(app, "jobs.cancel", json!({"job": j.id}));

@@ -81,15 +81,22 @@ pub fn paint_chat_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32)
 pub fn discord_button(ui: &mut egui::Ui, label: &str, size: egui::Vec2) -> bool {
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
     let resp = resp.on_hover_text(links::DISCORD).on_hover_cursor(egui::CursorIcon::PointingHand);
-    let fill = if resp.hovered() { Color32::from_rgb(0x47, 0x52, 0xc4) } else { DISCORD };
-    ui.painter().rect_filled(r, size.y / 2.0, fill);
+    // On the wall it is one more quiet button; Discord's own colour stays in the older looks.
+    let t = Tokens::get(ui.ctx());
+    let (fill, ink) = match (t.wall.is_some(), resp.hovered()) {
+        (true, true) => (t.hover, t.text),
+        (true, false) => (Color32::TRANSPARENT, t.text_dim),
+        (false, true) => (Color32::from_rgb(0x47, 0x52, 0xc4), Color32::WHITE),
+        (false, false) => (DISCORD, Color32::WHITE),
+    };
+    ui.painter().rect_filled(r, t.round(size.y / 2.0), fill);
     let icon = size.y * 0.5;
     let font = semibold((size.y * 0.42).max(11.0));
-    let galley = crate::rtl::plain(ui.ctx(), label, font, Color32::WHITE);
+    let galley = crate::rtl::plain(ui.ctx(), label, font, ink);
     let total = icon + 8.0 + galley.size().x;
     let x0 = r.center().x - total / 2.0;
-    paint_chat_icon(ui.painter(), pos2(x0 + icon / 2.0, r.center().y), icon, Color32::WHITE);
-    ui.painter().galley(pos2(x0 + icon + 8.0, r.center().y - galley.size().y / 2.0), galley, Color32::WHITE);
+    paint_chat_icon(ui.painter(), pos2(x0 + icon / 2.0, r.center().y), icon, ink);
+    ui.painter().galley(pos2(x0 + icon + 8.0, r.center().y - galley.size().y / 2.0), galley, ink);
     resp.clicked()
 }
 

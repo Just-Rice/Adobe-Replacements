@@ -284,7 +284,7 @@ impl PdfCraftApp {
 /// The Home view's Folders section (desktop only: the web build has no folders to read).
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn section(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
-    use egui::{Align2, CornerRadius, Rect, Sense, vec2};
+    use egui::{Align2, Rect, Sense, vec2};
 
     use crate::theme::{self, Tokens};
     use crate::{icons, widgets};
@@ -355,7 +355,7 @@ pub(crate) fn section(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &f.name));
             if resp.hovered() {
-                ui.painter().rect_filled(rect, CornerRadius::same(8), t.hover);
+                ui.painter().rect_filled(rect, t.round(8), t.hover);
             }
             icons::paint(
                 ui,

@@ -675,6 +675,8 @@
 	Pro Theme	Motiv Pro
 	Pro Medium Gray Theme	Motiv Pro (středně šedý)
 	Studio Theme	Motiv Studio
+	Gallery Wall Theme	Motiv Galerie
+	Gallery Wall (Dim) Theme	Motiv Galerie (tlumená)
 	Studio Light Theme	Motiv Studio (světlý)
 	Classic Theme	Klasický motiv
 	Next Theme	Další motiv
@@ -1882,6 +1884,8 @@
 	Srgb	sRGB
 	Standard	Standardní
 	Studio	Studio
+	Wall	Galerie
+	Wall dim	Galerie (tlumená)
 	Studio light	Studio světlý
 	Subdivisions	Dílky
 	System	Systém

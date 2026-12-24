@@ -13,7 +13,7 @@ use crate::{EffectcraftApp, widgets};
 
 fn set(app: &mut EffectcraftApp, v: Value) {
     if let Err(e) = app.session.execute("paint.options", v) {
-        app.ui.status = e.to_string();
+        app.failed(e.to_string());
     }
 }
 
@@ -305,7 +305,7 @@ pub fn brushes(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         if resp.on_hover_text(tip.name).clicked()
             && let Err(e) = app.session.execute("paint.brushPreset", json!({"preset": i}))
         {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
     }
     y += (BRUSH_PRESETS.len().div_ceil(cols)) as f32 * cell + 8.0;
@@ -313,7 +313,7 @@ pub fn brushes(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     y += 8.0;
     // Tip preview + values.
     let prev = Rect::from_min_size(pos2(x0 + w - 56.0, y), vec2(56.0, 56.0));
-    p.rect_filled(prev, 3.0, t.field_bg);
+    p.rect_filled(prev, t.round(3.0), t.field_bg);
     tip_preview(&p, prev, o.diameter.min(60.0), o.angle, o.roundness, o.hardness, t.text);
     app.auto.add("brushes.tipPreview", prev, "Brush tip");
     for (label, key, v, range, suffix) in [

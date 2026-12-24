@@ -23,7 +23,7 @@ const PROOF_TARGETS: [(&str, &str); 6] = [
 
 fn run(app: &mut VectorcraftApp, id: &str, p: Value) {
     if let Err(e) = app.run(id, p) {
-        app.ui.status = e;
+        app.failed(e);
     }
 }
 

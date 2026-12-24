@@ -125,7 +125,7 @@ fn transparency(app: &mut VectorcraftApp, ui: &mut egui::Ui, d: &mut Dialog) {
             if let Some(c) = vectorcraft_color::Color::from_hex(hex) {
                 ui.painter().rect_filled(chip, 2.0, crate::panels::c32(&c));
             }
-            ui.painter().rect_stroke(chip, 2.0, egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
+            ui.painter().rect_stroke(chip, t.round(2), egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
             if let Some(c) = widgets::hex_field(ui, ("grid-color", i), hex).and_then(|h| vectorcraft_color::Color::from_hex(&h)) {
                 let mut v = colors.clone();
                 v.resize(2, "#ffffff".into());

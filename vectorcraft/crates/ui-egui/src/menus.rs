@@ -256,7 +256,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "",
         "{collapsed?: bool} collapse the dock's Properties | Layers | Libraries group to icons (true), expand it (false) or toggle (omitted), as the double arrow at the top of the dock does; returns the new state",
     ),
-    ("window.brightness", "UI Brightness", "", "{brightness: dark|mediumDark|mediumLight|light}"),
+    ("window.brightness", "UI Brightness", "", "{brightness: wall|wallDim|dark|mediumDark|mediumLight|light}"),
     ("window.workspace", "Workspace", "", "{name} switch workspace (Essentials, Essentials Classic, Painting, …)"),
     ("window.workspace.reset", "Reset Essentials", "", "{} reset the current workspace"),
     ("window.workspace.new", "New Workspace…", "", "{name?} save the current layout"),
@@ -1126,7 +1126,7 @@ pub fn run_ui_command(app: &mut VectorcraftApp, id: &str, p: &Value) -> Option<R
                 app.canvas.key = None;
                 Ok(json!(b.id()))
             }
-            None => Err("brightness must be dark|mediumDark|mediumLight|light".into()),
+            None => Err("brightness must be wall|wallDim|dark|mediumDark|mediumLight|light".into()),
         },
         "window.newWindow" => Err("multiple windows land with M11.5".into()),
         "tool.select" => match s("tool") {
@@ -2941,7 +2941,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
     // Envelope Distort: Warp Options, Envelope Mesh and Envelope Options, from the selection.
     if crate::dialogs::envelope::opens(id) && p.as_object().is_none_or(|o| o.is_empty()) {
         if let Err(e) = crate::dialogs::envelope::open(app, id) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
@@ -2965,7 +2965,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
                 }
                 let _ = app.run("ui.paramDialog", json!({"command": id, "label": label, "params": fields}));
             }
-            Err(e) => app.status(e.to_string()),
+            Err(e) => app.failed(e.to_string()),
         }
         return;
     }
@@ -2976,7 +2976,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
                 let (label, fields) = if id == "graph.setData" { ("Graph Data", json!({"csv": v["csv"]})) } else { ("Graph Type", v) };
                 let _ = app.run("ui.paramDialog", json!({"command": id, "label": label, "params": fields}));
             }
-            Err(e) => app.status(e.to_string()),
+            Err(e) => app.failed(e.to_string()),
         }
         return;
     }
@@ -3006,7 +3006,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
     // Edit Selection…: the saved selections in a list, to rename or delete.
     if id == "select.editSaved" && p.as_object().is_none_or(|o| o.is_empty()) {
         if let Err(e) = crate::dialogs::edit_selection::open(app) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
@@ -3014,7 +3014,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
     if matches!(id, "document.rasterEffectsSettings" | "file.info") && p.as_object().is_none_or(|o| o.is_empty()) {
         let r = if id == "file.info" { crate::dialogs::file_info::open(app) } else { crate::dialogs::raster_effects::open(app) };
         if let Err(e) = r {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
@@ -3025,7 +3025,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
                 let params = json!({"ppi": v["resolution"], "colorModel": v["colorModel"], "background": v["background"], "antiAlias": if v["antiAlias"] == true { "art" } else { "none" }, "clippingMask": v["clippingMask"], "addAround": v["addAround"]});
                 let _ = app.run("ui.paramDialog", json!({"command": id, "label": "Rasterize", "params": params}));
             }
-            Err(e) => app.status(e.to_string()),
+            Err(e) => app.failed(e.to_string()),
         }
         return;
     }
@@ -3035,21 +3035,21 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
             Ok(fields) => {
                 let _ = app.run("ui.paramDialog", json!({"command": id, "label": "Text Wrap Options", "params": fields}));
             }
-            Err(e) => app.status(e.to_string()),
+            Err(e) => app.failed(e.to_string()),
         }
         return;
     }
     // Blend Options…: its dialog, on the selected blend's options.
     if id == "object.blend.options" && p.as_object().is_none_or(|o| o.is_empty()) {
         if let Err(e) = crate::dialogs::blend_options::open(app) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
     // Expand…: its dialog.
     if id == "object.expand" && p.as_object().is_none_or(|o| o.is_empty()) {
         if let Err(e) = crate::dialogs::expand::open(app) {
-            app.status(e);
+            app.failed(e);
         }
         return;
     }
@@ -3059,7 +3059,7 @@ pub fn invoke(app: &mut VectorcraftApp, id: &str, p: Value) {
         return;
     }
     if let Err(e) = app.run(id, p) {
-        app.status(e);
+        app.failed(e);
     } else if matches!(id, "object.pattern.make" | "object.pattern.edit") {
         app.ui.open_panel = Some("patternOptions".into());
     }

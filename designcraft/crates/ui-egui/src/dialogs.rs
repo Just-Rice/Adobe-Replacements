@@ -125,7 +125,7 @@ fn user_dictionary(app: &mut DesignApp, ui: &mut egui::Ui, d: &mut Dialog) {
                     Ok(_) => {
                         d.fields.insert("word".into(), json!(""));
                     }
-                    Err(e) => app.status(format!("User Dictionary: {e}")),
+                    Err(e) => app.failed(format!("User Dictionary: {e}")),
                 }
             }
         }
@@ -1135,7 +1135,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
                             let f = app.session.execute("color.settings", &json!({})).unwrap_or_default();
                             d.fields.insert("profiles".into(), f["profiles"].clone());
                         }
-                        Err(e) => app.status(format!("Color Settings: {e}")),
+                        Err(e) => app.failed(format!("Color Settings: {e}")),
                     }
                 }
             }
@@ -1373,7 +1373,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
                     .add(
-                        egui::Button::new(crate::rtl::widget(ui, egui::RichText::new(crate::i18n::tr(&app.ui.language, "  OK  ")).color(egui::Color32::WHITE)))
+                        egui::Button::new(crate::rtl::widget(ui, egui::RichText::new(crate::i18n::tr(&app.ui.language, "  OK  ")).color(crate::theme::Tokens::get(ui.ctx()).on_accent)))
                             .fill(crate::theme::Tokens::get(ui.ctx()).accent_strong),
                     )
                     .clicked()

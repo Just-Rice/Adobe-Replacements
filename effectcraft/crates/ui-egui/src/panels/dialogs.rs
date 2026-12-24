@@ -324,7 +324,7 @@ fn comp_settings(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens, exis
                 app.dialog_state.last_new_comp = Some(app.dialog_state.comp.clone());
             }
             if let Err(e) = r {
-                app.ui.status = e.to_string();
+                app.failed(e.to_string());
             }
             app.dialog = None;
         }
@@ -426,7 +426,7 @@ fn solid(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
         }
         ui.add_space(14.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(Color32::WHITE)).fill(t.accent));
+            let r = ui.add(egui::Button::new(egui::RichText::new("   OK   ").color(t.on_accent)).fill(t.accent));
             auto.add("dialog.solid.ok", r.rect, "OK");
             ok = r.clicked();
             let r = ui.button("Cancel");
@@ -439,7 +439,7 @@ fn solid(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     (ds.solid_name, ds.solid_color, ds.solid_size, ds.solid_pixel_aspect, ds.solid_affect_all) = (name, color, size, par, affect_all);
     if ok || ui_enter(ctx) {
         if let Err(e) = app.session.execute(solid_command(ds), solid_params(ds)) {
-            app.ui.status = e.to_string();
+            app.failed(e.to_string());
         }
         close = true;
     }
@@ -501,7 +501,7 @@ fn palette(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
             let p = ui.painter();
             if i == sel || resp.hovered() {
-                p.rect_filled(r, 4.0, if i == sel { t.row_selected } else { t.hover });
+                p.rect_filled(r, t.round(4.0), if i == sel { t.row_selected } else { t.hover });
             }
             p.text(pos2(r.min.x + 8.0, r.center().y), Align2::LEFT_CENTER, label, Tokens::ui(12.5), t.text);
             if !sc.is_empty() {
@@ -532,7 +532,7 @@ fn palette(app: &mut EffectcraftApp, ctx: &egui::Context, t: &Tokens) {
     if let Some((id, params)) = run {
         app.dialog = None;
         if let Err(e) = crate::menus::invoke(app, ctx, &id, params) {
-            app.ui.status = e;
+            app.failed(e);
         }
         return;
     }

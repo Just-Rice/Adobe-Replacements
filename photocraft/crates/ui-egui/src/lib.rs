@@ -142,6 +142,7 @@ mod type_transform;
 mod variables_ui;
 pub mod vector_ui;
 pub mod view_cmds;
+mod wall_ui;
 pub mod wheel_nav;
 pub mod wide_angle_ui;
 pub mod widgets;
@@ -368,6 +369,8 @@ pub struct PhotocraftApp {
     input_waiters: Vec<Sender<ControlResponse>>,
     /// Live (uncommitted) adjustment edit shown on canvas while a slider is dragged.
     pub live_adjust: Option<(photocraft_doc::LayerId, Value)>,
+    /// Notes and Step back (`wall_ui`).
+    pub(crate) wall: wall_ui::WallState,
     /// Frames rendered (for tests and the status bar).
     pub frame: u64,
     /// Apply theme on first frame.
@@ -582,6 +585,7 @@ impl PhotocraftApp {
             stylus: Default::default(),
             background_jobs: false,
             jobs: Default::default(),
+            wall: Default::default(),
             #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
             live_tokens: theme::live::LiveTokens::from_env(),
         };
@@ -677,6 +681,7 @@ impl PhotocraftApp {
             self.session.edit_prefs(|prefs| prefs.script_events.enabled = false);
         }
         let t0 = gpu_canvas::now_ms();
+        let before = wall_ui::before(self);
         // The OS clipboard is read only on an explicit paste, never in the background (privacy, CPU).
         if matches!(id, "edit.paste" | "edit.pasteSpecial.pasteInPlace" | "file.newFromClipboard") {
             if !clip_read {
@@ -722,6 +727,7 @@ impl PhotocraftApp {
                     self.ui.status.clear();
                     self.ui.status_error = false;
                 }
+                wall_ui::after(self, id, before);
             }
             Err(e) => {
                 self.ui.status = e.clone();
@@ -1081,6 +1087,7 @@ impl eframe::App for PhotocraftApp {
         // shortcuts see Esc).
         if !screen_picker::tick(self, ctx) {
             jobs_ui::tick(self, ctx);
+            wall_ui::follow_tab(self, ctx);
             shortcuts::handle(self, ctx);
         }
         let arrived: Vec<(String, Vec<u8>)> =
@@ -1154,8 +1161,8 @@ impl eframe::App for PhotocraftApp {
             ui.disable();
             ui.set_opacity(1.0);
         }
-        let chrome = !self.ui.view.hides_chrome();
-        if !chrome && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+        let chrome = !self.ui.view.hides_chrome() && !self.wall.step.open;
+        if self.ui.view.hides_chrome() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             let _ = menus::invoke(self, &ctx, "view.screenMode.standard", serde_json::json!({}));
         }
         if chrome {
@@ -1176,9 +1183,14 @@ impl eframe::App for PhotocraftApp {
         let t = theme::Tokens::get(&ctx);
         let backdrop = if chrome { prefs_ui::pasteboard_color(self).unwrap_or(t.canvas) } else { egui::Color32::BLACK };
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(backdrop)).show(ui, |ui| {
-            canvas::document_area(self, ui);
+            if !wall_ui::show_step_back(self, ui) {
+                canvas::document_area(self, ui);
+            }
         });
-        panels::properties_window(self, &ctx);
+        if !self.wall.step.open {
+            panels::properties_window(self, &ctx);
+        }
+        wall_ui::show_note(self, &ctx);
         brush_panel::window(self, &ctx);
         preset_panels::windows(self, &ctx);
         type_panels_ui::windows(self, &ctx);

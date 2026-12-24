@@ -162,7 +162,7 @@ pub fn drag_ghost(app: &FilmcraftApp, ui: &egui::Ui) {
         };
         let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("drag-ghost")));
         let r = Rect::from_min_size(p + egui::vec2(12.0, 8.0), egui::vec2(label.len() as f32 * 7.0 + 16.0, 20.0));
-        painter.rect_filled(r, 4.0, Color32::from_black_alpha(200));
+        painter.rect_filled(r, 0.0, Color32::from_black_alpha(200));
         painter.text(r.center(), Align2::CENTER_CENTER, label, Tokens::ui(11.5), Color32::WHITE);
     }
     if ctx.input(|i| i.pointer.any_released()) {

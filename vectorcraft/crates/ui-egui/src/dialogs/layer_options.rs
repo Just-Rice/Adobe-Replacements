@@ -118,7 +118,12 @@ fn color_dropdown(ui: &mut egui::Ui, shown: &str) -> Option<usize> {
             let r = egui::Button::selectable(name == shown, (egui::Atom::custom(chip, CHIP), tl!(name))).atom_ui(ui);
             if let (Some(rect), Some([cr, cg, cb])) = (r.rect(chip), rgb) {
                 ui.painter().rect_filled(rect, 1.0, egui::Color32::from_rgb(cr, cg, cb));
-                ui.painter().rect_stroke(rect, 1.0, egui::Stroke::new(1.0, border), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(
+                    rect,
+                    crate::theme::Tokens::get(ui.ctx()).round(1),
+                    egui::Stroke::new(1.0, border),
+                    egui::StrokeKind::Inside,
+                );
             }
             if r.response.clicked() {
                 chosen = Some(i);

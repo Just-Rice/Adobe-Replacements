@@ -118,6 +118,11 @@ pub fn button_chrome(ui: &egui::Ui, rect: Rect, selected: bool, hovered: bool) -
     if selected {
         ui.painter().rect_filled(rect, t.radius_sm, t.accent_soft);
         ui.painter().rect_stroke(rect, t.radius_sm, egui::Stroke::new(1.0, t.accent_border), egui::StrokeKind::Inside);
+        // The tool in hand gets the red dot. A small switch that is on gets the fill alone: a row of
+        // them with dots would leave nothing marked.
+        if rect.height() >= 28.0 {
+            t.paint_mark(ui.painter(), rect.left_center() + egui::vec2(3.5, 0.0));
+        }
     } else if hovered {
         ui.painter().rect_filled(rect, t.radius_sm, t.hover);
     }

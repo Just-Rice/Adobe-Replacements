@@ -287,7 +287,7 @@ pub fn body(app: &mut LightcraftApp, ui: &mut egui::Ui, opts: &mut MergeDialog) 
         ui.vertical(|ui| {
             let box_size = egui::vec2(520.0, 360.0);
             let (rect, _) = ui.allocate_exact_size(box_size, egui::Sense::hover());
-            ui.painter().rect_filled(rect, 4.0, t.canvas);
+            ui.painter().rect_filled(rect, 0.0, t.canvas);
             crate::widgets::register(ui.ctx(), "merge.preview", rect);
             if let Some((tex, size, _, _)) = &app.merge.preview {
                 let s = (box_size.x / size[0] as f32).min(box_size.y / size[1] as f32);

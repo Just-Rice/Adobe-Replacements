@@ -71,7 +71,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
     if save {
         if can_save {
             if let Err(e) = crate::menus::invoke(app, &ctx, "templates.saveAs", json!({})) {
-                app.ui.status = e;
+                app.failed(e);
             }
         } else {
             app.ui.status = "Make a composition first: a template is saved from the open project.".into();
@@ -99,7 +99,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
             let r = Rect::from_min_size(pos2(cx, cy), vec2(card_w, card_h));
             let visible = r.intersects(ui.clip_rect());
             let resp = ui.interact(r, egui::Id::new(("template-card", &tpl.id)), Sense::click()).on_hover_text(&tpl.description);
-            p.rect_filled(r, 8.0, if resp.hovered() { Color32::from_rgb(0x2c, 0x2e, 0x37) } else { Color32::from_rgb(0x24, 0x26, 0x2e) });
+            p.rect_filled(r, t.round(8.0), if resp.hovered() { Color32::from_rgb(0x2c, 0x2e, 0x37) } else { Color32::from_rgb(0x24, 0x26, 0x2e) });
             let tr = Rect::from_min_size(r.min, vec2(card_w, thumb_h));
             let tex = if visible { thumb(app, &ctx, &tpl.id, &mut budget) } else { None };
             match tex {
@@ -111,7 +111,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
                     icons::paint(&p, Rect::from_center_size(tr.center(), vec2(22.0, 22.0)), Icon::Comp, t.text_faint);
                 }
             }
-            p.rect_stroke(tr, 6.0, Stroke::new(1.0, if resp.hovered() { t.accent } else { t.separator }), StrokeKind::Inside);
+            p.rect_stroke(tr, t.round(6.0), Stroke::new(1.0, if resp.hovered() { t.accent } else { t.separator }), StrokeKind::Inside);
             // Category chip (built-in) or "Mine".
             let chip = if tpl.builtin { tpl.category.clone() } else { format!("{} · Mine", tpl.category) };
             let g = p.layout_no_wrap(chip, Tokens::medium(10.0), Color32::WHITE);
@@ -155,7 +155,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
             Ok(_) => {
                 app.template_thumbs.remove(&id);
             }
-            Err(e) => app.ui.status = e.to_string(),
+            Err(e) => app.failed(e.to_string()),
         }
     } else if let Some(id) = open {
         // A modified project asks to save first (the template opens once answered).
@@ -164,7 +164,7 @@ pub fn home_tab(app: &mut EffectcraftApp, ui: &mut egui::Ui, area: Rect) {
         }
         match app.session.execute("templates.create", json!({"id": id})) {
             Ok(_) => app.ui.start_screen = false,
-            Err(e) => app.ui.status = e.to_string(),
+            Err(e) => app.failed(e.to_string()),
         }
     }
 }

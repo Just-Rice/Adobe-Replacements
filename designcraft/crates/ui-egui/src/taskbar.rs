@@ -38,7 +38,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context, sel: Rect, canvas: Rect) {
         egui::Frame::NONE
             .fill(t.panel)
             .stroke(Stroke::new(1.0, t.border))
-            .corner_radius(6)
+            .corner_radius(t.round(6.0))
             .shadow(egui::epaint::Shadow { offset: [0, 2], blur: 8, spread: 0, color: egui::Color32::from_black_alpha(80) })
             .inner_margin(egui::Margin { left: 4, right: 8, top: 0, bottom: 0 })
             .show(ui, |ui| {
@@ -238,7 +238,7 @@ fn more(app: &mut DesignApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let (r, resp) = ui.allocate_exact_size(vec2(22.0, FIELD_H), Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(r, 2.0, t.hover);
+        ui.painter().rect_filled(r, t.round(2.0), t.hover);
     }
     for k in 0..3 {
         ui.painter().circle_filled(pos2(r.min.x + 4.0 + k as f32 * 7.0, r.center().y), 1.8, t.icon);

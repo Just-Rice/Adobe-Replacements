@@ -1,22 +1,46 @@
-//! Design tokens and egui style (plan/acrobat/02-ui-ux.md §1: neutral chrome, white panels,
-//! one blue accent; Dark Gray keeps pages white). Every custom widget reads `Tokens::get`.
+//! Design tokens and egui style. The default look is the Gallery wall all seven apps share
+//! (`gallery-wall`, `DESIGN.md` at the repository root); the light and dark gray looks stay in the
+//! theme menu. Every custom widget reads `Tokens::get`.
 
 use std::sync::Arc;
 
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Stroke, Visuals};
+use gallery_wall::{Palette, Wall, fonts::Weight};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum ThemeKind {
+    /// The shared look: the pages on a plain bright wall, one red dot (default).
     #[default]
+    Wall,
+    /// The same wall with the lights down.
+    WallDim,
     Light,
     Dark,
+}
+
+impl ThemeKind {
+    pub fn is_dark(self) -> bool {
+        matches!(self, ThemeKind::Dark | ThemeKind::WallDim)
+    }
+
+    /// The wall this look is painted from, if it is one.
+    pub fn wall(self) -> Option<Wall> {
+        match self {
+            ThemeKind::Wall => Some(Wall::Bright),
+            ThemeKind::WallDim => Some(Wall::Dim),
+            ThemeKind::Light | ThemeKind::Dark => None,
+        }
+    }
 }
 
 /// The saved user choice, independent of the light/dark colours currently displayed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum ThemePreference {
-    System,
     #[default]
+    Wall,
+    WallDim,
+    /// The wall, bright or dim as the system is.
+    System,
     Light,
     Dark,
 }
@@ -24,11 +48,13 @@ pub enum ThemePreference {
 impl ThemePreference {
     pub fn resolve(self, system: Option<egui::Theme>, fallback: ThemeKind) -> ThemeKind {
         match self {
+            Self::Wall => ThemeKind::Wall,
+            Self::WallDim => ThemeKind::WallDim,
             Self::Light => ThemeKind::Light,
             Self::Dark => ThemeKind::Dark,
             Self::System => match system {
-                Some(egui::Theme::Light) => ThemeKind::Light,
-                Some(egui::Theme::Dark) => ThemeKind::Dark,
+                Some(egui::Theme::Light) => ThemeKind::Wall,
+                Some(egui::Theme::Dark) => ThemeKind::WallDim,
                 None => fallback,
             },
         }
@@ -56,6 +82,10 @@ pub struct Tokens {
     pub pressed: Color32,
     pub selected: Color32,
     pub accent: Color32,
+    /// Text and icons on [`Tokens::accent`].
+    pub on_accent: Color32,
+    /// The red dot: the tool in hand, and what failed. On the wall nothing else is red.
+    pub mark: Color32,
     pub accent_text: Color32,
     pub accent_soft: Color32,
     pub field: Color32,
@@ -65,8 +95,41 @@ pub struct Tokens {
 }
 
 impl Tokens {
+    /// PdfCraft's surfaces, painted from the shared wall.
+    fn hung_on(kind: ThemeKind) -> Self {
+        let p = kind.wall().unwrap_or_default().palette();
+        let (fill, text) = p.primary();
+        Self {
+            kind,
+            titlebar: p.ground,
+            chrome: p.ground,
+            panel: p.ground,
+            pasteboard: p.hang,
+            card: p.paper,
+            border: p.edge,
+            divider: p.hairline,
+            text: p.ink,
+            text_muted: p.label,
+            text_faint: p.label,
+            icon: p.ink.lerp_to_gamma(p.label, 0.45),
+            hover: p.hover,
+            pressed: p.pressed,
+            selected: p.selected,
+            accent: fill,
+            on_accent: text,
+            mark: p.mark,
+            accent_text: p.ink,
+            accent_soft: p.selected,
+            field: p.paper,
+            badge_new: fill,
+            page_shadow: p.shadow,
+            radius: 0,
+        }
+    }
+
     pub fn for_kind(kind: ThemeKind) -> Self {
         match kind {
+            ThemeKind::Wall | ThemeKind::WallDim => Self::hung_on(kind),
             ThemeKind::Light => Self {
                 kind,
                 titlebar: Color32::from_rgb(0xE9, 0xE9, 0xEB),
@@ -84,6 +147,8 @@ impl Tokens {
                 pressed: Color32::from_rgb(0xE4, 0xE4, 0xE9),
                 selected: Color32::from_rgb(0xE6, 0xEE, 0xFD),
                 accent: Color32::from_rgb(0x1B, 0x63, 0xE0),
+                on_accent: Color32::WHITE,
+                mark: Color32::TRANSPARENT,
                 accent_text: Color32::from_rgb(0x17, 0x55, 0xC4),
                 accent_soft: Color32::from_rgb(0xE3, 0xEC, 0xFD),
                 field: Color32::from_rgb(0xFF, 0xFF, 0xFF),
@@ -108,6 +173,8 @@ impl Tokens {
                 pressed: Color32::from_rgb(0x3E, 0x3E, 0x45),
                 selected: Color32::from_rgb(0x23, 0x3A, 0x63),
                 accent: Color32::from_rgb(0x4B, 0x8B, 0xF5),
+                on_accent: Color32::WHITE,
+                mark: Color32::TRANSPARENT,
                 accent_text: Color32::from_rgb(0x8C, 0xB6, 0xFA),
                 accent_soft: Color32::from_rgb(0x24, 0x36, 0x57),
                 field: Color32::from_rgb(0x1E, 0x1E, 0x22),
@@ -119,11 +186,44 @@ impl Tokens {
     }
 
     pub fn get(ctx: &egui::Context) -> Self {
-        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::new("pdfcraft-theme"))).unwrap_or_else(|| Self::for_kind(ThemeKind::Light))
+        ctx.data(|d| d.get_temp::<Tokens>(egui::Id::new("pdfcraft-theme"))).unwrap_or_else(|| Self::for_kind(ThemeKind::default()))
     }
 
     pub fn dark(&self) -> bool {
-        self.kind == ThemeKind::Dark
+        self.kind.is_dark()
+    }
+
+    /// The palette behind these tokens, for the shared pieces (notes, Step back). The older looks
+    /// borrow the wall of the same brightness, in their own colours.
+    pub fn palette(&self) -> Palette {
+        if let Some(wall) = self.kind.wall() {
+            return wall.palette();
+        }
+        let wall = if self.dark() { Wall::Dim } else { Wall::Bright };
+        Palette {
+            ground: self.panel,
+            hang: self.pasteboard,
+            paper: self.card,
+            ink: self.text,
+            label: self.text_muted,
+            edge: self.border,
+            ..wall.palette()
+        }
+    }
+
+    /// A filled button under the pointer.
+    pub fn accent_hover(&self) -> Color32 {
+        if self.kind.wall().is_some() { self.accent.lerp_to_gamma(self.panel, 0.18) } else { self.accent_text }
+    }
+
+    /// A tool's own colour. The wall has one icon colour, so nothing competes with the page.
+    pub fn hue(&self, [r, g, b]: [u8; 3]) -> Color32 {
+        if self.kind.wall().is_some() { self.icon } else { Color32::from_rgb(r, g, b) }
+    }
+
+    /// Corners: square on the wall, `r` elsewhere.
+    pub fn round(&self, r: u8) -> CornerRadius {
+        CornerRadius::same(if self.kind.wall().is_some() { 0 } else { r })
     }
 }
 
@@ -158,7 +258,7 @@ pub fn installed_font_definitions(prefer_hans: bool) -> FontDefinitions {
     fonts
 }
 
-/// The interface fonts: Inter (and JetBrains Mono for code) first, then egui's defaults, then
+/// The interface fonts: Instrument Sans (and JetBrains Mono for code) first, Inter behind it, then egui's defaults, then
 /// the CJK, Arabic and Telugu faces of the optional craft-fonts build input as the last fallback
 /// in every family. Without craft-fonts there is no Japanese, Chinese, Arabic or Telugu face here.
 pub fn font_definitions() -> FontDefinitions {
@@ -211,6 +311,12 @@ pub fn font_definitions_for(prefer_hans: bool) -> FontDefinitions {
         stack.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(fam.into()), stack);
     }
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name("medium".into()), Weight::Medium),
+        (FontFamily::Name("semibold".into()), Weight::SemiBold),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     fonts
 }
 
@@ -226,9 +332,13 @@ pub fn semibold(size: f32) -> FontId {
 
 pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     // egui must use the same theme for popup/menu styles as our custom chrome.
-    ctx.set_theme(if kind == ThemeKind::Dark { egui::Theme::Dark } else { egui::Theme::Light });
+    ctx.set_theme(if kind.is_dark() { egui::Theme::Dark } else { egui::Theme::Light });
     let t = Tokens::for_kind(kind);
     ctx.data_mut(|d| d.insert_temp(egui::Id::new("pdfcraft-theme"), t));
+    let walled = kind.wall().is_some();
+    if walled {
+        gallery_wall::style::apply(ctx, &t.palette());
+    }
     let mut v = if t.dark() { Visuals::dark() } else { Visuals::light() };
     v.panel_fill = t.panel;
     v.window_fill = t.card;
@@ -257,6 +367,10 @@ pub fn apply(ctx: &egui::Context, kind: ThemeKind) {
     v.widgets.active.weak_bg_fill = t.pressed;
     v.widgets.active.bg_fill = t.pressed;
     v.widgets.open.weak_bg_fill = t.hover;
+    if walled {
+        v = gallery_wall::style::visuals(&t.palette());
+        v.override_text_color = Some(t.text);
+    }
     // Crisper text at 100–150 % scaling (#76): glyphs sit on whole pixels instead of being
     // rendered at quarter-pixel offsets, which egui notes blurs them. In the light theme, a mild
     // gamma darkens the antialiased edges of dark text (egui's default is linear, which reads thin
@@ -301,7 +415,7 @@ mod tests {
     #[test]
     fn text_is_readable_on_every_surface() {
         // #76: the faintest text (hints, zoom level, captions) was 3.3:1 in the light theme.
-        for kind in [ThemeKind::Light, ThemeKind::Dark] {
+        for kind in [ThemeKind::Wall, ThemeKind::WallDim, ThemeKind::Light, ThemeKind::Dark] {
             let t = Tokens::for_kind(kind);
             for (name, fg) in [("text", t.text), ("text_muted", t.text_muted), ("text_faint", t.text_faint)] {
                 for bg in [t.chrome, t.panel, t.card, t.pasteboard] {

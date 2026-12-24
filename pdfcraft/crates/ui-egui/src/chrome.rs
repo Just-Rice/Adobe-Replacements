@@ -55,6 +55,8 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let (icon, label) = match app.theme_preference {
+                        ThemePreference::Wall => ("sun", tl!("Gallery wall")),
+                        ThemePreference::WallDim => ("moon", tl!("Gallery wall (dim)")),
                         ThemePreference::System => ("settings", tl!("Use system setting")),
                         ThemePreference::Light => ("sun", tl!("Light gray")),
                         ThemePreference::Dark => ("moon", tl!("Dark gray")),
@@ -77,6 +79,8 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
 /// Both theme entry points use the same choices and command path.
 fn theme_menu(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     for (preference, command, label) in [
+        (ThemePreference::Wall, "view.theme.wall", "Gallery wall"),
+        (ThemePreference::WallDim, "view.theme.wall_dim", "Gallery wall (dim)"),
         (ThemePreference::System, "view.theme.system", "Use system setting"),
         (ThemePreference::Light, "view.theme.light", "Light gray"),
         (ThemePreference::Dark, "view.theme.dark", "Dark gray"),
@@ -111,7 +115,7 @@ fn tab(ui: &mut egui::Ui, t: &Tokens, icon: &str, name: &str, dirty: bool, activ
     let x_rect = Rect::from_center_size(rect.right_center() - vec2(16.0, 0.0), vec2(20.0, 20.0));
     let x = ui.interact(x_rect, ui.id().with(("tabclose", index)), Sense::click());
     if x.hovered() {
-        ui.painter().rect_filled(x_rect, CornerRadius::same(4), t.pressed);
+        ui.painter().rect_filled(x_rect, t.round(4), t.pressed);
     }
     // Unsaved changes: a dot where the close button sits, until the tab is hovered.
     if dirty && !resp.hovered() && !x.hovered() {
@@ -339,7 +343,7 @@ pub fn right_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 let r = egui::Frame::NONE
                     .fill(t.field)
                     .stroke(Stroke::new(1.0, t.border))
-                    .corner_radius(CornerRadius::same(5))
+                    .corner_radius(t.round(5))
                     .show(ui, |ui| ui.add(edit))
                     .inner
                     .on_hover_text(tl!("Current page — type a page number or label (such as iv) and press Enter"));

@@ -159,7 +159,7 @@ fn card(app: &mut LightcraftApp, ui: &mut egui::Ui, person: &Person, r: Rect, ed
     register(ui.ctx(), format!("person:{}", person.name), r);
     let view = app.session.face_view(person.photo, person.face);
     let p = ui.painter();
-    p.rect_filled(face, 3.0, t.canvas);
+    p.rect_filled(face, 0.0, t.canvas);
     if let Some(job) = app.session.face_job(person.photo, view, (edge * ppp).ceil() as usize)
         && let Some(tex) = app.renderer.variant(job)
     {
@@ -169,12 +169,12 @@ fn card(app: &mut LightcraftApp, ui: &mut egui::Ui, person: &Person, r: Rect, ed
     let count = if person.count > 999 { "999+".to_string() } else { person.count.to_string() };
     let g = p.layout_no_wrap(count, t.font(11.5), Color32::WHITE);
     let pill = Rect::from_min_size(pos2(face.right() - g.size().x - 14.0, face.bottom() - g.size().y - 11.0), g.size() + vec2(10.0, 6.0));
-    p.rect_filled(pill, 4.0, Color32::from_black_alpha(175));
+    p.rect_filled(pill, 0.0, Color32::from_black_alpha(175));
     p.galley(pill.min + vec2(5.0, 3.0), g, Color32::WHITE);
     if selected {
-        p.rect_stroke(face, 3.0, Stroke::new(2.0, Color32::WHITE), StrokeKind::Outside);
+        p.rect_stroke(face, 0.0, Stroke::new(2.0, Color32::WHITE), StrokeKind::Outside);
     } else if resp.hovered() {
-        p.rect_stroke(face, 3.0, Stroke::new(1.0, t.text_dim), StrokeKind::Outside);
+        p.rect_stroke(face, 0.0, Stroke::new(1.0, t.text_dim), StrokeKind::Outside);
     }
     // a long name must not run past the card
     let name = fit(p, &person.name, t.semibold(13.0), edge);

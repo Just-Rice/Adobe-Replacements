@@ -86,7 +86,7 @@ fn engine(app: &mut VectorcraftApp, id: &str, p: &Value) -> Result<Value, String
     let r = app.session.execute(id, p).map_err(|e| e.to_string());
     app.sync_views();
     if let Err(e) = &r {
-        app.status(e.clone());
+        app.failed(e.clone());
     }
     r
 }
@@ -290,7 +290,7 @@ pub fn paint_cursor(app: &mut VectorcraftApp, ctx: &egui::Context, painter: &egu
         // The badge: how many files are loaded.
         let c = r.right_top() + egui::vec2(-2.0, 2.0);
         painter.circle_filled(c, 9.0, t.accent);
-        painter.text(c, egui::Align2::CENTER_CENTER, count.to_string(), theme::semibold(10.5), egui::Color32::WHITE);
+        painter.text(c, egui::Align2::CENTER_CENTER, count.to_string(), theme::semibold(10.5), t.on_accent);
     }
 }
 
@@ -333,7 +333,7 @@ pub fn drop_files(app: &mut VectorcraftApp, mut files: Vec<(DropTarget, DropFile
     for (target, (name, path, bytes)) in files {
         if let DropTarget::Place(d) = target {
             let Some(i) = app.session.documents().iter().position(|st| st.uid == d.doc) else {
-                app.status(format!("Couldn't place {name}: the document it was dropped on was closed"));
+                app.failed(format!("Couldn't place {name}: the document it was dropped on was closed"));
                 continue;
             };
             app.session.set_active(i);

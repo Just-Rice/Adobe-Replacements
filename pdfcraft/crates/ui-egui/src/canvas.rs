@@ -784,7 +784,29 @@ impl DocView {
     }
 
     /// Displayed page size in points for this view rotation.
-    fn display_size(&self, p: &pdfcraft_render::PageInfo) -> (f32, f32) {
+    /// Draw `page` alone in `rect` (Step back), asking for a raster made for that size.
+    pub(crate) fn page_alone(&mut self, info: &DocInfo, pool: &RenderPool, page: usize, rect: Rect, ui: &egui::Ui) {
+        let Some(p) = info.pages.get(page) else { return };
+        let (pw, ph) = (p.width.max(1.0), p.height.max(1.0));
+        let xf = PageXform { rect, rot: self.rotation, pw, ph };
+        let scale = rect.width() / self.display_size(p).0.max(1.0) * ui.ctx().pixels_per_point();
+        let tag = scale_tag(scale);
+        let have = self.pages.get(&page);
+        if let Some(p) = have {
+            xf.paint_image(ui.painter(), p.tex.id(), 0.0, 0.0, 1.0, 1.0);
+        }
+        if have.is_some_and(|p| p.tag == tag) || self.errors.contains_key(&page) {
+            return;
+        }
+        let queue = vec![RenderRequest { page, kind: RequestKind::Pixels, tile: None, scale, tag }];
+        if queue != self.last_queue {
+            pool.set_queue(queue.clone());
+            self.last_queue = queue;
+        }
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(16));
+    }
+
+    pub(crate) fn display_size(&self, p: &pdfcraft_render::PageInfo) -> (f32, f32) {
         if self.rotation % 180 == 90 { (p.height, p.width) } else { (p.width, p.height) }
     }
 
@@ -1673,13 +1695,13 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
                             } else {
                                 Color32::from_rgba_unmultiplied(255, 214, 0, 90)
                             };
-                            painter.rect_filled(to_screen(lr).expand(1.0), CornerRadius::same(2), fill);
+                            painter.rect_filled(to_screen(lr).expand(1.0), t.round(2), fill);
                         }
                     }
                 }
                 if let Some(sel) = view.selection.filter(|s| s.page == i) {
                     for lr in text.line_rects(sel.range()) {
-                        painter.rect_filled(to_screen(lr), CornerRadius::same(1), Color32::from_rgba_unmultiplied(0x3A, 0x7B, 0xF0, 70));
+                        painter.rect_filled(to_screen(lr), t.round(1), Color32::from_rgba_unmultiplied(0x3A, 0x7B, 0xF0, 70));
                     }
                 }
                 if selects_text
@@ -1770,8 +1792,8 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
                             painter.circle_filled(sr.center(), radius, tint);
                             painter.circle_stroke(sr.center(), radius - width / 2.0, Stroke::new(width, color));
                         } else {
-                            painter.rect_filled(sr, CornerRadius::same(1), tint);
-                            painter.rect_stroke(sr, CornerRadius::same(1), Stroke::new(width, color), egui::StrokeKind::Inside);
+                            painter.rect_filled(sr, t.round(1), tint);
+                            painter.rect_stroke(sr, t.round(1), Stroke::new(width, color), egui::StrokeKind::Inside);
                         }
                     }
                 }
@@ -1812,7 +1834,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
             for (mp, mr, mc) in &view.compare_marks {
                 if *mp == i {
                     let sr = xf.user_rect(info, i, *mr).expand(1.5);
-                    painter.rect_filled(sr, CornerRadius::same(2), mc.gamma_multiply(0.28));
+                    painter.rect_filled(sr, t.round(2), mc.gamma_multiply(0.28));
                 }
             }
             if let Some((fp, fr, t0)) = view.flash
@@ -1827,7 +1849,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
                     let sr = xf.user_rect(info, i, fr).expand(4.0);
                     painter.rect_stroke(
                         sr,
-                        CornerRadius::same(3),
+                        t.round(3),
                         Stroke::new(2.5, Color32::from_rgba_unmultiplied(0x1B, 0x63, 0xE0, a)),
                         egui::StrokeKind::Outside,
                     );
@@ -2211,7 +2233,7 @@ fn find_bar(view: &mut DocView, pages: usize, area: Rect, ui: &mut egui::Ui, t: 
             egui::Frame::NONE
                 .fill(t.card)
                 .stroke(Stroke::new(1.0, t.border))
-                .corner_radius(CornerRadius::same(10))
+                .corner_radius(t.round(10))
                 .shadow(egui::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(if t.dark() { 90 } else { 30 }) })
                 .inner_margin(egui::Margin::symmetric(10, 6))
                 .show(ui, |ui| {
@@ -2414,7 +2436,7 @@ fn quick_bar(app: &mut PdfCraftApp, area: Rect, ui: &mut egui::Ui) {
         egui::Frame::NONE
             .fill(t.card)
             .stroke(Stroke::new(1.0, t.border))
-            .corner_radius(CornerRadius::same(10))
+            .corner_radius(t.round(10))
             .shadow(egui::Shadow { offset: [0, 2], blur: 10, spread: 0, color: Color32::from_black_alpha(if t.dark() { 80 } else { 22 }) })
             .inner_margin(egui::Margin::same(4))
             .show(ui, |ui| {
@@ -2449,7 +2471,7 @@ fn quick_bar(app: &mut PdfCraftApp, area: Rect, ui: &mut egui::Ui) {
                                     let on = app.quick_tool == QuickTool::Comment(*tool);
                                     let (row, click) = ui.allocate_exact_size(vec2(180.0, 28.0), Sense::click());
                                     if click.hovered() {
-                                        ui.painter().rect_filled(row, CornerRadius::same(4), t.hover);
+                                        ui.painter().rect_filled(row, t.round(4), t.hover);
                                     }
                                     icons::paint(ui, Rect::from_min_size(row.min + vec2(8.0, 6.0), vec2(16.0, 16.0)), tool.icon(), 16.0, t.text);
                                     ui.painter().text(
@@ -2514,7 +2536,7 @@ fn quick_bar(app: &mut PdfCraftApp, area: Rect, ui: &mut egui::Ui) {
                                 let on = current_fill == Some(tool);
                                 let (row, click) = ui.allocate_exact_size(vec2(180.0, 28.0), Sense::click());
                                 if click.hovered() {
-                                    ui.painter().rect_filled(row, CornerRadius::same(4), t.hover);
+                                    ui.painter().rect_filled(row, t.round(4), t.hover);
                                 }
                                 icons::paint(ui, Rect::from_min_size(row.min + vec2(8.0, 6.0), vec2(16.0, 16.0)), tool.icon(), 16.0, t.text);
                                 ui.painter().text(
@@ -2685,7 +2707,7 @@ fn gap_button(ui: &mut egui::Ui, gap: usize, at: Pos2, height: f32, label: Strin
         ui.painter().line_segment([pos2(at.x, at.y - height / 2.0), pos2(at.x, at.y + height / 2.0)], Stroke::new(3.0, t.accent));
     }
     ui.painter().circle(at, 9.0, if hot { t.accent } else { t.chrome }, Stroke::new(1.0, if hot { t.accent } else { t.border }));
-    let ink = Stroke::new(1.5, if hot { Color32::WHITE } else { t.text_muted });
+    let ink = Stroke::new(1.5, if hot { t.on_accent } else { t.text_muted });
     ui.painter().line_segment([at - vec2(4.0, 0.0), at + vec2(4.0, 0.0)], ink);
     ui.painter().line_segment([at - vec2(0.0, 4.0), at + vec2(0.0, 4.0)], ink);
     resp.on_hover_text(label).clicked()
@@ -2758,12 +2780,12 @@ fn organize_grid(
                 let pr = Rect::from_center_size(pos2(c.center().x, c.top() + 16.0 + size.y / 2.0), size);
                 let selected = view.selected.contains(&i) || (view.selected.is_empty() && i == view.current);
                 if selected || resp.hovered() {
-                    ui.painter().rect_filled(c.shrink(6.0), CornerRadius::same(8), if selected { t.accent_soft } else { t.hover });
+                    ui.painter().rect_filled(c.shrink(6.0), t.round(8), if selected { t.accent_soft } else { t.hover });
                 }
                 if view.selected.contains(&i) {
-                    ui.painter().rect_stroke(c.shrink(6.0), CornerRadius::same(8), Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+                    ui.painter().rect_stroke(c.shrink(6.0), t.round(8), Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
                 }
-                ui.painter().rect_filled(pr.translate(vec2(0.0, 1.5)), CornerRadius::same(1), t.page_shadow);
+                ui.painter().rect_filled(pr.translate(vec2(0.0, 1.5)), t.round(1), t.page_shadow);
                 ui.painter().rect_filled(pr, CornerRadius::ZERO, Color32::WHITE);
                 if let Some(tex) = view.thumbs.get(&i) {
                     ui.painter().image(tex.id(), pr, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
@@ -2858,7 +2880,7 @@ fn organize_grid(
     view.grid_gap = pointer.filter(|_| editable && view.org_drag.is_none()).and_then(|p| drop_gap(&cells, p));
     if editable && ui.input(|i| !i.raw.hovered_files.is_empty()) {
         let painter = ui.painter().with_clip_rect(viewport);
-        painter.rect_stroke(viewport.shrink(2.0), CornerRadius::same(6), Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
+        painter.rect_stroke(viewport.shrink(2.0), t.round(6), Stroke::new(2.0, t.accent), egui::StrokeKind::Inside);
         if let Some(gap) = view.grid_gap {
             let at = cells.iter().find(|(i, _)| *i == gap).map(|(_, r)| (r.left() + 3.0, r.y_range()));
             if let Some((x, row)) = at.or(cells.last().map(|(_, r)| (r.right() - 3.0, r.y_range()))) {
@@ -2869,8 +2891,8 @@ fn organize_grid(
         if let Some(p) = pointer {
             let at = p + vec2(16.0, 16.0);
             painter.circle_filled(at, 9.0, t.accent);
-            painter.line_segment([at - vec2(4.0, 0.0), at + vec2(4.0, 0.0)], Stroke::new(1.5, Color32::WHITE));
-            painter.line_segment([at - vec2(0.0, 4.0), at + vec2(0.0, 4.0)], Stroke::new(1.5, Color32::WHITE));
+            painter.line_segment([at - vec2(4.0, 0.0), at + vec2(4.0, 0.0)], Stroke::new(1.5, t.on_accent));
+            painter.line_segment([at - vec2(0.0, 4.0), at + vec2(0.0, 4.0)], Stroke::new(1.5, t.on_accent));
         }
     }
     view.auto_scroll.paint(ui, viewport);

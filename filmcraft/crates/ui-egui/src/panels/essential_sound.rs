@@ -121,7 +121,7 @@ fn browse(ui: &mut egui::Ui, cx: &mut Ctx, rect: Rect, presets: &[es::Preset], i
             for p in presets.iter().filter(|p| p.kind == kind) {
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 22.0), Sense::click());
                 if resp.hovered() {
-                    ui.painter().rect_filled(r, 2.0, t.hover);
+                    ui.painter().rect_filled(r, 0.0, t.hover);
                 }
                 let name = if p.builtin { p.name.clone() } else { format!("{} (user)", p.name) };
                 ui.painter().text(
@@ -175,8 +175,8 @@ fn edit(ui: &mut egui::Ui, cx: &mut Ctx, rect: Rect, items: &[TrackItem], preset
                 for kind in AudioType::ALL {
                     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
                     let p = ui.painter();
-                    p.rect_filled(r.shrink(2.0), 4.0, if resp.hovered() { t.hover } else { t.field_bg });
-                    p.rect_stroke(r.shrink(2.0), 4.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+                    p.rect_filled(r.shrink(2.0), 0.0, if resp.hovered() { t.hover } else { t.field_bg });
+                    p.rect_stroke(r.shrink(2.0), 0.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
                     type_icon(p, Rect::from_center_size(pos2(r.min.x + 26.0, r.center().y), vec2(22.0, 22.0)), kind, t.text);
                     p.text(pos2(r.min.x + 50.0, r.center().y), Align2::LEFT_CENTER, kind.label(), Tokens::semibold(13.0), t.text);
                     cx.auto.add(&format!("essentialSound.type.{}", kind.label()), r, kind.label());
@@ -598,8 +598,8 @@ fn choice_row(ui: &mut egui::Ui, cx: &mut Ctx, key: &str, opts: &[&str], sel: us
 fn button(ui: &mut egui::Ui, cx: &mut Ctx, r: Rect, text: &str, id: &str) -> bool {
     let t = cx.t;
     let resp = ui.interact(r, egui::Id::new(("es-btn", id)), Sense::click());
-    ui.painter().rect_filled(r, 4.0, if resp.hovered() { Color32::from_gray(0x2a) } else { t.field_bg });
-    ui.painter().rect_stroke(r, 4.0, Stroke::new(1.0, Color32::from_gray(0x4b)), StrokeKind::Inside);
+    ui.painter().rect_filled(r, 0.0, if resp.hovered() { Color32::from_gray(0x2a) } else { t.field_bg });
+    ui.painter().rect_stroke(r, 0.0, Stroke::new(1.0, Color32::from_gray(0x4b)), StrokeKind::Inside);
     ui.painter().text(r.center(), Align2::CENTER_CENTER, text, Tokens::ui(12.0), t.text);
     cx.auto.add(id, r, text);
     resp.clicked()

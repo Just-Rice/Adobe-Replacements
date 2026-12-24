@@ -1,7 +1,7 @@
 //! Design tokens. Every widget reads colours/sizes from [`Tokens`] so themes apply everywhere.
 //!
-//! The default theme follows the look of Premiere Pro's current dark UI (values measured from
-//! black-box screenshots, see `plan/premiere/02-ui-ux.md`); fonts are Inter + JetBrains Mono (OFL).
+//! The default theme is the Gallery wall shared by the seven apps (`gallery-wall`, `DESIGN.md`), set
+//! in Instrument Sans. The older dark, medium and light themes stay for anyone who chose them.
 
 use std::sync::Arc;
 
@@ -10,8 +10,12 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
-    /// Premiere-style darkest (default).
+    /// The Gallery wall with the lights down (default).
     #[default]
+    WallDim,
+    /// The Gallery wall in daylight.
+    Wall,
+    /// Premiere-style darkest.
     Dark,
     /// Slightly lighter grey panels (Premiere's brightness slider mid position).
     Medium,
@@ -22,6 +26,8 @@ impl ThemeKind {
     /// Settings ▸ Appearance ▸ Color Theme value (`darkest`, `dark`, `light`).
     pub fn pref_name(self) -> &'static str {
         match self {
+            ThemeKind::WallDim => "wallDim",
+            ThemeKind::Wall => "wall",
             ThemeKind::Dark => "darkest",
             ThemeKind::Medium => "dark",
             ThemeKind::Light => "light",
@@ -31,7 +37,9 @@ impl ThemeKind {
         match s {
             "dark" => ThemeKind::Medium,
             "light" => ThemeKind::Light,
-            _ => ThemeKind::Dark,
+            "darkest" => ThemeKind::Dark,
+            "wall" => ThemeKind::Wall,
+            _ => ThemeKind::WallDim,
         }
     }
     pub fn from_name(s: &str) -> Option<ThemeKind> {
@@ -39,8 +47,21 @@ impl ThemeKind {
             "dark" | "darkest" => Some(ThemeKind::Dark),
             "medium" | "grey" | "gray" => Some(ThemeKind::Medium),
             "light" => Some(ThemeKind::Light),
+            "wall" => Some(ThemeKind::Wall),
+            "walldim" => Some(ThemeKind::WallDim),
             _ => None,
         }
+    }
+    /// The Gallery wall this theme is, or none for the older themes.
+    pub fn wall(self) -> Option<gallery_wall::Wall> {
+        match self {
+            ThemeKind::Wall => Some(gallery_wall::Wall::Bright),
+            ThemeKind::WallDim => Some(gallery_wall::Wall::Dim),
+            _ => None,
+        }
+    }
+    pub fn is_light(self) -> bool {
+        matches!(self, ThemeKind::Light | ThemeKind::Wall)
     }
 }
 
@@ -61,6 +82,10 @@ pub struct Tokens {
     pub focus: Color32,
     pub accent: Color32,
     pub accent_hover: Color32,
+    /// Text and ticks on `accent`.
+    pub on_accent: Color32,
+    /// What is live or selected: on the Gallery wall the one red dot.
+    pub mark: Color32,
     pub text: Color32,
     pub text_dim: Color32,
     pub text_faint: Color32,
@@ -99,6 +124,65 @@ pub struct Tokens {
 }
 
 impl Tokens {
+    /// The Gallery wall (`gallery-wall`, `DESIGN.md`): ink on a plain wall, and red only for the
+    /// playhead and what is selected or live.
+    fn hung_on(kind: ThemeKind) -> Self {
+        let p = kind.wall().unwrap_or(gallery_wall::Wall::Dim).palette();
+        Tokens {
+            kind,
+            app_bg: p.hairline,
+            header_bg: p.ground,
+            panel_bg: p.ground,
+            tab_bg: p.ground,
+            tab_text: p.label,
+            tab_text_active: p.ink,
+            focus: p.edge,
+            accent: p.primary().0,
+            accent_hover: p.primary().0.gamma_multiply(0.88),
+            on_accent: p.primary().1,
+            mark: p.mark,
+            text: p.ink,
+            text_dim: p.label,
+            text_faint: p.faint,
+            icon: p.label,
+            icon_active: p.ink,
+            hover: p.hover,
+            pressed: p.pressed,
+            field_bg: p.paper,
+            field_border: p.edge,
+            separator: p.hairline,
+            row_alt: p.ground,
+            row_selected: p.selected,
+            hot_text: p.ink,
+            tl_bg: p.hang,
+            tl_track_bg: p.hang,
+            tl_track_bg_alt: p.hang,
+            tl_header_bg: p.ground,
+            tl_ruler_bg: p.ground,
+            tl_ruler_tick: p.faint,
+            tl_ruler_text: p.label,
+            playhead: p.mark,
+            in_out_shade: p.selected,
+            clip_selected_border: p.ink,
+            render_red: p.mark,
+            render_yellow: p.caution,
+            render_green: p.done,
+            monitor_bg: p.hang,
+            timecode: p.ink,
+            danger: p.mark,
+            radius: 0.0,
+            radius_sm: 0.0,
+            gap: 1.0,
+            tab_h: 32.0,
+        }
+    }
+
+    /// Colours for the shared pieces (notes, Step back). The older themes get the nearer wall.
+    pub fn palette(&self) -> gallery_wall::Palette {
+        use gallery_wall::Wall;
+        self.kind.wall().unwrap_or(if self.kind.is_light() { Wall::Bright } else { Wall::Dim }).palette()
+    }
+
     pub fn for_kind(kind: ThemeKind) -> Self {
         // Measured from Premiere 26 "Darkest" (plan/premiere/02-ui-ux.md §1).
         let dark = Tokens {
@@ -112,6 +196,8 @@ impl Tokens {
             focus: Color32::from_rgb(0x57, 0x94, 0xec),
             accent: Color32::from_rgb(0x2f, 0x6b, 0xdf),
             accent_hover: Color32::from_rgb(0x3f, 0x7c, 0xe8),
+            on_accent: Color32::WHITE,
+            mark: Color32::from_rgb(0x57, 0x94, 0xec),
             text: Color32::from_rgb(0xd1, 0xd1, 0xd1),
             text_dim: Color32::from_rgb(0xb0, 0xb0, 0xb0),
             text_faint: Color32::from_rgb(0x6e, 0x6e, 0x6e),
@@ -147,6 +233,7 @@ impl Tokens {
             tab_h: 32.0,
         };
         match kind {
+            ThemeKind::Wall | ThemeKind::WallDim => Tokens::hung_on(kind),
             ThemeKind::Dark => dark,
             ThemeKind::Medium => Tokens {
                 app_bg: Color32::from_rgb(20, 20, 20),
@@ -196,14 +283,17 @@ impl Tokens {
     /// Settings ▸ Appearance on top of a theme: the highlight colour (selections, focus, primary
     /// buttons) and accessible colour contrast (brighter secondary text and borders).
     pub fn with_appearance(mut self, highlight: Option<[u8; 3]>, accessible_contrast: bool) -> Self {
-        if let Some([r, g, b]) = highlight {
+        // The old default blue is not a choice anyone made; on the Gallery wall controls are ink.
+        let default = filmcraft_engine::settings::parse_hex(filmcraft_engine::settings::DEFAULT_HIGHLIGHT);
+        if let Some([r, g, b]) = highlight.filter(|h| self.kind.wall().is_none() || Some(*h) != default) {
             let c = Color32::from_rgb(r, g, b);
             let lift = |v: u8| v.saturating_add(16);
             self.accent = c;
             self.accent_hover = Color32::from_rgb(lift(r), lift(g), lift(b));
+            self.on_accent = Color32::WHITE;
         }
         if accessible_contrast {
-            if self.kind == ThemeKind::Light {
+            if self.kind.is_light() {
                 self.text_dim = Color32::from_rgb(40, 40, 40);
                 self.text_faint = Color32::from_rgb(80, 80, 80);
                 self.field_border = Color32::from_rgb(110, 110, 110);
@@ -231,7 +321,7 @@ impl Tokens {
     /// The big blue timecode over the timeline and under the monitors: regular weight, as in
     /// Premiere (Premiere's reads 10 px tall and 76 px wide for 00:00:16:05 at 1x).
     pub fn timecode() -> FontId {
-        FontId::new(16.0, FontFamily::Proportional)
+        FontId::new(16.0, FontFamily::Monospace)
     }
 }
 
@@ -257,7 +347,7 @@ pub fn font_families() -> Vec<FontFamily> {
     vec![FontFamily::Proportional, FontFamily::Monospace, FontFamily::Name("semibold".into()), FontFamily::Name("medium".into())]
 }
 
-/// Install fonts (Inter, Inter SemiBold, JetBrains Mono, then the Japanese craft-fonts when built with
+/// Install fonts (Instrument Sans, then Inter, Inter SemiBold, JetBrains Mono, then the Japanese craft-fonts when built with
 /// `CRAFT_FONTS_DIR`) and egui visuals.
 pub fn install(ctx: &egui::Context, t: &Tokens) {
     let mut fonts = FontDefinitions::default();
@@ -269,6 +359,14 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
     fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "jbmono".into());
     fonts.families.insert(FontFamily::Name("semibold".into()), vec!["inter-semibold".into(), "inter".into()]);
     fonts.families.insert(FontFamily::Name("medium".into()), vec!["inter-medium".into(), "inter".into()]);
+    use gallery_wall::fonts::Weight;
+    let lead = [
+        (FontFamily::Proportional, Weight::Regular),
+        (FontFamily::Name("medium".into()), Weight::Medium),
+        (FontFamily::Name("semibold".into()), Weight::SemiBold),
+        (FontFamily::Monospace, Weight::Figures),
+    ];
+    gallery_wall::fonts::lead(&mut fonts, &lead);
     add_craft_fonts(&mut fonts);
     ctx.set_fonts(fonts);
     apply_visuals(ctx, t);
@@ -296,18 +394,18 @@ fn add_craft_fonts(fonts: &mut FontDefinitions) {
 }
 
 pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
-    let mut v = if t.kind == ThemeKind::Light { Visuals::light() } else { Visuals::dark() };
+    let mut v = if t.kind.is_light() { Visuals::light() } else { Visuals::dark() };
     v.panel_fill = t.panel_bg;
     v.window_fill = t.panel_bg;
     v.extreme_bg_color = t.field_bg;
     v.faint_bg_color = t.row_alt;
     v.override_text_color = Some(t.text);
     v.selection.bg_fill = t.accent;
-    v.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+    v.selection.stroke = Stroke::new(1.0, t.on_accent);
     v.hyperlink_color = t.accent;
     v.window_stroke = Stroke::new(1.0, t.field_border);
-    v.window_corner_radius = egui::CornerRadius::same(6);
-    v.menu_corner_radius = egui::CornerRadius::same(6);
+    let round = egui::CornerRadius::same(if t.kind.wall().is_some() { 0 } else { 6 });
+    (v.window_corner_radius, v.menu_corner_radius) = (round, round);
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(140) };
     v.window_shadow = v.popup_shadow;
     for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
@@ -330,6 +428,10 @@ pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
     v.widgets.active.fg_stroke = Stroke::new(1.0, t.tab_text_active);
     v.widgets.open.bg_fill = t.hover;
     v.widgets.open.weak_bg_fill = t.hover;
+    if t.kind.wall().is_some() {
+        v = gallery_wall::style::visuals(&t.palette());
+        v.override_text_color = Some(t.text);
+    }
     ctx.set_visuals(v);
     ctx.global_style_mut(|s| {
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);
@@ -398,8 +500,8 @@ mod tests {
         ctx.fonts_mut(|fonts| {
             let defs = fonts.definitions().clone();
             assert_eq!(defs.font_data.keys().filter(|k| k.starts_with("craft:")).count(), n);
-            assert_eq!(defs.families[&FontFamily::Proportional].first().map(String::as_str), Some("inter"));
-            assert_eq!(defs.families[&FontFamily::Monospace].first().map(String::as_str), Some("jbmono"));
+            assert_eq!(defs.families[&FontFamily::Proportional].first().map(String::as_str), Some("instrument-sans"));
+            assert_eq!(defs.families[&FontFamily::Monospace].first().map(String::as_str), Some("instrument-sans-figures"));
             assert!(fonts.has_glyph(&FontId::new(13.0, FontFamily::Proportional), 'A'));
             if n == 0 {
                 assert!(defs.families.values().flatten().all(|name| !name.starts_with("craft:")));

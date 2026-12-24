@@ -121,6 +121,8 @@
 	Use system setting	Usar la configuración del sistema
 	Light gray	Gris claro
 	Dark gray	Gris oscuro
+	Gallery wall	Galería
+	Gallery wall (dim)	Galería (tenue)
 	Comments	Comentarios
 	Bookmarks	Marcadores
 	Fields	Campos
@@ -1781,7 +1783,7 @@
 	JavaScript, e.g. getField("total").value	JavaScript, p. ej., getField("total").value
 	Font: Helvetica	Fuente: Helvetica
 	e.g. en-US	p. ej., es-ES
-	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Renderizado: hayro (inicial) · Interfaz: egui · Iconos: Lucide (ISC) · Fuentes: Inter, JetBrains Mono, Dancing Script (OFL)
+	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)	Renderizado: hayro (inicial) · Interfaz: egui · Iconos: Lucide (ISC) · Fuentes: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)
 	CheckBox	Casilla de verificación
 	Radio	Botón de opción
 	PushButton	Botón

@@ -242,6 +242,9 @@ pub struct UiState {
     #[serde(rename = "language", skip_serializing)]
     pub legacy_language: Option<String>,
     pub brightness: Brightness,
+    /// The [`LOOK`] these preferences were saved under (0: before the Gallery wall).
+    #[serde(default)]
+    pub look: u32,
     pub dock_tab: DockTab,
     /// The dock's tabbed group (Properties | Layers | Libraries) is collapsed to icons at the top of
     /// the icon column (the dock's double arrow, `window.collapseDock`).
@@ -472,11 +475,15 @@ impl UiState {
     }
 }
 
+/// Raised when the default look changes, so preferences that only recorded the old default follow it.
+pub(crate) const LOOK: u32 = 1;
+
 impl Default for UiState {
     fn default() -> Self {
         Self {
             legacy_language: None,
-            brightness: Brightness::MediumDark,
+            brightness: Brightness::default(),
+            look: LOOK,
             dock_tab: DockTab::Properties,
             dock_collapsed: false,
             open_panel: None,

@@ -647,6 +647,8 @@
 	Pro Theme	프로 테마
 	Pro Medium Gray Theme	프로 중간 회색 테마
 	Studio Theme	스튜디오 테마
+	Gallery Wall Theme	갤러리 테마
+	Gallery Wall (Dim) Theme	갤러리(어둡게) 테마
 	Studio Light Theme	스튜디오 밝은 테마
 	Classic Theme	클래식 테마
 	Next Theme	다음 테마
@@ -1833,6 +1835,8 @@
 	Srgb	sRGB
 	Standard	표준
 	Studio	스튜디오
+	Wall	갤러리
+	Wall dim	갤러리(어둡게)
 	Studio light	스튜디오 밝게
 	Subdivisions	하위 분할
 	System	시스템

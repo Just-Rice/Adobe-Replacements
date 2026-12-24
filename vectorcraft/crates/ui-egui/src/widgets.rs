@@ -25,7 +25,7 @@ pub fn paint_icon_button(ui: &mut Ui, resp: Response, icon: &str, tip: &str, sel
     } else {
         Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(rect, CornerRadius::same(3), bg);
+    ui.painter().rect_filled(rect, t.round(3), bg);
     let pad = (size * 0.2).round();
     icons::paint(ui, icon, rect.shrink(pad), if selected { t.text } else { t.icon });
     if !tip.is_empty() { resp.on_hover_text(tl!(tip)) } else { resp }
@@ -37,12 +37,7 @@ pub fn flat_button(ui: &mut Ui, text: &str, width: f32) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(width, 24.0), Sense::click());
     let rect = rect.shrink2(vec2(0.0, 0.5));
     flat_fill(ui, rect, &resp);
-    ui.painter().rect_stroke(
-        rect,
-        CornerRadius::same(2),
-        Stroke::new(1.0, if resp.hovered() { t.text } else { t.button_border }),
-        StrokeKind::Inside,
-    );
+    ui.painter().rect_stroke(rect, t.round(2), Stroke::new(1.0, if resp.hovered() { t.text } else { t.button_border }), StrokeKind::Inside);
     ui.painter().with_clip_rect(rect).text(rect.center(), egui::Align2::CENTER_CENTER, tl!(text), egui::FontId::proportional(12.5), t.text_strong);
     resp
 }
@@ -64,7 +59,7 @@ pub fn split_button(ui: &mut Ui, text: &str, width: f32) -> (Response, Response)
     flat_fill(ui, main_rect, &main);
     flat_fill(ui, arrow_rect, &arrow);
     let border = if main.hovered() || arrow.hovered() { t.text } else { t.button_border };
-    ui.painter().rect_stroke(rect, CornerRadius::same(2), Stroke::new(1.0, border), StrokeKind::Inside);
+    ui.painter().rect_stroke(rect, t.round(2), Stroke::new(1.0, border), StrokeKind::Inside);
     ui.painter().vline(split, rect.y_range().shrink(4.0), Stroke::new(1.0, t.button_border));
     ui.painter().with_clip_rect(main_rect).text(
         main_rect.center(),
@@ -81,21 +76,21 @@ pub fn split_button(ui: &mut Ui, text: &str, width: f32) -> (Response, Response)
 fn flat_fill(ui: &Ui, rect: Rect, resp: &Response) {
     let t = Tokens::get(ui.ctx());
     if resp.is_pointer_button_down_on() {
-        ui.painter().rect_filled(rect, CornerRadius::same(2), t.tool_active);
+        ui.painter().rect_filled(rect, t.round(2), t.tool_active);
     } else if resp.hovered() {
-        ui.painter().rect_filled(rect, CornerRadius::same(2), t.hover);
+        ui.painter().rect_filled(rect, t.round(2), t.hover);
     }
 }
 
-/// Blue call-to-action pill (dialog OK/Create).
+/// The one filled button of a screen (dialog OK/Create).
 pub fn primary_button(ui: &mut Ui, text: &str) -> Response {
     let t = Tokens::get(ui.ctx());
-    let galley = ui.painter().layout_no_wrap(tl!(text).to_string(), theme::semibold(12.5), Color32::WHITE);
+    let galley = ui.painter().layout_no_wrap(tl!(text).to_string(), theme::semibold(12.5), t.on_accent);
     let w = galley.size().x + 32.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(w.max(72.0), 28.0), Sense::click());
-    let bg = if resp.hovered() { t.accent } else { t.accent_strong };
-    ui.painter().rect_filled(rect, CornerRadius::same(14), bg);
-    ui.painter().galley(rect.center() - galley.size() / 2.0, galley, Color32::WHITE);
+    let bg = if resp.hovered() { t.accent_hover() } else { t.accent_strong };
+    ui.painter().rect_filled(rect, t.round(14), bg);
+    ui.painter().galley(rect.center() - galley.size() / 2.0, galley, t.on_accent);
     resp
 }
 
@@ -106,9 +101,9 @@ pub fn secondary_button(ui: &mut Ui, text: &str) -> Response {
     let w = galley.size().x + 32.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(w.max(72.0), 28.0), Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, CornerRadius::same(14), t.hover);
+        ui.painter().rect_filled(rect, t.round(14), t.hover);
     }
-    ui.painter().rect_stroke(rect, CornerRadius::same(14), Stroke::new(1.5, t.text_dim), StrokeKind::Inside);
+    ui.painter().rect_stroke(rect, t.round(14), Stroke::new(1.5, t.text_dim), StrokeKind::Inside);
     ui.painter().galley(rect.center() - galley.size() / 2.0, galley, t.text);
     resp
 }
@@ -127,7 +122,7 @@ pub fn section_toggle(ui: &mut Ui, text: &str, open: bool) -> bool {
     let t = Tokens::get(ui.ctx());
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, 3.0, t.hover);
+        ui.painter().rect_filled(rect, t.round(3), t.hover);
     }
     let chevron = Rect::from_center_size(pos2(rect.left() + 8.0, rect.center().y), vec2(12.0, 12.0));
     icons::paint(ui, if open { "chevron-down" } else { "chevron-right" }, chevron, if resp.hovered() { t.text_strong } else { t.icon });
@@ -202,7 +197,7 @@ pub fn num_field(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, value:
             let framed = egui::Frame::NONE
                 .fill(t.input)
                 .stroke(Stroke::new(1.0, if editing { t.accent } else { t.input_border }))
-                .corner_radius(CornerRadius::same(2))
+                .corner_radius(t.round(2))
                 .inner_margin(egui::Margin::symmetric(6, 4))
                 .show(ui, |ui| {
                     ui.add(
@@ -356,7 +351,7 @@ fn recessed_text(ui: &mut Ui, id: egui::Id, shown: &str, width: f32, rows: usize
             let framed = egui::Frame::NONE
                 .fill(t.input)
                 .stroke(Stroke::new(1.0, if editing { t.accent } else { t.input_border }))
-                .corner_radius(CornerRadius::same(2))
+                .corner_radius(t.round(2))
                 .inner_margin(egui::Margin::symmetric(6, 4))
                 .show(ui, |ui| {
                     let edit = if rows > 1 { egui::TextEdit::multiline(&mut buf).desired_rows(rows) } else { egui::TextEdit::singleline(&mut buf) };
@@ -668,7 +663,7 @@ pub(crate) fn combo<R>(
     egui::Frame::NONE
         .fill(t.input)
         .stroke(Stroke::new(1.0, t.input_border))
-        .corner_radius(CornerRadius::same(3))
+        .corner_radius(t.round(3))
         .show(ui, |ui| {
             if searchable {
                 return searchable_combo(ui, ui.id().with(id), current, width - 4.0, list);
@@ -995,11 +990,11 @@ fn check_row(ui: &mut Ui, label: &str, value: Option<bool>, enabled: bool) -> (b
     let t = Tokens::get(ui.ctx());
     let (bx, resp, border) = choice_row(ui, label, enabled);
     let checked = value == Some(true);
-    ui.painter().rect_filled(bx, CornerRadius::same(2), if checked && enabled { t.accent_strong } else { t.input });
-    ui.painter().rect_stroke(bx, CornerRadius::same(2), Stroke::new(1.0, border), StrokeKind::Inside);
+    ui.painter().rect_filled(bx, t.round(2), if checked && enabled { t.accent_strong } else { t.input });
+    ui.painter().rect_stroke(bx, t.round(2), Stroke::new(1.0, border), StrokeKind::Inside);
     match value {
         Some(true) => {
-            let c = if enabled { Color32::WHITE } else { t.text_disabled };
+            let c = if enabled { t.on_accent } else { t.text_disabled };
             ui.painter().line_segment([bx.left_center() + vec2(3.0, 0.0), bx.center_bottom() + vec2(-1.0, -3.5)], Stroke::new(1.6, c));
             ui.painter().line_segment([bx.center_bottom() + vec2(-1.0, -3.5), bx.right_top() + vec2(-3.0, 3.0)], Stroke::new(1.6, c));
         }
@@ -1019,7 +1014,7 @@ pub fn radio(ui: &mut Ui, label: &str, selected: bool, enabled: bool) -> bool {
     let c = bx.center();
     ui.painter().circle(c, 6.0, if selected && enabled { t.accent_strong } else { t.input }, Stroke::new(1.0, border));
     if selected {
-        ui.painter().circle_filled(c, 2.5, if enabled { Color32::WHITE } else { t.text_disabled });
+        ui.painter().circle_filled(c, 2.5, if enabled { t.on_accent } else { t.text_disabled });
     }
     enabled && resp.clicked()
 }
@@ -1314,7 +1309,7 @@ pub fn hex_field(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, hex: &
     let resp = egui::Frame::NONE
         .fill(t.input)
         .stroke(Stroke::new(1.0, if editing { t.accent } else { t.input_border }))
-        .corner_radius(2)
+        .corner_radius(t.round(2))
         .inner_margin(egui::Margin::symmetric(6, 4))
         .show(ui, |ui| {
             ui.add(
@@ -1352,7 +1347,7 @@ pub fn search_field(ui: &mut Ui, id: egui::Id, hint: &str) -> String {
     egui::Frame::NONE
         .fill(t.input)
         .stroke(Stroke::new(1.0, t.input_border))
-        .corner_radius(egui::CornerRadius::same(2))
+        .corner_radius(t.round(2))
         .inner_margin(egui::Margin::symmetric(8, 5))
         .show(ui, |ui| {
             ui.add(
@@ -1410,7 +1405,7 @@ pub fn opt_field(ui: &mut Ui, id: impl std::hash::Hash + std::fmt::Debug, value:
     let framed = egui::Frame::NONE
         .fill(t.input)
         .stroke(Stroke::new(1.0, if editing { t.accent } else { t.input_border }))
-        .corner_radius(CornerRadius::same(2))
+        .corner_radius(t.round(2))
         .inner_margin(egui::Margin::symmetric(4, 4))
         .show(ui, |ui| {
             ui.add(
@@ -1659,11 +1654,7 @@ pub fn tab_bar(ui: &mut Ui, tabs: &[&str], current: usize) -> Option<usize> {
             let color = if sel || resp.hovered() { t.text_strong } else { t.text_dim };
             ui.painter().galley(pos2(rect.left(), rect.center().y - galley.size().y / 2.0 - 2.0), galley, color);
             if sel {
-                ui.painter().rect_filled(
-                    Rect::from_min_max(pos2(rect.left(), rect.bottom() - 2.0), rect.right_bottom()),
-                    CornerRadius::same(1),
-                    t.accent,
-                );
+                ui.painter().rect_filled(Rect::from_min_max(pos2(rect.left(), rect.bottom() - 2.0), rect.right_bottom()), t.round(1), t.accent);
             }
             if resp.clicked() {
                 clicked = Some(i);
@@ -1679,7 +1670,7 @@ pub fn orientation_button(ui: &mut Ui, landscape: bool, selected: bool, tip: &st
     let t = Tokens::get(ui.ctx());
     let (rect, resp) = ui.allocate_exact_size(Vec2::splat(26.0), Sense::click());
     if resp.hovered() && !selected {
-        ui.painter().rect_filled(rect, CornerRadius::same(3), t.hover);
+        ui.painter().rect_filled(rect, t.round(3), t.hover);
     }
     let size = if landscape { vec2(16.0, 12.0) } else { vec2(12.0, 16.0) };
     let page = Rect::from_center_size(rect.center(), size);
@@ -1709,7 +1700,7 @@ pub fn layout_button(ui: &mut Ui, tiles: &[(u8, u8)], selected: bool, tip: &str)
     } else {
         Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(rect, CornerRadius::same(3), bg);
+    ui.painter().rect_filled(rect, t.round(3), bg);
     let color = if !enabled {
         t.text_disabled
     } else if selected {

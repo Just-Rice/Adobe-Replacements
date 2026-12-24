@@ -279,7 +279,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         } else {
             t.field_bg
         };
-        ui.painter().rect_filled(r, 4.0, bg);
+        ui.painter().rect_filled(r, 0.0, bg);
         if label.is_empty() {
             let playing = app.session.trim_play.around.is_some();
             icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), if playing { Icon::Pause } else { Icon::Loop }, t.icon);

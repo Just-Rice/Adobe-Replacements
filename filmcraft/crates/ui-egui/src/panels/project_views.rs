@@ -16,6 +16,11 @@ use crate::theme::Tokens;
 
 const OFFLINE: Color32 = Color32::from_rgb(0xe8, 0x5c, 0x5c);
 const BIN_COLOR: Color32 = Color32::from_rgb(237, 150, 58);
+
+/// A bin's folder: one icon colour on the wall, orange in the older themes.
+fn bin_color(t: &Tokens) -> Color32 {
+    if t.kind.wall().is_some() { t.icon } else { BIN_COLOR }
+}
 /// Width of the label chip lead-in before the Name column.
 const LEAD: f32 = 26.0;
 
@@ -70,8 +75,8 @@ fn paint_badges(ui: &egui::Ui, b: &Badge, at: egui::Pos2, t: &Tokens) {
     }
     if b.proxy {
         let pr = Rect::from_min_size(pos2(x, at.y - 7.0), vec2(16.0, 14.0));
-        ui.painter().rect_filled(pr, 2.0, if b.proxy_on { t.accent } else { Color32::from_gray(70) });
-        ui.painter().text(pr.center(), Align2::CENTER_CENTER, "P", Tokens::ui(10.0), Color32::WHITE);
+        ui.painter().rect_filled(pr, 0.0, if b.proxy_on { t.accent } else { Color32::from_gray(70) });
+        ui.painter().text(pr.center(), Align2::CENTER_CENTER, "P", Tokens::ui(10.0), t.on_accent);
     }
 }
 
@@ -320,7 +325,7 @@ fn accept_bin_drop(app: &FilmcraftApp, ui: &egui::Ui, r: Rect, bin: u64, actions
     if !ui.rect_contains_pointer(r) {
         return false;
     }
-    ui.painter().rect_stroke(r, 3.0, Stroke::new(1.5, app.tokens.accent), StrokeKind::Inside);
+    ui.painter().rect_stroke(r, 0.0, Stroke::new(1.5, app.tokens.accent), StrokeKind::Inside);
     if ui.input(|i| i.pointer.any_released()) {
         let sel = &app.session.state.project_selection;
         let items: Vec<u64> = if sel.contains(&item) { sel.iter().map(|i| i.0).collect() } else { vec![item.0] };
@@ -541,7 +546,7 @@ fn list_bin(app: &mut FilmcraftApp, ui: &mut egui::Ui, bin: &Bin, depth: usize, 
         let x = r.min.x + LEAD + depth as f32 * 14.0;
         let tri = Rect::from_center_size(pos2(x + 5.0, r.center().y), vec2(14.0, 14.0));
         icons::paint(ui.painter(), tri.shrink(2.0), if open { Icon::ChevronDown } else { Icon::ChevronRight }, t.text_dim);
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(x + 20.0, r.center().y), vec2(14.0, 14.0)), Icon::Folder, BIN_COLOR);
+        icons::paint(ui.painter(), Rect::from_center_size(pos2(x + 20.0, r.center().y), vec2(14.0, 14.0)), Icon::Folder, bin_color(&t));
         let name_r = Rect::from_min_max(pos2(x + 30.0, r.min.y + 2.0), pos2((r.min.x + LEAD + lc.cols[0].width - 4.0).max(x + 80.0), r.max.y - 2.0));
         if !rename_field(app, ui, name_r, None, Some(b.id.0), &v.prefix) {
             ui.painter().with_clip_rect(name_r).text(pos2(name_r.min.x + 2.0, r.center().y), Align2::LEFT_CENTER, &b.name, Tokens::ui(lc.font), t.text);
@@ -634,7 +639,7 @@ fn list_bin(app: &mut FilmcraftApp, ui: &mut egui::Ui, bin: &Bin, depth: usize, 
 
 /// An item's thumbnail at `t` (None: the poster frame or a third in) fitted into `r`.
 fn thumb(app: &mut FilmcraftApp, ui: &egui::Ui, r: Rect, it: &filmcraft_project::ProjectItem, at: Option<Tick>) {
-    ui.painter().rect_filled(r, 2.0, Color32::from_rgb(12, 12, 12));
+    ui.painter().rect_filled(r, 0.0, Color32::from_rgb(12, 12, 12));
     let tt = at.or_else(|| filmcraft_engine::keyboard::poster_frame(it)).unwrap_or(Tick(it.duration().0 * 3 / 10));
     let ctx = ui.ctx().clone();
     let w = (r.width() as u32).clamp(96, 320);
@@ -674,9 +679,9 @@ fn card(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, id: ItemId, pre: &st
     let th = Rect::from_min_size(r.min, vec2(r.width(), r.width() * 9.0 / 16.0));
     let selected = app.session.state.project_selection.contains(&id);
     let card_bg = Rect::from_min_max(th.min - vec2(6.0, 6.0), pos2(th.max.x + 6.0, r.max.y + 2.0));
-    ui.painter().rect_filled(card_bg, 4.0, if selected { t.tl_header_bg } else { t.panel_bg });
+    ui.painter().rect_filled(card_bg, 0.0, if selected { t.tl_header_bg } else { t.panel_bg });
     if selected {
-        ui.painter().rect_stroke(card_bg, 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        ui.painter().rect_stroke(card_bg, 0.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
     }
     let at = hover_time(app, ui, &resp, th, &it);
     thumb(app, ui, th, &it, at);
@@ -711,7 +716,7 @@ fn card(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, id: ItemId, pre: &st
     ] {
         if has {
             let br = Rect::from_min_max(pos2(bx - 15.0, th.max.y - 17.0), pos2(bx, th.max.y - 5.0));
-            ui.painter().rect_filled(br, 2.0, Color32::from_black_alpha(160));
+            ui.painter().rect_filled(br, 0.0, Color32::from_black_alpha(160));
             icons::paint(ui.painter(), br.shrink(1.5), icon, Color32::from_rgb(0x8f, 0xb8, 0xf5));
             bx -= 17.0;
         }
@@ -726,8 +731,8 @@ fn card(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, id: ItemId, pre: &st
     }
     if badge.proxy {
         let pr = Rect::from_min_size(pos2(th.max.x - 22.0, th.min.y + 4.0), vec2(18.0, 14.0));
-        ui.painter().rect_filled(pr, 2.0, if badge.proxy_on { t.accent } else { Color32::from_gray(70) });
-        ui.painter().text(pr.center(), Align2::CENTER_CENTER, "P", Tokens::ui(10.0), Color32::WHITE);
+        ui.painter().rect_filled(pr, 0.0, if badge.proxy_on { t.accent } else { Color32::from_gray(70) });
+        ui.painter().text(pr.center(), Align2::CENTER_CENTER, "P", Tokens::ui(10.0), t.on_accent);
         app.auto.add(&format!("{pre}.item.{}.proxy", id.0), pr, "Proxy attached");
     }
     let f = font(app);
@@ -761,12 +766,12 @@ fn bin_card(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect, b: &Bin, v: &Vie
     let resp = ui.interact(r.expand(2.0), egui::Id::new((&v.prefix, "bincard", b.id.0)), Sense::click());
     let selected = app.ui.project_panel.selected_bin == Some(b.id.0);
     let bg = Rect::from_min_max(th.min - vec2(6.0, 6.0), pos2(th.max.x + 6.0, r.max.y + 2.0));
-    ui.painter().rect_filled(bg, 4.0, if selected { t.tl_header_bg } else { t.panel_bg });
+    ui.painter().rect_filled(bg, 0.0, if selected { t.tl_header_bg } else { t.panel_bg });
     if selected {
-        ui.painter().rect_stroke(bg, 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        ui.painter().rect_stroke(bg, 0.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
     }
-    ui.painter().rect_filled(th, 2.0, Color32::from_gray(26));
-    icons::paint(ui.painter(), Rect::from_center_size(th.center(), vec2(th.height() * 0.6, th.height() * 0.6)), Icon::Folder, BIN_COLOR);
+    ui.painter().rect_filled(th, 0.0, Color32::from_gray(26));
+    icons::paint(ui.painter(), Rect::from_center_size(th.center(), vec2(th.height() * 0.6, th.height() * 0.6)), Icon::Folder, bin_color(&t));
     let mut n = Vec::new();
     b.all_items(&mut n);
     let f = font(app);
@@ -890,8 +895,8 @@ pub fn freeform_view(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, v: &
                 && let Some(n) = stack_n.get(&s)
             {
                 let br = Rect::from_min_size(r.min + vec2(4.0, 4.0), vec2(26.0, 16.0));
-                ui.painter().rect_filled(br, 3.0, t.accent);
-                ui.painter().text(br.center(), Align2::CENTER_CENTER, format!("×{n}"), Tokens::ui(10.0), Color32::WHITE);
+                ui.painter().rect_filled(br, 0.0, t.accent);
+                ui.painter().text(br.center(), Align2::CENTER_CENTER, format!("×{n}"), Tokens::ui(10.0), t.on_accent);
                 app.auto.add(&format!("{}.stack.{s}", v.prefix), br, &format!("Stack of {n}"));
             }
             item_interactions(app, ui, &resp, ItemId(c.item), &kind, actions, false, false);

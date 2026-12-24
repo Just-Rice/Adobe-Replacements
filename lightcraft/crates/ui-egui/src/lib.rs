@@ -30,6 +30,7 @@ pub mod state;
 pub mod tasks;
 pub mod theme;
 pub mod titlebar;
+mod wall_ui;
 pub mod widgets;
 
 #[cfg(test)]
@@ -260,6 +261,8 @@ pub struct LightcraftApp {
     /// The library failed to open at launch: the blocking window, then the temporary-session
     /// banner (issue #100). Cleared once a library opens.
     pub library_problem: Option<panels::library_problem::LibraryProblem>,
+    /// Notes and Step back (`wall_ui`).
+    pub(crate) wall: wall_ui::WallState,
 }
 
 impl LightcraftApp {
@@ -318,6 +321,7 @@ impl LightcraftApp {
             gpu_applied: None,
             memory_applied: None,
             library_problem: None,
+            wall: Default::default(),
             model_setup: Default::default(),
         }
     }
@@ -337,7 +341,12 @@ impl LightcraftApp {
         if let Some(r) = menus::run_ui_command(self, id, &params) {
             return r;
         }
+        let before = wall_ui::revision(self);
         let r = self.session.execute(id, &params).map_err(|e| e.to_string());
+        match &r {
+            Ok(_) => wall_ui::after(self, id, before),
+            Err(e) => wall_ui::failed(self, id, e),
+        }
         if r.is_ok() && id == "photo.label" {
             let label = params.get("label").and_then(Value::as_str).and_then(lightcraft_catalog::ColorLabel::parse);
             let text = match label {
@@ -434,17 +443,13 @@ impl LightcraftApp {
         match (unsaved, self.ui.unsaved_seen) {
             (Some((n, e)), false) => {
                 self.ui.unsaved_seen = true;
-                let t = ctx.input(|i| i.time);
-                self.ui.toast = Some((
-                    crate::i18n::tr_format!(
-                        "{n} change{} saved in memory but not written to disk: {e} — LightCraft will retry",
-                        if n == 1 { "" } else { "s" },
-                        n = n,
-                        e = e
-                    ),
-                    t + 6.0,
-                    None,
-                ));
+                let text = crate::i18n::tr_format!(
+                    "{n} change{} saved in memory but not written to disk: {e} — LightCraft will retry",
+                    if n == 1 { "" } else { "s" },
+                    n = n,
+                    e = e
+                );
+                self.toast_error(ctx, text);
             }
             (None, true) => {
                 self.ui.unsaved_seen = false;
@@ -499,7 +504,7 @@ impl LightcraftApp {
                 }
                 (Some(e), false) => self.toast_error(ctx, crate::i18n::tr_format!("The SAM 3 download failed: {e}", e = e)),
                 (None, false) if download.finished => {
-                    self.toast_error(ctx, crate::i18n::tr("The SAM 3 model is installed: Object and Describe masks are ready."))
+                    self.toast_for(ctx, crate::i18n::tr("The SAM 3 model is installed: Object and Describe masks are ready."), 6.0)
                 }
                 (None, false) => {}
             }
@@ -540,7 +545,9 @@ impl LightcraftApp {
     /// A toast for an error the user has to read and act on (stays 6 s).
     pub fn toast_error(&mut self, ctx: &egui::Context, text: impl Into<String>) {
         let t = ctx.input(|i| i.time);
-        self.ui.toast = Some((text.into(), t + 6.0, None));
+        let text = text.into();
+        self.wall.failed = Some(text.clone());
+        self.ui.toast = Some((text, t + 6.0, None));
     }
 
     fn drain_control(&mut self, ctx: &egui::Context) {
@@ -779,6 +786,7 @@ impl LightcraftApp {
         self.collect_screenshots(ctx);
         self.issue_screenshots(ctx);
         if self.fonts_ready {
+            wall_ui::follow_tab(self, ctx);
             shortcuts::handle(self, ctx);
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -791,7 +799,7 @@ impl LightcraftApp {
             if let Some(model) = models.first()
                 && let Err(e) = panels::faces::open_dialog(self, model)
             {
-                self.toast(ctx, e);
+                self.toast_error(ctx, e);
             }
             let (presets, photos): (Vec<String>, Vec<String>) = dropped.into_iter().partition(|p| is_preset_file(p));
             if !presets.is_empty() {
@@ -802,7 +810,7 @@ impl LightcraftApp {
                 if self.lightroom.is_some() {
                     self.toast(ctx, "Finish Lightroom catalog import before adding photos");
                 } else if let Err(e) = import::start_paths(self, photos) {
-                    self.toast(ctx, e);
+                    self.toast_error(ctx, e);
                 }
             }
         }
@@ -903,6 +911,15 @@ impl LightcraftApp {
             self.widgets = widgets::take_registry(&ctx);
             self.end_frame(t0);
             return;
+        }
+        if self.wall.step.open {
+            let wall = theme::Tokens::get(&ctx).palette().ground;
+            let alone = egui::CentralPanel::default().frame(egui::Frame::NONE.fill(wall)).show(ui, |ui| wall_ui::show_step_back(self, ui));
+            if alone.inner {
+                self.widgets = widgets::take_registry(&ctx);
+                self.end_frame(t0);
+                return;
+            }
         }
         // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
         // right panels and left panel run to the bottom; the bottom bar sits between them).

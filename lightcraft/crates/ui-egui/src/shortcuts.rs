@@ -362,7 +362,7 @@ pub fn handle(app: &mut LightcraftApp, ctx: &egui::Context) {
             && matches!(id, "app.export" | "app.exportPrevious")
         {
             // an export that can't start (e.g. no folder) says why instead of doing nothing
-            app.toast(ctx, e);
+            app.toast_error(ctx, e);
         }
     }
     for f in fire {
@@ -475,7 +475,7 @@ pub fn handle(app: &mut LightcraftApp, ctx: &egui::Context) {
             if let Err(e) = app.run(&f, json!({}))
                 && matches!(f.as_str(), "app.export" | "app.exportPrevious")
             {
-                app.toast(ctx, e);
+                app.toast_error(ctx, e);
             }
             match f.as_str() {
                 "photo.pick" => app.toast(ctx, crate::i18n::tr("Flagged as Pick")),

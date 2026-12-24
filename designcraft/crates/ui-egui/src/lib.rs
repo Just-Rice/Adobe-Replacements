@@ -23,6 +23,7 @@ pub mod story_editor;
 pub mod taskbar;
 pub mod theme;
 pub mod toolbar;
+mod wall_ui;
 pub mod widgets;
 
 use std::collections::HashMap;
@@ -98,11 +99,18 @@ fn default_zone() -> f64 {
     4.0
 }
 
+/// Goes up when the default look changes, so settings saved under the old default move to the new one
+/// once. A look someone picked stays.
+pub const LOOK: u32 = 1;
+
 /// Persisted UI state.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct UiState {
     pub brightness: theme::Brightness,
+    /// The [`LOOK`] these settings were saved with. Older ones say nothing.
+    #[serde(default)]
+    pub look: u32,
     pub screen_mode: ScreenMode,
     pub frame_edges: bool,
     pub rulers: bool,
@@ -209,7 +217,8 @@ pub struct UiState {
 impl Default for UiState {
     fn default() -> Self {
         UiState {
-            brightness: theme::Brightness::MediumDark,
+            brightness: theme::Brightness::default(),
+            look: LOOK,
             screen_mode: ScreenMode::Normal,
             frame_edges: true,
             rulers: true,
@@ -379,6 +388,7 @@ pub struct Perf {
 pub struct DesignApp {
     pub session: Session,
     pub ui: UiState,
+    pub(crate) wall: wall_ui::WallState,
     pub services: Services,
     pub views: HashMap<u64, View>,
     /// The canvas cache and rect of the pane in `pane` (the other pane's are in `other_pane`).
@@ -426,6 +436,7 @@ impl DesignApp {
         designcraft_fonts::FontDb::global().scan_in_background();
         DesignApp {
             session,
+            wall: Default::default(),
             ui: UiState::default(),
             services,
             views: HashMap::new(),
@@ -490,6 +501,13 @@ impl DesignApp {
 
     pub fn status(&mut self, s: impl Into<String>) {
         self.ui.status = s.into();
+        self.wall.failed = false;
+    }
+
+    /// Say that something went wrong. The note waits to be read.
+    pub fn failed(&mut self, s: impl Into<String>) {
+        self.ui.status = s.into();
+        self.wall.fail();
     }
 
     /// THE entry point for every action (menus, shortcuts, palette, panels, control channel).
@@ -497,10 +515,13 @@ impl DesignApp {
         if let Some(r) = menus::run_ui(self, id, &params) {
             return r;
         }
+        let before = wall_ui::revision(self);
         let r = self.session.execute(id, &params).map_err(|e| e.to_string());
         self.after_engine();
-        if let Err(e) = &r {
-            self.status(e.clone());
+        match &r {
+            Ok(v) if v["deleted"] == 0 || v["removed"] == 0 => wall_ui::nothing_to_remove(self),
+            Ok(_) => wall_ui::after(self, id, before),
+            Err(e) => wall_ui::command_failed(self, id, e),
         }
         r
     }
@@ -568,7 +589,7 @@ impl DesignApp {
                 self.run("file.place", json!({"name": name, "base64": b64}))
             };
             if let Err(e) = r {
-                self.status(format!("{name}: {e}"));
+                self.failed(format!("{name}: {e}"));
             }
         }
     }
@@ -594,6 +615,10 @@ impl DesignApp {
             theme::install_fonts(ctx, &self.ui.language);
             self.fonts_lang = self.ui.language.clone();
             self.styled = true;
+            if self.ui.look < LOOK && self.ui.brightness == theme::Brightness::MediumDark {
+                self.ui.brightness = theme::Brightness::default();
+            }
+            self.ui.look = LOOK;
             self.restyle = true;
         } else {
             if self.fonts_lang != self.ui.language {
@@ -614,7 +639,7 @@ impl DesignApp {
             if self.session.documents().iter().any(|d| d.is_dirty())
                 && let Err(e) = self.session.execute("file.recovery.save", &json!({}))
             {
-                self.status(format!("Couldn't write recovery data: {e}"));
+                self.failed(format!("Couldn't write recovery data: {e}"));
             }
         }
         let dt = now - self.last_time;
@@ -632,6 +657,7 @@ impl DesignApp {
         self.collect_screenshots(ctx);
         self.issue_screenshots(ctx);
         if self.fonts_ready {
+            wall_ui::follow_tab(self, ctx);
             menus::shortcuts(self, ctx);
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -672,6 +698,9 @@ impl DesignApp {
         }
         let t0 = now_ms();
         let t = theme::Tokens::get(&ctx);
+        if wall_ui::show_step_back(self, ui) {
+            return;
+        }
         let presenting = self.ui.screen_mode == ScreenMode::Presentation;
         let dbg = std::env::var_os("DESIGNCRAFT_DEBUG_LAYOUT").is_some();
         if dbg {
@@ -697,7 +726,7 @@ impl DesignApp {
             }
         }
         egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.pasteboard)).show(ui, |ui| {
-            if self.session.active().is_none() {
+            if self.session.active().is_none() || self.wall.home {
                 chrome::start_screen(self, ui);
                 return;
             }
@@ -781,6 +810,7 @@ impl DesignApp {
         dialogs::show(self, &ctx);
         about::show(self, &ctx);
         menus::palette(self, &ctx);
+        wall_ui::show_note(self, &ctx);
         for url in std::mem::take(&mut self.ui.pending_urls) {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }

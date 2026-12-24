@@ -48,7 +48,7 @@ pub(crate) fn show(app: &mut EffectcraftApp, ui: &egui::Ui, painter: &egui::Pain
         if let Some((id, params)) = action
             && let Err(e) = crate::menus::invoke(app, &ctx, id, params)
         {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }

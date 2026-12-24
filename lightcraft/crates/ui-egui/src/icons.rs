@@ -148,7 +148,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
     use Icon::*;
     match icon {
         Sidebar => {
-            pen.rect(3.0, 4.0, 17.0, 16.0, 1.5);
+            pen.rect(3.0, 0.0, 17.0, 16.0, 1.5);
             pen.line(&[(8.0, 4.0), (8.0, 16.0)]);
         }
         Back => {
@@ -232,7 +232,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.circle(12.0, 12.0, 5.0);
         }
         Versions => {
-            pen.rect(5.0, 3.0, 17.0, 13.0, 1.5);
+            pen.rect(5.0, 0.0, 17.0, 13.0, 1.5);
             pen.line(&[(3.0, 6.0), (3.0, 16.0), (14.0, 16.0)]);
         }
         Activity => {
@@ -269,8 +269,8 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
         Survey => {
             pen.rect(2.5, 3.5, 9.0, 9.0, 1.0);
             pen.rect(11.0, 3.5, 17.5, 9.0, 1.0);
-            pen.rect(2.5, 11.0, 9.0, 16.5, 1.0);
-            pen.rect(11.0, 11.0, 17.5, 16.5, 1.0);
+            pen.rect(2.5, 0.0, 9.0, 16.5, 1.0);
+            pen.rect(11.0, 0.0, 17.5, 16.5, 1.0);
         }
         Compare => {
             pen.rect_fill(2.0, 5.0, 8.8, 15.0, 0.5);
@@ -311,13 +311,13 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.circle(10.0, 10.0, 5.2);
         }
         Filmstrip => {
-            pen.rect(2.5, 5.0, 17.5, 15.0, 1.0);
+            pen.rect(2.5, 0.0, 17.5, 15.0, 1.0);
             pen.rect_fill(5.0, 11.0, 8.5, 13.5, 0.3);
             pen.rect_fill(9.5, 11.0, 13.0, 13.5, 0.3);
             pen.line(&[(2.5, 9.5), (17.5, 9.5)]);
         }
         BeforeAfter => {
-            pen.rect(3.0, 4.0, 17.0, 16.0, 1.0);
+            pen.rect(3.0, 0.0, 17.0, 16.0, 1.0);
             pen.line(&[(10.0, 2.5), (10.0, 17.5)]);
             pen.rect_fill(10.0, 4.0, 17.0, 16.0, 0.5);
         }
@@ -331,16 +331,16 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
         }
         Minus => pen.line(&[(4.0, 10.0), (16.0, 10.0)]),
         Album => {
-            pen.rect(3.0, 5.0, 15.0, 17.0, 1.0);
+            pen.rect(3.0, 0.0, 15.0, 17.0, 1.0);
             pen.line(&[(6.0, 2.5), (17.5, 2.5), (17.5, 14.0)]);
         }
         Stack => {
-            pen.rect(2.5, 7.0, 13.5, 17.5, 1.0);
+            pen.rect(2.5, 0.0, 13.5, 17.5, 1.0);
             pen.line(&[(5.0, 4.5), (16.0, 4.5), (16.0, 14.5)]);
             pen.line(&[(7.5, 2.0), (18.5, 2.0), (18.5, 11.5)]);
         }
         SmartAlbum => {
-            pen.rect(3.0, 5.0, 15.0, 17.0, 1.0);
+            pen.rect(3.0, 0.0, 15.0, 17.0, 1.0);
             pen.line(&[(6.0, 2.5), (17.5, 2.5), (17.5, 14.0)]);
             // a small funnel: the album is a saved filter
             pen.closed(&[(5.5, 8.5), (12.5, 8.5), (10.0, 11.5), (10.0, 14.5), (8.0, 13.5), (8.0, 11.5)]);
@@ -351,7 +351,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.line(&[(11.5, 5.5), (14.5, 8.5)]);
         }
         Photos => {
-            pen.rect(2.5, 4.0, 17.5, 16.0, 1.5);
+            pen.rect(2.5, 0.0, 17.5, 16.0, 1.5);
             pen.line(&[(2.5, 13.5), (7.0, 9.5), (11.0, 13.0), (13.5, 11.0), (17.5, 14.5)]);
             pen.dot(13.5, 7.5, 1.3);
         }
@@ -365,7 +365,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             pen.closed(&[(5.0, 5.5), (15.0, 5.5), (14.0, 17.0), (6.0, 17.0)]);
         }
         Curve => {
-            pen.rect(3.0, 3.0, 17.0, 17.0, 1.5);
+            pen.rect(3.0, 0.0, 17.0, 17.0, 1.5);
             let pts: Vec<(f32, f32)> = (0..=12)
                 .map(|i| {
                     let t = i as f32 / 12.0;
@@ -449,7 +449,7 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             ));
         }
         Video => {
-            pen.rect(2.5, 5.0, 13.0, 15.0, 1.5);
+            pen.rect(2.5, 0.0, 13.0, 15.0, 1.5);
             pen.closed(&[(13.0, 8.5), (17.5, 6.0), (17.5, 14.0), (13.0, 11.5)]);
         }
         Heart => pen.closed(&[(10.0, 16.5), (3.5, 9.5), (4.0, 5.5), (7.5, 4.0), (10.0, 6.5), (12.5, 4.0), (16.0, 5.5), (16.5, 9.5)]),

@@ -909,15 +909,15 @@ pub fn checkbox(ui: &mut Ui, on: &mut bool, label: &str) -> Response {
             let (rect, resp) = ui.allocate_exact_size(vec2(14.0, 14.0), Sense::click());
             let p = ui.painter();
             if *on {
-                p.rect_filled(rect, 2.0, t.accent);
+                p.rect_filled(rect, t.corner(2.0), t.accent);
                 let a = rect.left_center() + vec2(3.0, 0.5);
                 let b = rect.center_bottom() + vec2(-1.0, -3.5);
                 let c = rect.right_top() + vec2(-3.0, 3.5);
-                p.line_segment([a, b], Stroke::new(1.8, Color32::WHITE));
-                p.line_segment([b, c], Stroke::new(1.8, Color32::WHITE));
+                p.line_segment([a, b], Stroke::new(1.8, t.on_accent()));
+                p.line_segment([b, c], Stroke::new(1.8, t.on_accent()));
             } else {
-                p.rect_filled(rect, 2.0, t.field);
-                p.rect_stroke(rect, 2.0, Stroke::new(1.5, if resp.hovered() { t.text_dim } else { t.text_faint }), StrokeKind::Inside);
+                p.rect_filled(rect, t.corner(2.0), t.field);
+                p.rect_stroke(rect, t.corner(2.0), Stroke::new(1.5, if resp.hovered() { t.text_dim } else { t.text_faint }), StrokeKind::Inside);
             }
             let l = ui.add(egui::Label::new(egui::RichText::new(tl!(label)).color(t.text_dim)).sense(Sense::click()));
             resp.union(l)

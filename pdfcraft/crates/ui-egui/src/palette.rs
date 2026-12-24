@@ -1,7 +1,7 @@
 //! ⌘K command palette: every registered command (with its shortcut) and every tool in the
 //! catalogue, with a fuzzy-ish substring match.
 
-use egui::{Align2, CornerRadius, Rect, Sense, Stroke, vec2};
+use egui::{Align2, Rect, Sense, Stroke, vec2};
 use pdfcraft_engine::catalog::{Availability, TOOL_GROUPS};
 
 use crate::theme::{self, Tokens};
@@ -105,7 +105,7 @@ pub fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
         .pivot(Align2::CENTER_TOP)
         .fixed_pos(egui::pos2(screen.center().x, screen.top() + 96.0))
         .show(ctx, |ui| {
-            egui::Frame::popup(ui.style()).corner_radius(CornerRadius::same(12)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+            egui::Frame::popup(ui.style()).corner_radius(t.round(12)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
                 ui.set_width(560.0);
                 ui.horizontal(|ui| {
                     ui.add(icons::image("search", 18.0, t.text_muted));
@@ -130,7 +130,7 @@ pub fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
                 for (_, h) in &hits {
                     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::click());
                     if resp.hovered() {
-                        ui.painter().rect_filled(rect, CornerRadius::same(6), t.hover);
+                        ui.painter().rect_filled(rect, t.round(6), t.hover);
                     }
                     icons::paint(ui, Rect::from_min_size(rect.min + vec2(8.0, 9.0), vec2(18.0, 18.0)), h.icon, 17.0, t.icon);
                     // Display is translated; matching above already considered both languages.

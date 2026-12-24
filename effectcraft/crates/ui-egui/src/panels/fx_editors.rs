@@ -82,9 +82,9 @@ fn tabs(
         let resp = ui.interact(r, egui::Id::new((id, i)), Sense::click());
         let sel = i == cur;
         if sel {
-            p.rect_filled(r, 3.0, t.row_selected);
+            p.rect_filled(r, t.round(3.0), t.row_selected);
         } else if resp.hovered() {
-            p.rect_filled(r, 3.0, t.hover);
+            p.rect_filled(r, t.round(3.0), t.hover);
         }
         match cols.get(i) {
             Some(c) => {

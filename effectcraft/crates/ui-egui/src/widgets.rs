@@ -117,7 +117,7 @@ pub fn swatch(ui: &mut Ui, rect: Rect, c: [f32; 4], id: egui::Id, t: &Tokens) ->
     let resp = ui.interact(rect, id, Sense::click());
     let col = Color32::from_rgb((c[0].clamp(0.0, 1.0) * 255.0) as u8, (c[1].clamp(0.0, 1.0) * 255.0) as u8, (c[2].clamp(0.0, 1.0) * 255.0) as u8);
     ui.painter().rect_filled(rect, 2.0, col);
-    ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, if resp.hovered() { t.text } else { t.field_border }), StrokeKind::Inside);
+    ui.painter().rect_stroke(rect, t.round(2.0), Stroke::new(1.0, if resp.hovered() { t.text } else { t.field_border }), StrokeKind::Inside);
     resp
 }
 
@@ -154,7 +154,7 @@ pub fn twirl(ui: &mut Ui, rect: Rect, open: bool, id: egui::Id, t: &Tokens) -> R
 pub fn icon_toggle(ui: &mut Ui, rect: Rect, icon: Icon, on: bool, t: &Tokens, id: egui::Id, sense: Sense) -> Response {
     let resp = ui.interact(rect, id, sense);
     if resp.hovered() {
-        ui.painter().rect_filled(rect, 2.0, t.hover);
+        ui.painter().rect_filled(rect, t.round(2.0), t.hover);
     }
     if on || resp.hovered() {
         icons::paint(ui.painter(), rect.shrink(rect.width() * 0.18), icon, if on { t.icon } else { t.text_faint });
@@ -165,19 +165,29 @@ pub fn icon_toggle(ui: &mut Ui, rect: Rect, icon: Icon, on: bool, t: &Tokens, id
 /// Icon button (toolbar style) with optional active state.
 pub fn icon_button(ui: &mut Ui, rect: Rect, icon: Icon, active: bool, t: &Tokens, id: egui::Id) -> Response {
     let resp = ui.interact(rect, id, Sense::click());
+    let wall = t.kind.wall().is_some();
     if active {
-        ui.painter().rect_filled(rect, 4.0, t.accent);
+        ui.painter().rect_filled(rect, t.round(4.0), if wall { t.row_selected } else { t.accent });
     } else if resp.hovered() {
-        ui.painter().rect_filled(rect, 4.0, t.hover);
+        ui.painter().rect_filled(rect, t.round(4.0), t.hover);
     }
     let col = if active {
-        Color32::WHITE
+        if wall { t.icon_active } else { t.on_accent }
     } else if resp.hovered() {
         t.icon_active
     } else {
         t.icon
     };
     icons::paint(ui.painter(), rect.shrink(rect.width() * 0.22), icon, col);
+    resp
+}
+
+/// An [`icon_button`] in the toolbar. On the wall, the tool in hand carries the one red dot.
+pub fn tool_button(ui: &mut Ui, rect: Rect, icon: Icon, active: bool, t: &Tokens, id: egui::Id) -> Response {
+    let resp = icon_button(ui, rect, icon, active, t, id);
+    if active && t.kind.wall().is_some() {
+        ui.painter().circle_filled(pos2(rect.center().x, rect.max.y - 2.0), gallery_wall::size::DOT / 2.0, t.mark);
+    }
     resp
 }
 
@@ -204,8 +214,8 @@ pub fn text_field(ui: &mut Ui, rect: Rect, text: &mut String, hint: &str, t: &To
 
 fn field(ui: &mut Ui, rect: Rect, text: &mut String, hint: &str, t: &Tokens, search: bool) -> Response {
     let h = rect.height();
-    ui.painter().rect_filled(rect, h / 2.0, t.field_bg);
-    ui.painter().rect_stroke(rect, h / 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    ui.painter().rect_filled(rect, t.round(h / 2.0), t.field_bg);
+    ui.painter().rect_stroke(rect, t.round(h / 2.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     if search {
         icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.min.x + 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::Search, t.text_dim);
     }
@@ -224,8 +234,8 @@ fn field(ui: &mut Ui, rect: Rect, text: &mut String, hint: &str, t: &Tokens, sea
 /// Dropdown-looking control ("Full ▾").
 pub fn dropdown(ui: &mut Ui, rect: Rect, text: &str, t: &Tokens, id: egui::Id) -> Response {
     let resp = ui.interact(rect, id, Sense::click());
-    ui.painter().rect_filled(rect, 3.0, if resp.hovered() { t.hover } else { t.field_bg });
-    ui.painter().rect_stroke(rect, 3.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    ui.painter().rect_filled(rect, t.round(3.0), if resp.hovered() { t.hover } else { t.field_bg });
+    ui.painter().rect_stroke(rect, t.round(3.0), Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     // Text that doesn't fit before the arrow is elided (narrow panels).
     let room = rect.width() - 7.0 - 18.0;
     let fits = |s: &str| ui.painter().layout_no_wrap(s.to_string(), Tokens::ui(11.5), t.text).size().x <= room;
@@ -260,8 +270,8 @@ pub fn text_button(ui: &mut Ui, rect: Rect, text: &str, primary: bool, t: &Token
     } else {
         t.hover
     };
-    ui.painter().rect_filled(rect, rect.height() / 2.0, bg);
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, Tokens::medium(12.0), if primary { Color32::WHITE } else { t.text });
+    ui.painter().rect_filled(rect, t.round(rect.height() / 2.0), bg);
+    ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, Tokens::medium(12.0), if primary { t.on_accent } else { t.text });
     resp
 }
 
@@ -269,11 +279,11 @@ pub fn text_button(ui: &mut Ui, rect: Rect, text: &str, primary: bool, t: &Token
 pub fn checkbox(ui: &mut Ui, rect: Rect, on: bool, t: &Tokens, id: egui::Id) -> Response {
     let resp = ui.interact(rect, id, Sense::click());
     let b = Rect::from_center_size(rect.center(), vec2(12.0, 12.0));
-    ui.painter().rect_filled(b, 2.0, if on { t.accent } else { t.field_bg });
-    ui.painter().rect_stroke(b, 2.0, Stroke::new(1.0, if on { t.accent } else { t.field_border }), StrokeKind::Inside);
+    ui.painter().rect_filled(b, t.round(2.0), if on { t.accent } else { t.field_bg });
+    ui.painter().rect_stroke(b, t.round(2.0), Stroke::new(1.0, if on { t.accent } else { t.field_border }), StrokeKind::Inside);
     if on {
         let p = |x: f32, y: f32| pos2(b.min.x + x * b.width(), b.min.y + y * b.height());
-        ui.painter().line(vec![p(0.2, 0.52), p(0.42, 0.74), p(0.8, 0.28)], Stroke::new(1.6, Color32::WHITE));
+        ui.painter().line(vec![p(0.2, 0.52), p(0.42, 0.74), p(0.8, 0.28)], Stroke::new(1.6, t.on_accent));
     }
     resp
 }
@@ -308,8 +318,8 @@ pub fn scroll_bar(ui: &mut Ui, auto: &mut Registry, key: &str, track: Rect, scro
     } else {
         Rect::from_min_size(pos2(thumb_at(s), track.min.y), vec2(thumb_len, track.height()))
     };
-    ui.painter().rect_filled(track, 2.0, t.field_bg);
-    ui.painter().rect_filled(thumb, 2.0, if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_faint });
+    ui.painter().rect_filled(track, t.round(2.0), t.field_bg);
+    ui.painter().rect_filled(thumb, t.round(2.0), if resp.hovered() || resp.dragged() { t.text_dim } else { t.text_faint });
     auto.add(key, track, &format!("{s}/{max}"));
     if s != scroll {
         ui.ctx().request_repaint();
@@ -381,9 +391,9 @@ pub fn paint_label_swatch(ui: &Ui, out: &egui::AtomLayoutResponse, l: effectcraf
     let Some(r) = out.rect(label_swatch_id()) else { return };
     let r = Rect::from_center_size(r.center(), vec2(11.0, 11.0));
     if l == effectcraft_engine::color::Label::None {
-        ui.painter().rect_stroke(r, 2.0, Stroke::new(1.0, t.text_dim), StrokeKind::Inside);
+        ui.painter().rect_stroke(r, t.round(2.0), Stroke::new(1.0, t.text_dim), StrokeKind::Inside);
     } else {
-        ui.painter().rect_filled(r, 2.0, t.label(l));
+        ui.painter().rect_filled(r, t.round(2.0), t.label(l));
     }
 }
 

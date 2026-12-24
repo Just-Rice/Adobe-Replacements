@@ -248,7 +248,7 @@ fn link_media(app: &mut FilmcraftApp, ctx: &egui::Context) {
                 }
             });
             let (rect, _) = ui.allocate_exact_size(egui::vec2(192.0, 108.0), egui::Sense::hover());
-            ui.painter().rect_filled(rect, 3.0, Color32::from_rgb(12, 12, 12));
+            ui.painter().rect_filled(rect, 0.0, Color32::from_rgb(12, 12, 12));
             match &preview {
                 Some(t) => {
                     let fitted = crate::panels::monitor::fit(rect, t.size()[0] as f32, t.size()[1] as f32);
@@ -272,7 +272,7 @@ fn link_media(app: &mut FilmcraftApp, ctx: &egui::Context) {
                     action = Some(id);
                 }
             }
-            let r = ui.add_enabled(d.candidate.is_some(), egui::Button::new(RichText::new("Link").color(Color32::WHITE)).fill(accent));
+            let r = ui.add_enabled(d.candidate.is_some(), egui::Button::new(RichText::new("Link").color(app.tokens.on_accent)).fill(accent));
             push(&mut elems, "linkMedia.link", &r, "Link");
             if r.clicked() {
                 action = Some("link");
@@ -437,7 +437,7 @@ fn create_proxies(app: &mut FilmcraftApp, ctx: &egui::Context) {
             let r = ui.button("Cancel");
             push(&mut elems, "proxies.cancel", &r, "Cancel");
             keep &= !r.clicked();
-            let r = ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(app.tokens.accent));
+            let r = ui.add(egui::Button::new(RichText::new("OK").color(app.tokens.on_accent)).fill(app.tokens.accent));
             push(&mut elems, "proxies.ok", &r, "OK");
             ok = r.clicked();
         });
@@ -560,7 +560,7 @@ fn project_manager(app: &mut FilmcraftApp, ctx: &egui::Context) {
             keep &= !r.clicked();
             let r = ui.add_enabled(
                 !d.destination.is_empty() && !d.sequences.is_empty(),
-                egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(app.tokens.accent),
+                egui::Button::new(RichText::new("OK").color(app.tokens.on_accent)).fill(app.tokens.accent),
             );
             push(&mut elems, "pm.ok", &r, "OK");
             ok = r.clicked();

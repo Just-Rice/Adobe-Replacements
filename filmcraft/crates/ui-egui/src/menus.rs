@@ -87,6 +87,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("multicam.editCamerasDialog", "Edit Cameras…", [], None),
     uic!("voiceover.recordToggle", "Voice-over Record", [], None),
     uic!("voiceover.settingsDialog", "Voice-Over Record Settings…", [], None),
+    uic!("view.theme.wallDim", "Gallery Wall (Dim)", ["View", "Appearance"], None),
+    uic!("view.theme.wall", "Gallery Wall", ["View", "Appearance"], None),
     uic!("view.theme.dark", "Darkest", ["View", "Appearance"], None),
     uic!("view.theme.medium", "Medium", ["View", "Appearance"], None),
     uic!("view.theme.light", "Light", ["View", "Appearance"], None),
@@ -391,9 +393,12 @@ pub fn invoke(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: Val
     {
         return app.file_dialog(id, &params);
     }
+    let before = app.session.revision;
     let r = app.session.execute(id, params).map_err(|e| e.to_string());
-    if let Err(e) = &r {
-        app.ui.status = e.clone();
+    match &r {
+        Ok(v) if v["deleted"] == 0 || v["removed"] == 0 => crate::wall_ui::nothing_to_remove(app),
+        Ok(_) => crate::wall_ui::after(app, id, before),
+        Err(e) => crate::wall_ui::failed(app, id, e),
     }
     if r.is_ok() && matches!(id, "edit.copy" | "edit.cut") {
         put_clip_names_on_system_clipboard(app, ctx);

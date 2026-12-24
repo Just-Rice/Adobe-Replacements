@@ -342,6 +342,51 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect, which: Which)
     transport(app, ui, row3, which);
 }
 
+/// The programme picture by itself in `pic`, following playback (Step back).
+pub fn picture_alone(app: &mut FilmcraftApp, ui: &mut egui::Ui, pic: Rect) {
+    let ctx = ui.ctx().clone();
+    let (Some(seq), Some(q)) = (app.session.state.active_sequence, app.session.active_sequence()) else { return };
+    let (width, rate, duration, time) = (q.settings.width.max(1) as f32, q.settings.frame_rate, q.duration(), app.session.playhead());
+    let playing = app.playback.playing;
+    let res = monitor_view::view(app, Which::Program).effective_res(playing);
+    let on_screen = (pic.width() * ctx.pixels_per_point() / width).min(1.0);
+    let scale = quantize_scale(res.scale().min(on_screen.max(1.0 / 32.0)));
+    let use_gpu = app.gpu.is_some() && !crate::panels::menu_dialogs::software_renderer(app);
+    let target = if use_gpu { Target::SequencePlan(seq) } else { Target::Sequence(seq) };
+    let frame = rate.frame_at(time);
+    let draft = crate::frames::draft_playback(playing, scale, app.session.prefs.playback.draft_decode);
+    let key = FrameKey { target, frame, size: (scale * 1000.0) as u32, revision: app.session.revision, draft };
+    let project = app.session.project.clone();
+    if playing {
+        let preroll = app.playback.preroll.is_some();
+        app.frames.schedule_playback(key, rate, scale, &project, app.playback.speed, preroll);
+        if preroll {
+            app.playback.preroll_ready = app.frames.preroll_ready(key, app.playback.speed, rate.frame_at(duration) - 1);
+        }
+    } else {
+        app.frames.request(key, rate.tick_of(frame), scale, &project, 0);
+    }
+    let (shown, exact) = if use_gpu {
+        let plan = app.frames.get_plan(&key).map(|p| (key, p));
+        let exact = plan.is_some();
+        let shown = match plan.or_else(|| app.frames.nearest_plan(key, 6)) {
+            Some((k, plan)) => app.gpu_present(k, &plan).map(|(id, _)| id),
+            None => app.gpu.as_ref().and_then(|g| g.texture),
+        };
+        (shown, exact)
+    } else {
+        cpu_texture(app, &ctx, "monitor-program", key, DisplayMode::Composite)
+    };
+    if playing {
+        app.playback.meter.refresh(frame, exact);
+    } else if !exact {
+        app.monitor_inexact = true;
+    }
+    if let Some(tex) = shown {
+        ui.painter().image(tex, pic, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+    }
+}
+
 /// A monitor texture from the CPU frame path: the exact frame, else the nearest cached one, with
 /// the display mode's channel mapping. Returns (texture, exact).
 fn cpu_texture(app: &mut FilmcraftApp, ctx: &egui::Context, name: &str, key: FrameKey, mode: DisplayMode) -> (Option<egui::TextureId>, bool) {
@@ -490,7 +535,7 @@ fn transport(app: &mut FilmcraftApp, ui: &mut egui::Ui, row: Rect, which: Which)
         app.auto.add(&format!("{prefix}.transport.{cmd}"), r, tip);
         let is_play = cmd.ends_with("play") || cmd == "playback.toggle";
         if resp.hovered() {
-            ui.painter().rect_filled(r, 4.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
         let sz = if is_play { 16.0 } else { 14.0 };
         let on = cmd == "media.toggleProxies" && app.session.media.use_proxies();

@@ -54,6 +54,9 @@ pub fn button(ui: &mut egui::Ui, name: &str, box_size: f32, selected: bool, tool
     }
     let tint = if selected { t.accent_text } else { t.icon };
     paint(ui, rect, name, (box_size * 0.5).round(), tint);
+    if selected && t.mark != Color32::TRANSPARENT && box_size >= 30.0 {
+        ui.painter().circle_filled(rect.right_top() + egui::vec2(-5.0, 5.0), gallery_wall::size::DOT / 2.0, t.mark);
+    }
     if tooltip.is_empty() { resp } else { resp.on_hover_text(tooltip) }
 }
 

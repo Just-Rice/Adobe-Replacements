@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use egui::{CornerRadius, Sense, Stroke, StrokeKind, Ui, vec2};
+use egui::{Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::json;
 use vectorcraft_doc::NodeKind;
 
@@ -55,7 +55,8 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
             let ws = ui.painter().layout_no_wrap(ws_name, egui::FontId::proportional(12.0), t.text);
             let ws_w = (ws.size().x + 36.0).clamp(112.0, 190.0);
             let gap = ui.spacing().item_spacing.x;
-            let with_search = ws_w + 8.0 + gap + 200.0;
+            const SEARCH_W: f32 = 184.0;
+            let with_search = ws_w + 8.0 + gap + SEARCH_W;
             let search_full = room >= with_search;
             let discord = room >= with_search + 10.0 + gap + crate::community::discord_width(ui, false);
             let ws_w = if search_full { ws_w } else { ws_w.min(room - 8.0 - gap - 24.0).max(64.0) };
@@ -63,7 +64,7 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
             let ui = &mut rui;
             // Workspace switcher: shows the current workspace, opens Window → Workspace.
             let (wr, wresp) = ui.allocate_exact_size(vec2(ws_w, 24.0), Sense::click());
-            ui.painter().rect_filled(wr, CornerRadius::same(4), if wresp.hovered() { t.hover } else { t.panel });
+            ui.painter().rect_filled(wr, t.round(4), if wresp.hovered() { t.hover } else { t.panel });
             ui.painter().with_clip_rect(wr.shrink2(vec2(4.0, 0.0))).galley(wr.left_center() + vec2(10.0, -ws.size().y / 2.0), ws, t.text);
             icons::paint(ui, "chevron-down", egui::Rect::from_center_size(wr.right_center() - vec2(12.0, 0.0), vec2(12.0, 12.0)), t.text_dim);
             let wresp = wresp.on_hover_text(tl!("Switch workspace"));
@@ -71,11 +72,11 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
             ui.add_space(8.0);
             // Search box → command palette.
             let open_palette = if search_full {
-                let (r, resp) = ui.allocate_exact_size(vec2(200.0, 24.0), Sense::click());
-                ui.painter().rect_filled(r, CornerRadius::same(12), t.input);
+                let (r, resp) = ui.allocate_exact_size(vec2(SEARCH_W, 24.0), Sense::click());
+                ui.painter().rect_filled(r, t.round(12), t.input);
                 ui.painter().rect_stroke(
                     r,
-                    CornerRadius::same(12),
+                    t.round(12),
                     Stroke::new(1.0, if resp.hovered() { t.input_border } else { t.divider }),
                     StrokeKind::Inside,
                 );
@@ -366,7 +367,7 @@ pub fn doc_tabs(app: &mut VectorcraftApp, ui: &mut Ui) {
     }
     if let Some(i) = close {
         if let Err(e) = crate::unsaved::close(app, i) {
-            app.status(e);
+            app.failed(e);
         }
     } else if let Some(i) = activate {
         app.ui.home = None;
@@ -404,7 +405,7 @@ pub fn doc_tabs(app: &mut VectorcraftApp, ui: &mut Ui) {
                 let r = egui::Rect::from_min_max(egui::pos2(x - w, bar.top() + 3.0), egui::pos2(x, bar.bottom() - 3.0));
                 let resp = ui.interact(r, ui.id().with(("pat-bar", cmd)), Sense::click());
                 ui.painter().rect_filled(r, 3.0, if resp.hovered() { t.hover } else { t.panel });
-                ui.painter().rect_stroke(r, 3.0, Stroke::new(1.0, t.button_border), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(r, t.round(3), Stroke::new(1.0, t.button_border), egui::StrokeKind::Inside);
                 ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, label, egui::FontId::proportional(12.0), t.text);
                 if resp.clicked() {
                     pattern_cmd = Some(cmd);
@@ -481,7 +482,7 @@ pub fn status_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
                 if let Some(to) = go
                     && let Err(e) = app.run("view.goToArtboard", json!({ "index": to }))
                 {
-                    app.status(e);
+                    app.failed(e);
                 }
                 ui.separator();
                 let tool = vectorcraft_tools::tool_info(app.session.tool_id())
@@ -507,16 +508,13 @@ pub fn status_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
                             egui::RichText::new(format!("X: {}  Y: {}", u.readout(p.x), u.readout(p.y))).font(theme::mono(10.5)).color(t.text_dim),
                         );
                     }
-                    // Background saves and exports in progress, else the last message.
+                    // Background saves and exports in progress. Messages are the note over the artwork.
                     if let Some(job) = app.background.jobs.first() {
                         let more = app.background.jobs.len() - 1;
                         let label = crate::i18n::msg(&job.label);
                         let text = if more > 0 { format!("{label}… (+{more})") } else { format!("{label}…") };
                         ui.label(egui::RichText::new(text).size(11.0).color(t.text));
                         ui.add(egui::Spinner::new().size(12.0).color(t.accent));
-                    } else if !app.ui.status.is_empty() {
-                        // The message stays English in `ui.status` (agents and tests read it).
-                        ui.label(egui::RichText::new(crate::i18n::msg(&app.ui.status)).size(11.0).color(t.text));
                     }
                 });
             });

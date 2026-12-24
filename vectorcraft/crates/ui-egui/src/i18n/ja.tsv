@@ -54,6 +54,8 @@
 	Type on a Path Options	パス上文字オプション
 	UI Brightness	UI の明るさ
 	Dark	暗い
+	Gallery Wall	ギャラリー
+	Gallery Wall (Dim)	ギャラリー(暗め)
 	Medium Dark	やや暗い
 	Medium Light	やや明るい
 	Light	明るい
@@ -945,7 +947,6 @@
 	Coming soon — tracked in the parity plan	近日対応予定
 	Command Click to Select Objects Behind	Command+クリックで背面のオブジェクトを選択
 	Command Dialog	コマンドダイアログ
-	Community	コミュニティ
 	Compatibility:	互換性:
 	Compatible Gradient and Gradient Mesh Printing	互換性のあるグラデーションとグラデーションメッシュのプリント
 	Complement	補色
@@ -1686,7 +1687,6 @@
 	New Symbol	新規シンボル
 	New Symbol…	新規シンボル…
 	New Workspace	新規ワークスペース
-	New file	新規ファイル
 	New from Template	テンプレートから新規作成
 	New theme from the current color	現在のカラーから新規テーマ
 	New {kind} Style…	新規{kind}スタイル…
@@ -1980,7 +1980,6 @@
 	Quality {quality}	画質 {quality}
 	Quality:	画質:
 	Quick Actions	クイックアクション
-	Quickly start a new file	新規ファイルをすばやく作成
 	RECENT	最近使用したもの
 	Radar Graph Tool	レーダーチャートツール
 	Radial Gradient	円形グラデーション
@@ -2583,7 +2582,6 @@
 	Variable Width Profile	可変幅プロファイル
 	Variation:	バリエーション:
 	Vector Halftone	ベクトルハーフトーン
-	Vector illustration — fast, open, scriptable.	ベクターイラスト — 高速・オープン・スクリプト対応
 	VectorCraft didn't quit normally last time. These documents had unsaved changes:	VectorCraft は前回正常に終了しませんでした。次のドキュメントに未保存の変更があります:
 	Vectors	ベクター
 	Version {version} — open-source vector illustration in pure Rust.	バージョン {version} — Rust だけで書かれたオープンソースのベクターイラストアプリ。
@@ -2605,7 +2603,6 @@
 	Web Shift	Web シフト
 	Web Snap:	Web スナップ:
 	Weight:	線幅:
-	Welcome to VectorCraft	VectorCraft へようこそ
 	When pasting text	テキストをペーストするとき
 	White	白
 	Widget Position:	ウィジェットの位置:

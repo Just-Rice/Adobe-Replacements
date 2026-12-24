@@ -107,6 +107,8 @@ comment menu	Edit	సవరించు
 	Use system setting	సిస్టమ్ సెట్టింగ్‌ను ఉపయోగించు
 	Light gray	లేత బూడిద రంగు
 	Dark gray	ముదురు బూడిద రంగు
+	Gallery wall	గ్యాలరీ
+	Gallery wall (dim)	గ్యాలరీ (మసక)
 	Comments	వ్యాఖ్యలు
 	Bookmarks	బుక్‌మార్క్‌లు
 	Fields	ఫీల్డ్‌లు
@@ -1708,7 +1710,7 @@ action wizard	Start	ప్రారంభించు
 	JavaScript, e.g. getField("total").value	JavaScript, ఉదా. getField("total").value
 	Font: Helvetica	ఫాంట్: Helvetica
 	e.g. en-US	ఉదా. en-US
-	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	రెండరింగ్: hayro (తాత్కాలికంగా) · UI: egui · ఐకాన్‌లు: Lucide (ISC) · ఫాంట్‌లు: Inter, JetBrains Mono, Dancing Script (OFL)
+	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)	రెండరింగ్: hayro (తాత్కాలికంగా) · UI: egui · ఐకాన్‌లు: Lucide (ISC) · ఫాంట్‌లు: Instrument Sans, Inter, JetBrains Mono, Dancing Script (OFL)
 	CheckBox	చెక్ బాక్స్
 	Radio	రేడియో బటన్
 	PushButton	పుష్ బటన్

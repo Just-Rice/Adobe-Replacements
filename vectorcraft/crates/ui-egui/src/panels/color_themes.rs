@@ -175,9 +175,9 @@ fn create(app: &mut VectorcraftApp, ui: &mut Ui) {
         let r = Rect::from_min_size(row.min + vec2(i as f32 * cw, 0.0), vec2(cw - 3.0, row.height()));
         let resp = ui.interact(r, ui.id().with(("ct-chip", i)), Sense::click());
         ui.painter().rect_filled(r, 2.0, c32(c));
-        ui.painter().rect_stroke(r, 2.0, egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(r, t.round(2), egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
         if i == d.sel {
-            ui.painter().rect_stroke(r.expand(1.5), 3.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Outside);
+            ui.painter().rect_stroke(r.expand(1.5), t.round(3), egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Outside);
         }
         if resp.on_hover_text(c.to_hex()).clicked() {
             d.sel = i;

@@ -665,6 +665,8 @@
 	Pro Theme	Tema Pro
 	Pro Medium Gray Theme	Tema Pro grigio medio
 	Studio Theme	Tema Studio
+	Gallery Wall Theme	Tema Galleria
+	Gallery Wall (Dim) Theme	Tema Galleria (luci basse)
 	Studio Light Theme	Tema Studio chiaro
 	Classic Theme	Tema classico
 	Next Theme	Tema successivo
@@ -1865,6 +1867,8 @@
 	Srgb	sRGB
 	Standard	Standard
 	Studio	Studio
+	Wall	Galleria
+	Wall dim	Galleria (luci basse)
 	Studio light	Studio chiaro
 	Subdivisions	Suddivisioni
 	System	Sistema

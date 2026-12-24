@@ -29,11 +29,27 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
         }
         let active = group.contains(&app.ui.tool);
         if active {
-            ui.painter().rect_filled(Rect::from_center_size(r.center(), vec2(26.0, 26.0)), 4.0, t.accent);
+            ui.painter().rect_filled(
+                Rect::from_center_size(r.center(), vec2(26.0, 26.0)),
+                t.radius_sm,
+                if t.kind.wall().is_some() { t.row_selected } else { t.accent },
+            );
+            if t.kind.wall().is_some() {
+                ui.painter().circle_filled(pos2(r.center().x - 9.5, r.center().y), 2.5, t.mark);
+            }
         } else if resp.hovered() {
-            ui.painter().rect_filled(r, 4.0, t.hover);
+            ui.painter().rect_filled(r, 0.0, t.hover);
         }
-        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(17.0, 17.0)), current.icon(), if active { egui::Color32::WHITE } else { t.icon });
+        icons::paint(
+            ui.painter(),
+            Rect::from_center_size(r.center(), vec2(17.0, 17.0)),
+            current.icon(),
+            match (active, t.kind.wall()) {
+                (true, Some(_)) => t.text,
+                (true, None) => t.on_accent,
+                _ => t.icon,
+            },
+        );
         if group.len() > 1 {
             let c = r.right_bottom() - vec2(3.0, 3.0);
             ui.painter().add(egui::Shape::convex_polygon(vec![c, c - vec2(5.0, 0.0), c - vec2(0.0, 5.0)], t.text_dim, egui::Stroke::NONE));

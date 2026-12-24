@@ -99,7 +99,7 @@ fn highlighted(p: &egui::Painter, pos: egui::Pos2, name: &str, query: &str, t: &
         let pre = p.layout_no_wrap(name[..m.start].to_string(), Tokens::ui(12.0), t.text).size().x;
         let hit = p.layout_no_wrap(name[m.clone()].to_string(), Tokens::ui(12.0), t.text).size().x;
         let r = Rect::from_min_size(pos2(pos.x + pre - 1.0, pos.y - 8.0), vec2(hit + 2.0, 16.0));
-        p.rect_filled(r, 2.0, t.accent.gamma_multiply(0.45));
+        p.rect_filled(r, t.round(2.0), t.accent.gamma_multiply(0.45));
     }
     p.text(pos, Align2::LEFT_CENTER, name, Tokens::ui(12.0), t.text);
 }
@@ -406,7 +406,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         let g = painter.layout_no_wrap(name.to_string(), Tokens::ui(12.0), t.text);
         let r = Rect::from_min_size(pos + vec2(12.0, 8.0), g.size() + vec2(16.0, 8.0));
         painter.rect_filled(r, 4.0, Color32::from_rgba_premultiplied(40, 40, 40, 230));
-        painter.rect_stroke(r, 4.0, Stroke::new(1.0, t.accent), egui::StrokeKind::Inside);
+        painter.rect_stroke(r, t.round(4.0), Stroke::new(1.0, t.accent), egui::StrokeKind::Inside);
         painter.galley(r.min + vec2(8.0, 4.0), g, t.text);
     }
     let Some(apply) = apply else { return };
@@ -420,7 +420,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         Apply::PresetFile(path) => ("anim.applyPreset", json!({"path": path})),
     };
     match app.session.execute(cmd, params) {
-        Err(e) => app.ui.status = e.to_string(),
+        Err(e) => app.failed(e.to_string()),
         Ok(_) => {
             if let Apply::Effect(id) = &apply {
                 push_recent(&mut app.ui.effects_recent, id);

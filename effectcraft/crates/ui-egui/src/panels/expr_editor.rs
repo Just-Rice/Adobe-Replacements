@@ -388,7 +388,7 @@ pub fn error_banner(app: &mut crate::EffectcraftApp, ui: &egui::Ui, area: Rect) 
     if ui.interact(r, id.with("click"), egui::Sense::click()).clicked() {
         let p = serde_json::json!({"props": [{"layer": layer, "prop": first["prop"]}]});
         if let Err(e) = crate::menus::invoke(app, ui.ctx(), "timeline.revealProps", p) {
-            app.ui.status = e;
+            app.failed(e);
         }
     }
 }

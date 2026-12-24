@@ -961,6 +961,8 @@ const TABLE: &[(&str, [&str; 5])] = &[
     ("Insert Pages…", ["Insert Pages…", "Insert Pages…", "Insert Pages…", "Insert Pages…", "插入页面…"]),
     ("Insert Variable", ["Insert Variable", "Insert Variable", "Insert Variable", "Insert Variable", "插入变量"]),
     ("Inspect Document", ["Inspect Document", "Inspect Document", "Inspect Document", "Inspect Document", "检查文档"]),
+    ("Gallery Wall", ["Galerie", "Galerie", "Galería", "ギャラリー", "画廊"]),
+    ("Gallery Wall (Dim)", ["Galerie (gedimmt)", "Galerie (tamisée)", "Galería (tenue)", "ギャラリー(暗め)", "画廊(暗)"]),
     ("Interface Color Theme", ["Interface Color Theme", "Interface Color Theme", "Interface Color Theme", "Interface Color Theme", "界面颜色主题"]),
     (
         "Join the ArtCraft Discord…",

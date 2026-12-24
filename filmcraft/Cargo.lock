@@ -2236,6 +2236,7 @@ dependencies = [
  "filmcraft-scopes",
  "filmcraft-text",
  "filmcraft-time",
+ "gallery-wall",
  "image",
  "log",
  "pollster 0.4.0",
@@ -2456,6 +2457,13 @@ dependencies = [
  "memchr",
  "pin-project-lite",
  "slab",
+]
+
+[[package]]
+name = "gallery-wall"
+version = "0.1.0"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

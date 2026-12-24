@@ -10,6 +10,8 @@ rust-version = "1.90"
 repository = "https://github.com/storytold/lightcraft"
 
 [workspace.dependencies]
+# the look shared by the seven apps (../DESIGN.md)
+gallery-wall = { path = "../gallery-wall" }
 # internal
 lightcraft-denoise-core = { path = "crates/denoise-core" }
 lightcraft-denoise = { path = "crates/denoise", default-features = false }

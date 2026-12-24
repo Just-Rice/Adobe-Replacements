@@ -24,6 +24,7 @@ pub mod perf;
 pub mod play_ahead;
 pub mod state;
 pub mod theme;
+mod wall_ui;
 pub mod widgets;
 
 use std::collections::HashMap;
@@ -226,6 +227,8 @@ pub struct FilmcraftApp {
     /// Keyboard Shortcuts dialog state.
     pub shortcut_editor: panels::shortcuts_dialog::EditorState,
     pub toast: Option<(String, f64)>,
+    /// Notes and Step back (`wall_ui`).
+    pub(crate) wall: wall_ui::WallState,
     pub tl: panels::timeline::TlState,
     /// Commands from outside the UI (native menu bar), invoked on the UI thread.
     pub command_inbox: Option<Receiver<String>>,
@@ -413,6 +416,7 @@ impl FilmcraftApp {
             bindings_rev: 0,
             shortcut_editor: Default::default(),
             toast: None,
+            wall: Default::default(),
             tl: Default::default(),
             command_inbox: None,
             gpu: None,
@@ -456,7 +460,7 @@ impl FilmcraftApp {
         self.tokens = Tokens::for_kind(k).with_appearance(highlight, a.accessible_contrast);
         theme::apply_visuals(ctx, &self.tokens);
         self.apply_tooltips(ctx);
-        self.ui.dark = k != ThemeKind::Light;
+        self.ui.dark = !k.is_light();
     }
 
     fn apply_tooltips(&self, ctx: &egui::Context) {
@@ -1230,10 +1234,14 @@ impl FilmcraftApp {
             }
             self.command_inbox = Some(rx);
         }
+        wall_ui::follow_tab(self, &ctx);
         self.handle_shortcuts(&ctx);
         self.advance_playback(&ctx);
         let t = self.tokens;
         let full = ui.max_rect();
+        if wall_ui::show_step_back(self, ui, full) {
+            return;
+        }
         ui.painter().rect_filled(full, 0.0, t.app_bg);
         let header_h = 38.0;
         let header = egui::Rect::from_min_size(full.min, egui::vec2(full.width(), header_h));
@@ -1248,7 +1256,8 @@ impl FilmcraftApp {
         panels::dialogs::show(self, &ctx);
         // Status / hint bar
         let sb = egui::Rect::from_min_max(egui::pos2(full.min.x, full.max.y - status_h), full.max);
-        ui.painter().rect_filled(sb, 0.0, egui::Color32::from_rgb(0x1c, 0x1c, 0x1c));
+        ui.painter().rect_filled(sb, 0.0, t.header_bg);
+        // The bar holds hints and running jobs. What just happened is said by a note over the work.
         let now = ui.input(|i| i.time);
         if self.ui.status != self.status_seen.0 {
             self.status_seen = (self.ui.status.clone(), now);
@@ -1259,13 +1268,14 @@ impl FilmcraftApp {
                 ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
             }
         }
-        let hint = if !self.ui.status.is_empty() { self.ui.status.clone() } else { self.hint_text() };
+        let hint = self.hint_text();
         ui.painter().text(egui::pos2(sb.min.x + 10.0, sb.center().y), egui::Align2::LEFT_CENTER, hint, Tokens::ui(11.0), t.text_dim);
         let resp = ui.interact(sb, egui::Id::new("status-bar"), egui::Sense::click());
         if resp.clicked() {
             self.ui.status.clear();
         }
         self.job_status(ui, sb, &t);
+        wall_ui::show_note(self, &ctx, body);
     }
 
     /// Right side of the status bar: the running job (export / render previews) with a progress
@@ -1296,7 +1306,7 @@ impl FilmcraftApp {
         let cancel = egui::Rect::from_center_size(egui::pos2(sb.max.x - 14.0, sb.center().y), egui::vec2(14.0, 14.0));
         let bar = egui::Rect::from_min_size(egui::pos2(cancel.min.x - 128.0, sb.center().y - 3.0), egui::vec2(120.0, 6.0));
         let p = ui.painter();
-        p.rect_filled(bar, 3.0, t.separator);
+        p.rect_filled(bar, 0.0, t.separator);
         p.rect_filled(egui::Rect::from_min_size(bar.min, egui::vec2(bar.width() * f, bar.height())), 3.0, t.accent);
         let verb = if job.label.starts_with("Rendering") { job.label.clone() } else { "Exporting".to_string() };
         p.text(

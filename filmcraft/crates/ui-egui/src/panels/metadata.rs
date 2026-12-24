@@ -71,7 +71,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
                                 let c = l.rgb();
                                 let rr = ui.horizontal(|ui| {
                                     let (sw, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
-                                    ui.painter().rect_filled(sw, 2.0, egui::Color32::from_rgb(c[0], c[1], c[2]));
+                                    ui.painter().rect_filled(sw, 0.0, egui::Color32::from_rgb(c[0], c[1], c[2]));
                                     ui.selectable_value(&mut sel, l, l.name())
                                 });
                                 elems.push((format!("metadata.label.{}", l.name()), rr.inner.rect, l.name().to_string()));

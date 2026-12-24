@@ -433,7 +433,6 @@
 	Coming soon — tracked in the parity plan	Скоро — отслеживается в плане развития
 	Command Click to Select Objects Behind	Cmd+щелчок для выбора объектов позади
 	Command Dialog	Диалоговое окно команды
-	Community	Сообщество
 	Compatibility:	Совместимость:
 	Compatible Gradient and Gradient Mesh Printing	Совместимая печать градиентов и градиентных сеток
 	Complement	Дополнительный
@@ -1433,6 +1432,8 @@
 	Media	Носитель
 	Medium	Средняя
 	Medium (150 ppi)	Средняя (150 ppi)
+	Gallery Wall	Галерея
+	Gallery Wall (Dim)	Галерея (приглушённая)
 	Medium Dark	Тёмно-средний
 	Medium Light	Светло-средний
 	Medium Thumbnail View	Средние миниатюры
@@ -1533,7 +1534,6 @@
 	New Color Group	Новая цветовая группа
 	New Color Group…	Новая цветовая группа…
 	New Document Presets	Наборы новых документов
-	New file	Новый файл
 	New from Template	Создать из шаблона
 	New from Template…	Создать из шаблона…
 	New Graphic Style	Новый графический стиль
@@ -1951,7 +1951,6 @@
 	Quality:	Качество:
 	Quarter Space	Четвертная шпация
 	Quick Actions	Быстрые действия
-	Quickly start a new file	Быстро создать новый файл
 	Quit VectorCraft	Выйти из VectorCraft
 	Radar Graph Tool	Инструмент «Лепестковая диаграмма»
 	Radial	Радиальный
@@ -2887,7 +2886,6 @@
 	Vector Effects	Векторные эффекты
 	Vector Halftone	Векторный полутон
 	Vector Halftone…	Векторный полутон…
-	Vector illustration — fast, open, scriptable.	Векторная иллюстрация — быстрая, открытая, программируемая.
 	VectorCraft didn't quit normally last time. These documents had unsaved changes:	VectorCraft не завершился нормально в прошлый раз. В этих документах были несохранённые изменения:
 	VectorCraft Help…	Справка VectorCraft…
 	VectorCraft on getartcraft.com	VectorCraft на getartcraft.com
@@ -2930,7 +2928,6 @@
 	Web Snap:	Привязка к web:
 	Weight	Толщина
 	Weight:	Толщина:
-	Welcome to VectorCraft	Добро пожаловать в VectorCraft
 	When pasting text	При вставке текста
 	White	Белый
 	Widget Position:	Положение виджета:
